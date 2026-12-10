@@ -501,7 +501,7 @@ async function genPlan(){
   {const nu=nextUnit();if(nu&&items[0])items[0].L=nu.id}
   S.ai[today]={kind:'AI soạn',m:tot,items,coach:String(v.loi_nhan||'').slice(0,500),words,sentence:{hz:String(c.hz||''),py:String(c.py||''),vi:String(c.vi||'')}};
   for(const k of Object.keys(S.ai).sort().slice(0,-3))delete S.ai[k];
-  for(const w of words)if(!S.vocab[w.hz])S.vocab[w.hz]={py:w.py,vi:w.vi,b:0,n:today};
+  for(const w of words)if(/^[㐀-鿿]+$/.test(String(w.hz||''))&&!S.vocab[w.hz])S.vocab[w.hz]={py:w.py,vi:w.vi,b:0,n:today};
   S.aiOk=true;delete S.checks[today];save();P=render();$('aiSt').textContent='Đã soạn xong.';
  }catch(e){
   $('aiSt').textContent=e&&e.code==='not_granted'?'Bạn chưa cho phép AI, trang dùng kế hoạch mặc định.':e&&e.code==='rate_limited'?'AI đang bận, thử lại sau ít phút.':'AI chưa soạn được ('+(e&&e.message||'lỗi')+'). Đang dùng kế hoạch mặc định.';
