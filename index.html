@@ -471,6 +471,7 @@ const SHIM={
  db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await fetch(B+'state',{cache:'no-store'});const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{await fetch(B+'state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)})}})})})
 };
 window.HOC_STANDALONE=STANDALONE;
+if(STANDALONE)window.addEventListener('hashchange',()=>{if(/[#&]t=/.test(location.hash))location.reload()});
 const use=n=>STANDALONE?API.then(B=>B&&SHIM[n]?SHIM[n](B):null):window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
 const curN=()=>{const d=doneDays();return S.done[today]?d.indexOf(today)+1:d.length+1};
 const hist=()=>{const keys=[...new Set([...Object.keys(S.done),...Object.keys(S.notes)])].sort().slice(-10);
