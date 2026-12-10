@@ -407,7 +407,10 @@ window.stopSay=()=>{try{if(AUD){AUD.pause();AUD=null}speechSynthesis.cancel()}ca
 function say(t){t=String(t||'').trim();if(!t)return;const slow=!!S.slow;
  try{if(AUD){AUD.pause();AUD=null}speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  const k=hsh(t);
- if(window.AUDIO_KEYS&&AUDIO_KEYS.has(k)){AUD=new Audio('audio/'+k+'.mp3');AUD.playbackRate=slow?.75:1;AUD.play().catch(()=>tts(t,slow));return}
+ const api=window.HOC_API,hz=/[㐀-鿿]/.test(t);
+ const viaApi=()=>{AUD=new Audio(api+'tts?r='+(slow?'s':'n')+'&t='+encodeURIComponent(t));AUD.play().catch(()=>tts(t,slow))};
+ if(window.AUDIO_KEYS&&AUDIO_KEYS.has(k)&&!(slow&&api)){AUD=new Audio('audio/'+k+'.mp3');AUD.playbackRate=slow?.75:1;AUD.play().catch(()=>api&&hz?viaApi():tts(t,slow));return}
+ if(api&&hz){viaApi();return}
  tts(t,slow)}
 function tts(t,slow){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?.7:.9;const v=bestVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
@@ -472,6 +475,7 @@ const SHIM={
 };
 window.HOC_STANDALONE=STANDALONE;
 if(STANDALONE)window.addEventListener('hashchange',()=>{if(/[#&]t=/.test(location.hash))location.reload()});
+API.then(B=>{if(B)window.HOC_API=B});
 const use=n=>STANDALONE?API.then(B=>B&&SHIM[n]?SHIM[n](B):null):window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
 const curN=()=>{const d=doneDays();return S.done[today]?d.indexOf(today)+1:d.length+1};
 const hist=()=>{const keys=[...new Set([...Object.keys(S.done),...Object.keys(S.notes)])].sort().slice(-10);
