@@ -569,7 +569,7 @@ $('ask').addEventListener('click',async()=>{
   for(const[k,v]of Object.entries(R.course||{}))if(!S.course[k]||(v.stars||0)>(S.course[k].stars||0))S.course[k]=Object.assign({},v);
   for(const u of R.units||[])if(!S.units.find(x=>x.id===u.id))S.units.push(JSON.parse(JSON.stringify(u)));
   for(const[k,v]of Object.entries(R.vocab||{}))if(!S.vocab[k]||(v.b||0)>(S.vocab[k].b||0))S.vocab[k]=Object.assign({},v);}
- ready=true;save();P=render();
+ ready=true;save();P=render();try{renderPath()}catch(e){}
 })();
 }
 </script>
