@@ -460,9 +460,9 @@ const STANDALONE=!window.claude&&/^https?:$/.test(location.protocol)&&!/(^|\.)cl
 const API=(()=>{if(!STANDALONE)return Promise.resolve(null);
  if(/^\/hoc\/[^/]+\/?/.test(location.pathname))return Promise.resolve('api/');
  try{const m=location.hash.match(/[#&]t=([\w-]{16,})/);if(m){localStorage.setItem('hoc_tok',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
- let tok=null;try{tok=localStorage.getItem('hoc_tok')}catch(e){}if(!tok)return Promise.resolve(null);
+ let tok=null;try{tok=localStorage.getItem('hoc_tok')}catch(e){}if(!tok){window.HOC_AI_OFF='notoken';return Promise.resolve(null)}
  return fetch('api.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{const b=String(j.base||'').replace(/\/$/,'')+'/hoc/'+tok+'/api/';
-  return fetch(b+'state',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?b:null)}).catch(()=>null)})();
+  return fetch(b+'state',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>{if(r.ok)return b;window.HOC_AI_OFF=r.status===404?'badtoken':'offline';return null})}).catch(()=>{window.HOC_AI_OFF='offline';return null})})();
 const SHIM={
  sample:B=>{const call=async p=>{const r=await fetch(B+'ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:p})});if(!r.ok)throw{message:'AI lỗi '+r.status};return String((await r.json()).text||'')};
   const f=async(p,o)=>{const t=await call(p);if(o&&o.onText)o.onText({text:t});return t};
@@ -507,7 +507,7 @@ async function genPlan(){
  }finally{busyAI=false;$('aiGen').disabled=false}
 }
 $('aiGen').addEventListener('click',()=>{if(S.ai[today]){delete S.ai[today];delete S.checks[today]}genPlan()});
-use('sample').then(s=>{if(!s)return;sample=s;$('airow').hidden=false;$('aiBand').hidden=false;$('aiUnit').hidden=false;
+use('sample').then(s=>{if(!s){const why=window.HOC_AI_OFF;if(STANDALONE&&why){$('airow').hidden=false;$('aiGen').hidden=true;$('aiSt').textContent=why==='offline'?'AI tạm tắt: không kết nối được máy tính ở nhà (máy đang tắt hoặc mất mạng). Bài học, giọng đọc và chấm phát âm vẫn dùng bình thường.':'AI chưa bật trên trình duyệt này: mở link có khoá trong Telegram một lần, bằng chính trình duyệt này (nếu Telegram tự mở trong khung của nó, bấm ⋮ → Mở bằng Chrome).'}return}sample=s;$('airow').hidden=false;$('aiBand').hidden=false;$('aiUnit').hidden=false;
  if(S.ai[today])$('aiGen').textContent='Nhờ AI soạn lại';
  else if(S.aiOk&&!S.done[today])genPlan();});
 
