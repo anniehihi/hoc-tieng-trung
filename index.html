@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học tiếng Trung mỗi ngày</title>
+<meta name="claude:search" content="Trang tự học tiếng Trung hằng ngày: mỗi ngày mở ra sẽ thấy buổi học hôm nay gồm các khối có hẹn giờ, thời lượng tăng dần theo số buổi đã học. Tiến độ hiện như một tờ giấy ô chữ điền (田字格), mỗi buổi xong viết thêm một chữ Hán. Có khoá học tích hợp kiểu app (thẻ từ, trắc nghiệm, nghe chọn, xếp câu, đọc to) từ pinyin tới HSK1. AI soạn buổi học theo nhận xét sau mỗi buổi, chấm câu đọc qua micro và trả lời câu hỏi ngữ pháp. Kèm lộ trình 4 giai đoạn từ pinyin tới HSK3 và kho tài nguyên.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quiet and steady, like a teacher's notebook
+   IDEA a Chinese practice copybook: red 田字格 grid paper, a vermilion seal for each finished day
+   PICTURE the copybook grid of 180 days; every finished session writes one HSK character in a cell
+   COLOUR rice-paper white ground, ink black, cinnabar red dominant marks, jade for done
+   TYPE Noto Serif SC for characters + titles, Be Vietnam Pro for Vietnamese text
+   LAYOUT laptop: today's session left, copybook right; phone: title, copybook, session */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#16120f);--paper:light-dark(#fffdf8,#201a16);--ink:light-dark(#1d1a17,#efe8dc);--soft:light-dark(#6b625a,#b3a899);--red:light-dark(#c2272d,#ef5b4f);--redbg:light-dark(#fbe7e3,#3a1d1a);--jade:light-dark(#1e7a5a,#5cc49a);--line:light-dark(#e7c9c2,#4a2f2a);--rule:light-dark(#e8e1d6,#3a322b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--red)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+h1{font:700 clamp(32px,4.6vw,48px)/1.05 "Noto Serif SC","Be Vietnam Pro",serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 span{font-weight:500}
+.sub{color:var(--soft);margin:8px 0 0}
+h2{font:700 clamp(22px,2.6vw,28px)/1.15 "Noto Serif SC","Be Vietnam Pro",serif;margin:0 0 14px;letter-spacing:-.01em}
+.first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.today{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:6px}
+.big{font:700 clamp(44px,6vw,64px)/1 "Noto Serif SC",serif;color:var(--red)}
+.big small{font-size:18px;color:var(--soft);font-family:"Be Vietnam Pro";font-weight:600;margin-left:6px}
+.phase{display:inline-block;background:var(--redbg);color:var(--red);font-weight:600;border-radius:99px;padding:3px 12px;font-size:14px}
+.goal{margin:6px 0 16px;color:var(--soft)}
+.blocks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.blk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;border-top:1px solid var(--rule);padding-top:12px}
+.blk input{width:28px;height:28px;margin:4px 0 0 6px;accent-color:var(--jade);cursor:pointer}
+.blk b{display:block}
+.blk p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.blk .min{font-weight:700;white-space:nowrap;text-align:right}
+.blk.done b{text-decoration:line-through;color:var(--soft)}
+.go{margin-top:6px;font:600 14px "Be Vietnam Pro";background:none;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.go.on{background:var(--red);color:#fff}
+.go:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+.finish{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 16px "Be Vietnam Pro";background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer}
+.btn.ghost{background:none;color:var(--soft);border:1px solid var(--rule);font-weight:600}
+.msg{color:var(--jade);font-weight:600}
+.book{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.c{aspect-ratio:1;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;display:grid;place-items:center;font:500 clamp(11px,1.5vw,19px)/1 "Noto Serif SC",serif;color:var(--ink)}
+.c::before,.c::after{content:"";position:absolute;background:none;border-color:var(--line);opacity:.55}
+.c::before{left:50%;top:0;bottom:0;border-left:1px dashed var(--line)}
+.c::after{top:50%;left:0;right:0;border-top:1px dashed var(--line)}
+.c span{position:relative;z-index:1}
+.c.now{background:var(--redbg);box-shadow:inset 0 0 0 2px var(--red)}
+.c.ms span{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{font-size:14px;color:var(--soft)}
+.stats b{display:block;font:700 26px/1.1 "Noto Serif SC",serif;color:var(--ink);white-space:nowrap}
+.legend{font-size:14px;color:var(--soft);margin:10px 0 0}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:3px solid var(--red)}
+.stg{padding:14px 16px 6px 0;border-right:1px solid var(--rule);margin-right:16px}
+.stg:last-child{border-right:0}
+.stg .n{font:700 15px "Be Vietnam Pro";color:var(--red)}
+.stg h3{font:700 19px/1.2 "Noto Serif SC","Be Vietnam Pro",serif;margin:4px 0 6px}
+.stg p{margin:0 0 6px;font-size:15px;color:var(--soft)}
+.stg.cur{background:linear-gradient(var(--redbg),transparent 70%)}
+.stg.cur .n::after{content:" · bạn đang ở đây"}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.res h3{font:700 17px "Be Vietnam Pro";margin:0 0 8px;color:var(--red)}
+.res ul{margin:0;padding-left:18px}
+.res li{margin-bottom:6px}
+.res li small{color:var(--soft);display:block}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;margin:0;padding:0;list-style:none}
+.tips li{border-left:3px solid var(--line);padding-left:14px}
+.tips b{display:block}
+.alt{background:var(--paper);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+footer{color:var(--soft);font-size:14px}
+.st{color:var(--soft);font-size:14px}
+.chead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.u{text-align:left;font:15px/1.3 'Be Vietnam Pro',sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px;min-height:92px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.u small{color:var(--soft);font-size:13px}
+.u b{font-family:'Noto Serif SC','Be Vietnam Pro',serif;font-size:16px}
+.u .sr{color:var(--red);letter-spacing:2px;margin-top:auto}
+.u.next{border:2px solid var(--red);background:var(--redbg)}
+.u.lock{opacity:.45;cursor:not-allowed}
+.u.done .sr{color:var(--jade)}
+#lp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+#lp[hidden]{display:none}
+.lp-top{display:flex;gap:12px;align-items:center;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.lp-x{font:600 14px 'Be Vietnam Pro';background:none;border:1px solid var(--rule);color:var(--soft);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
+.lp-bar{flex:1;height:10px;border-radius:99px;background:var(--rule);overflow:hidden}
+.lp-bar i{display:block;height:100%;background:var(--jade);transition:width .3s}
+.lp-body{flex:1;width:100%;max-width:640px;margin:0 auto;padding:24px 16px;text-align:center}
+.lp-k{color:var(--soft);font-weight:600;margin:0 0 12px}
+.lp-hz{font:700 clamp(56px,12vw,88px)/1.1 'Noto Serif SC',serif;margin:8px 0}
+.lp-hz.sm{font-size:clamp(30px,7vw,44px)}
+.lp-q{font:700 22px/1.3 'Be Vietnam Pro',sans-serif;margin:8px 0 16px}
+.lp-card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--paper)}
+.lp-card .py{font-size:22px}
+.lp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.lp-o{font:600 17px 'Be Vietnam Pro',sans-serif;min-height:60px;padding:10px;border-radius:12px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.lp-o.hzo{font:700 30px 'Noto Serif SC',serif}
+.lp-o.ok{border-color:var(--jade);background:color-mix(in srgb,var(--jade) 18%,transparent)}
+.lp-o.no{border-color:var(--red);background:var(--redbg)}
+.lp-line{min-height:64px;border-bottom:2px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px 0;margin:10px 0 16px}
+.lp-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lp-t{font:700 24px 'Noto Serif SC',serif;min-height:52px;min-width:52px;padding:6px 14px;border-radius:10px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.lp-t:disabled{opacity:.25}
+.lp-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;padding:14px max(5vw,16px);border-top:1px solid var(--rule);position:sticky;bottom:0;background:var(--bg)}
+.lp-foot.good{background:color-mix(in srgb,var(--jade) 16%,var(--bg))}
+.lp-foot.bad{background:var(--redbg)}
+.lp-msg{flex:1;text-align:left;display:flex;flex-direction:column}
+.lp-msg span{font-family:'Noto Serif SC','Be Vietnam Pro',serif}
+.lp-end .words{text-align:left;margin-top:16px}
+.lp-body .say{font-size:15px;min-height:40px;padding:6px 14px}
+.bonus{font-size:14px;color:var(--soft);margin:14px 0 0}
+.rev{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+.rev h3{font:700 19px 'Noto Serif SC','Be Vietnam Pro',serif;margin:0 0 10px}
+.fc{text-align:center;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.fc .hz{font-size:44px}
+.fc .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.say{font:600 13px 'Be Vietnam Pro';background:none;border:1px solid var(--rule);color:var(--soft);border-radius:8px;padding:4px 10px;min-height:32px;cursor:pointer;margin-top:6px}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.apps label{font-size:14px;color:var(--soft)}
+.apps input{display:block;width:100%;font:16px 'Be Vietnam Pro',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-top:4px;min-height:44px}
+@media(max-width:600px){.apps{grid-template-columns:minmax(0,1fr)}}
+.coach{background:var(--redbg);border-radius:10px;padding:12px 14px;margin:0 0 14px;white-space:pre-line}
+.airow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 12px}
+.fb{margin-top:16px;border-top:1px dashed var(--rule);padding-top:14px}
+.rate{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rate button{font:600 15px "Be Vietnam Pro";min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.rate button.on{border-color:var(--jade);background:var(--jade);color:#fff}
+textarea{display:block;width:100%;font:16px/1.45 "Be Vietnam Pro","Noto Serif SC",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:4px 0 8px;resize:vertical}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.words div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.words b{display:block;font:700 24px/1.2 "Noto Serif SC",serif}
+.words i{font-style:normal;color:var(--red);font-size:14px}
+.words span{display:block;font-size:13px;color:var(--soft)}
+.hz{font:700 clamp(26px,3.4vw,36px)/1.25 "Noto Serif SC",serif}
+.py{color:var(--red);font-weight:600}
+.out{margin-top:10px;white-space:pre-line}
+.ans{border-left:3px solid var(--line);padding-left:12px;min-height:1em}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.book{order:-1}.road{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.road{grid-template-columns:minmax(0,1fr)}.stg{border-right:0;border-bottom:1px solid var(--rule);margin-right:0}.tips{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(12,minmax(0,1fr))}.blk{grid-template-columns:38px minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.c.fresh span{animation:ink .9s ease-out both}@keyframes ink{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Học tiếng Trung <span>每天</span></h1>
+<p class="sub" id="sub">Mỗi ngày một buổi. Thời lượng tăng dần theo số buổi bạn đã học, không theo lịch, nên nghỉ vài hôm cũng không bị dồn bài.</p>
+</div></header>
+
+<section class="band" style="padding-top:16px"><div class="wrap first">
+<div class="today" aria-live="polite">
+<div class="meta"><div class="big" id="mins">15<small>phút hôm nay</small></div><span class="phase" id="phase"></span></div>
+<p class="goal" id="goal"></p>
+<div class="coach" id="coach" hidden></div>
+<div class="airow" id="airow" hidden><button class="go" id="aiGen">AI soạn buổi hôm nay theo tiến độ của bạn</button><span class="st" id="aiSt"></span></div>
+<ul class="blocks" id="blocks"></ul>
+<p class="bonus"><b>Thêm, không tính giờ:</b> lúc nặn bánh bao (17h, 21h) mở lại audio bài hôm nay hoặc một tập Peppa Pig tiếng Trung để nghe thụ động.</p>
+<div class="finish"><button class="btn" id="fin">Xong buổi hôm nay</button><button class="btn ghost" id="undo" hidden>Bỏ đánh dấu</button><span class="msg" id="msg"></span></div>
+<div class="fb" id="fb" hidden>
+<b>Buổi hôm nay thế nào?</b> <span class="st">AI dùng câu trả lời này để soạn buổi mai.</span>
+<div class="rate" id="rate"><button data-r="de">Dễ, muốn học thêm</button><button data-r="vua">Vừa sức</button><button data-r="kho">Khó, hơi đuối</button></div>
+<label for="note" class="st">Ghi chú (từ chưa nhớ, phần chưa hiểu, việc bỏ dở)</label>
+<textarea id="note" rows="2" placeholder="Ví dụ: chưa phân biệt được zh và z, quên 3 từ số đếm"></textarea>
+<button class="go" id="saveNote">Lưu nhận xét</button> <span class="msg" id="noteMsg"></span>
+</div>
+</div>
+<div class="book">
+<h2>Vở tập viết 180 buổi</h2>
+<div class="grid" id="grid" aria-label="Tiến độ 180 buổi"></div>
+<p class="legend">Mỗi buổi xong viết thêm một chữ HSK. Ô đỏ là buổi hôm nay, chữ đỏ là mốc thi thử.</p>
+<div class="stats"><div><b id="sDone">0</b>buổi đã học</div><div><b id="sStreak">0</b>ngày liên tiếp</div><div><b id="sHours">0</b>tổng thời gian</div></div>
+<div class="rev"><h3>Ôn từ <span class="st" id="revCount"></span></h3><div id="revCard"></div><div class="airow" style="margin-top:12px"><button class="go" id="toAnki">Chép từ mới sang Anki</button><span class="st" id="ankiMsg"></span></div><p class="st" style="font-size:13px;margin:0">Dán vào một file .txt, rồi trong Anki chọn Tệp → Nhập (Import), kiểu tách bằng Tab: mặt trước chữ Hán, mặt sau pinyin và nghĩa. Từ đã chép sẽ không chép lại lần sau.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="courseBand"><div class="wrap">
+<div class="chead"><h2>Khoá học của bạn</h2><span class="st" id="cStat"></span></div>
+<div class="airow" style="margin:-4px 0 12px"><span class="st">Giọng đọc chuẩn (giọng nữ Bắc Kinh, có sẵn cho mọi từ trong khoá).</span><button class="go" id="spd"></button></div>
+<p class="sub" style="margin:-6px 0 16px">Tự làm theo kiểu app học: 6 bài pinyin rồi 15 bài HSK1. Mỗi bài có thẻ từ, trắc nghiệm, nghe chọn, xếp câu và đọc to. Đạt từ 1 sao là mở bài sau; học hết thì AI soạn tiếp bài HSK2.</p>
+<div class="path" id="path"></div>
+<div class="airow" style="margin-top:16px"><button class="btn" id="quick">Ôn nhanh 10 từ đã học</button><button class="go" id="aiUnit" hidden>AI soạn bài mới tiếp theo</button><span class="st" id="auSt"></span></div>
+</div></section>
+
+<section class="band" id="aiBand" hidden style="padding-top:clamp(24px,4vw,56px)"><div class="wrap duo">
+<div class="card">
+<h2>Luyện nói</h2>
+<div id="words" class="words"></div>
+<p class="st" style="margin:12px 0 4px">Câu luyện hôm nay</p>
+<div class="hz" id="tHz"></div><button class="say" id="sayT" hidden>Nghe câu mẫu</button><div class="py" id="tPy"></div><div class="st" id="tVi"></div>
+<div class="airow"><button class="go" id="mic" hidden>Bấm để đọc</button><span class="st" id="micSt"></span></div>
+<div id="spOut"></div>
+<label for="heard" class="st">AI nghe được (có thể gõ hoặc sửa lại)</label>
+<textarea id="heard" rows="2"></textarea>
+<button class="go" id="grade">AI chấm</button>
+<div id="gradeOut" class="out"></div>
+<p class="st" style="font-size:13px">Trang tự chấm từng chữ (đúng, sai thanh, sai âm) và vẽ đường ngữ điệu của bạn cạnh giọng mẫu. Bấm "AI chấm" nếu muốn AI giải thích thêm.</p>
+</div>
+<div class="card">
+<h2>Hỏi AI</h2>
+<label for="q" class="st">Hỏi về ngữ pháp, nghĩa từ, cách nói một câu…</label>
+<textarea id="q" rows="3" placeholder="Ví dụ: 了 và 过 khác nhau thế nào?"></textarea>
+<button class="go" id="ask">Hỏi</button>
+<div id="ans" class="out ans"></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Lộ trình 4 chặng, thời gian tăng dần</h2>
+<p class="sub" style="margin:-6px 0 18px">15 phút ở buổi đầu, cứ 14 buổi thêm 5 phút, tối đa 60 phút. Thứ Bảy là buổi ôn, Chủ Nhật nghỉ. Cứ 30 buổi làm một đề thi thử.</p>
+<div class="road" id="road"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Kho tài nguyên</h2>
+<div class="cols res">
+<div><h3>Phát âm và chữ</h3><ul>
+<li><a href="https://www.youtube.com/watch?v=XbZ8qqNi_sQ">Video pinyin 30 phút</a><small>Phụ đề Việt, mỗi ngày xem một đoạn</small></li>
+<li><a href="https://yoyochinese.com/chinese-learning-tools/Mandarin-Chinese-pronunciation-lesson/pinyin-chart-table">Bảng pinyin có âm thanh</a></li>
+<li><a href="https://yoyochinese.com/chinese-learning-tools/tone-pairs">Luyện cặp thanh điệu</a></li>
+<li><a href="https://ankivn.com/bo-the/ngoai-ngu/tieng-trung/214-bo-thu-hanzi-pinyin-sound-picture-han-viet/">214 bộ thủ trên Anki</a><small>Có âm Hán Việt, dễ nhớ mặt chữ</small></li>
+</ul></div>
+<div><h3>Bài học và từ vựng</h3><ul>
+<li><a href="https://www.hellochinese.cc/">HelloChinese</a><small>Trả phí, không bắt buộc: khoá học trên trang đã làm thay phần bài học</small></li>
+<li><a href="https://www.superchinese.com/">SuperChinese</a><small>Trả phí, không bắt buộc: chấm phát âm chuyên sâu hơn</small></li>
+<li><a href="https://ankivn.com/category/bo-the/ngoai-ngu/tieng-trung/">Bộ thẻ Anki HSK 1–6 tiếng Việt</a><small>Điện thoại dùng AnkiDroid miễn phí</small></li>
+<li><a href="https://www.youtube.com/results?search_query=Sweden+Chinese+Center+HSK1">Sweden Chinese Center</a><small>Bài giảng theo giáo trình HSK, được khen trên Voz</small></li>
+<li><a href="https://resources.allsetlearning.com/chinese/grammar/Main_Page">Chinese Grammar Wiki</a><small>Ngữ pháp theo cấp, 5–10 phút mỗi lần</small></li>
+</ul></div>
+<div><h3>Nghe và đọc dễ hiểu</h3><ul>
+<li><a href="https://www.youtube.com/results?search_query=Lazy+Chinese+comprehensible+input">Lazy Chinese</a> · <a href="https://www.youtube.com/results?search_query=Comprehensible+Mandarin">Comprehensible Mandarin</a></li>
+<li><a href="https://www.youtube.com/results?search_query=%E5%B0%8F%E7%8C%AA%E4%BD%A9%E5%A5%87">Peppa Pig tiếng Trung (小猪佩奇)</a></li>
+<li><a href="https://chinese.littlefox.com/">Little Fox Chinese</a><small>Truyện có cấp độ, level 1 rất dễ</small></li>
+<li><a href="https://www.duchinese.net/">Du Chinese</a><small>Truyện phân cấp có audio người bản xứ, cho chặng 3</small></li>
+<li><a href="https://www.pleco.com/">Pleco</a><small>Từ điển, viết tay để tra chữ</small></li>
+<li><a href="https://mandarinbean.com/all-lessons/">Mandarin Bean</a><small>Bài đọc có audio theo HSK</small></li>
+<li><a href="https://www.youtube.com/results?search_query=%E5%AE%B6%E6%9C%89%E5%84%BF%E5%A5%B3">家有儿女</a><small>Sitcom gia đình, để dành cho chặng 4</small></li>
+</ul></div>
+</div>
+<p class="sub" style="margin-top:18px">Nguồn gốc: <a href="https://daihocmo.github.io/tieng-trung/guide/">Khu học mở – Tự học tiếng Trung</a> và các thread kinh nghiệm trên <a href="https://voz.vn/t/lo-trinh-tu-hoc-tieng-trung.970564/">Voz</a>.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Kinh nghiệm từ người đi trước</h2>
+<ul class="tips">
+<li><b>Bỏ cuộc mới là kẻ thù, không phải thiếu tài liệu.</b>Hầu hết người bỏ dở trên Voz đều do mất mục đích. Học ít nhưng ngày nào cũng học.</li>
+<li><b>Phát âm đúng ngay từ đầu.</b>Một người Trung Quốc khuyên luyện pinyin và thanh điệu trước, chữ viết để sau. Tự ghi âm rồi nghe lại.</li>
+<li><b>Chỉ một nguồn chính.</b>"Đừng học rải rác, thời gian có hạn." Giữ một app hoặc một giáo trình làm xương sống.</li>
+<li><b>Đo bằng đề thi thử.</b>Người lên HSK4 sau 6 tháng tự làm đề mỗi tháng, bấm giờ như thi thật.</li>
+<li><b>HSK không bằng dùng thật.</b>Có người đạt HSK3 tối đa vẫn không nói được. Nghe phim và nói to mỗi ngày.</li>
+<li><b>Duolingo chỉ để khởi động.</b>Học hết khoá chỉ khoảng HSK2. HelloChinese hoặc SuperChinese đi xa hơn.</li>
+</ul>
+</div></section>
+
+<div id="lp" hidden role="dialog" aria-label="Bài học"></div>
+<footer class="band"><div class="wrap">Tiến độ lưu trên trình duyệt này. <button class="btn ghost" id="reset" style="margin-left:8px">Xoá tiến độ</button> <span id="rmsg"></span></div></footer>
+
+<script src="pinyin.js"></script>
+<script src="course.js"></script>
+<script src="speech.js"></script>
+<script>
+{
+const KEY='hoc_tieng_trung_v1';
+const CH='一二三四五六七八九十人大小中国我你他她们是不好的了在有个这那么什谁哪儿家学生老师朋友同吃喝水茶米饭菜果书字读写看听说话叫名岁年月日天今明昨上下前后里外开门车出租飞机站商店医院馆电影视脑打钱块多少几点分钟现时候星期想要会能做工作住认识高兴爱喜欢冷热雨猫狗东西买衣服睡觉坐回来去对不起谢没关系请再见太很都和也狗桌椅子杯小姐先医生儿子女儿爸妈哥姐弟妹手边路快慢走跑唱歌跳舞考试题问答意思颜色白黑红长短新旧';
+const PH=[
+ {n:'Chặng 1',t:'Pinyin và thanh điệu',from:1,to:14,goal:'Nghe và đọc đúng 4 thanh, thanh mẫu, vận mẫu. Chưa học chữ.',p:'Buổi 1–14 · 15 phút'},
+ {n:'Chặng 2',t:'HSK1',from:15,to:60,goal:'150 từ HSK1, câu chào hỏi, giới thiệu bản thân, số đếm, giờ giấc.',p:'Buổi 15–60 · 20–30 phút'},
+ {n:'Chặng 3',t:'HSK2',from:61,to:120,goal:'300 từ, nghe hiểu hội thoại đời thường chậm, đọc truyện cấp 1–2.',p:'Buổi 61–120 · 35–50 phút'},
+ {n:'Chặng 4',t:'HSK3 và nghe thật',from:121,to:999,goal:'600 từ, xem video người bản xứ có phụ đề Trung, nói câu dài.',p:'Buổi 121 trở đi · 55–60 phút'}];
+const PIN=['4 thanh điệu: mā má mǎ mà. Nghe kỹ độ cao','Thanh mẫu môi: b p m f, phân biệt bật hơi b/p','Thanh mẫu lưỡi: d t n l, g k h','Thanh mẫu mặt lưỡi: j q x (không giống ch/x tiếng Việt)','Âm uốn lưỡi: zh ch sh r','Âm đầu lưỡi: z c s, so với zh ch sh','Vận mẫu đơn: a o e i u ü','Vận mẫu kép: ai ei ao ou','Vận mẫu mũi: an en ang eng ong','Biến điệu thanh 3 và chữ 不, 一','Cặp thanh điệu (tone pairs) 1–2, 1–3, 1–4','Cặp thanh điệu 2–3, 3–4, 4–4 và thanh nhẹ','Đọc 20 từ HSK1 chỉ bằng pinyin','Ôn tổng: đọc bảng pinyin từ đầu đến cuối'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let S={done:{},checks:{},notes:{},ai:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.done)S=Object.assign(S,r)}catch(e){}
+S.notes=S.notes||{};S.ai=S.ai||{};S.apps=S.apps||{};S.vocab=S.vocab||{};S.course=S.course||{};S.units=S.units||[];
+const COURSE=window.COURSE||[];
+const allUnits=()=>COURSE.concat(S.units);
+const nextUnit=()=>allUnits().find(u=>!(S.course[u.id]&&S.course[u.id].stars));
+const at=a=>S.apps[a]?' (bạn đang tới: '+S.apps[a]+')':'';
+const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+let cloudPush=()=>{};
+const TTS=true;
+const GAP=[1,2,4,7,15,30,60];
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+let revShow=false;
+function renderRev(){
+ const V=S.vocab||{};const all=Object.keys(V);const due=all.filter(k=>(V[k].n||'')<=today);
+ document.getElementById('revCount').textContent=all.length?due.length+' từ đến hạn / '+all.length+' từ đã gặp':'';
+ const box=document.getElementById('revCard');
+ if(!all.length){box.innerHTML='<p class="st">Từ của các bài đã học và từ AI soạn sẽ vào đây và được nhắc ôn đúng lúc sắp quên (1, 2, 4, 7, 15, 30 ngày).</p>';return}
+ if(!due.length){box.innerHTML='<p class="st">Hôm nay ôn xong rồi. Từ tiếp theo đến hạn ngày '+esc(all.map(k=>V[k].n).sort()[0])+'.</p>';return}
+ const k=due[0],w=V[k];
+ box.innerHTML='<div class="fc"><div class="hz">'+esc(k)+'</div>'+(revShow?'<div class="py">'+esc(w.py)+'</div><div>'+esc(w.vi)+'</div>':'<p class="st">Đọc to rồi đoán nghĩa trước khi lật.</p>')+
+  '<div class="row">'+(TTS?'<button class="say" data-say="'+esc(k)+'">Nghe</button>':'')+(revShow?'<button class="go" data-rv="0">Quên</button><button class="go on" data-rv="1">Nhớ</button>':'<button class="go" data-rv="show">Lật thẻ</button>')+'</div></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;const V=S.vocab;const k=Object.keys(V).find(k=>(V[k].n||'')<=today);if(!k)return;
+ if(b.dataset.rv==='show'){revShow=true;renderRev();return}
+ const w=V[k];w.b=b.dataset.rv==='1'?Math.min((w.b||0)+1,GAP.length-1):0;w.n=addDays(today,b.dataset.rv==='1'?GAP[w.b]:1);revShow=false;save();renderRev()});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};
+const FALL=[{hz:'你好，我叫小明。',py:'Nǐ hǎo, wǒ jiào Xiǎo Míng.',vi:'Xin chào, tôi tên là Tiểu Minh.'},{hz:'我是越南人。',py:'Wǒ shì Yuènán rén.',vi:'Tôi là người Việt Nam.'},{hz:'今天你忙吗？',py:'Jīntiān nǐ máng ma?',vi:'Hôm nay bạn có bận không?'},{hz:'我想学中文。',py:'Wǒ xiǎng xué Zhōngwén.',vi:'Tôi muốn học tiếng Trung.'}];
+const now=new Date();if(now.getHours()<5)now.setDate(now.getDate()-1);const today=key(now);const dow=now.getDay();
+const doneDays=()=>Object.keys(S.done).sort();
+const minsFor=n=>Math.min(60,15+5*Math.floor((n-1)/14));
+const phaseFor=n=>PH.find(p=>n>=p.from&&n<=p.to);
+function plan(n){
+ const m=minsFor(n),ph=phaseFor(n),k=PH.indexOf(ph);
+ const r=f=>Math.max(3,Math.round(m*f));
+ const nu=nextUnit(),ix=nu?allUnits().indexOf(nu)+1:0;
+ const lesson=f=>nu?{t:'Khoá học, bài '+ix+': '+nu.t,d:'Học ngay trên trang: thẻ từ, trắc nghiệm, nghe chọn, xếp câu, đọc to. Làm lại nếu dưới 2 sao.',m:r(f),L:nu.id}
+  :{t:'Bài mới do AI soạn',d:'Đã học hết bài có sẵn. Bấm "AI soạn bài mới tiếp theo" ở mục Khoá học.',m:r(f)};
+ if(n>1&&n%30===0)return{kind:'Thi thử',m,items:[
+  {t:'Làm một đề thi thử HSK'+(k<2?'1':k<3?'2':'3'),d:'Bấm giờ, không tra từ điển. Ghi điểm nghe và đọc riêng.',m:r(.7),q:'HSK'+(k<2?'1':k<3?'2':'3')+' mock test'},
+  {t:'Xem lại câu sai',d:'Chép các từ chưa biết vào Anki.',m:r(.3)}]};
+ if(dow===6)return{kind:'Buổi ôn tuần',m,items:[
+  {t:'Ôn nhanh từ đã học',d:'Làm 2–3 lượt ôn nhanh trong Khoá học, không học bài mới.',m:r(.35),Q:1},
+  {t:'Ôn hết thẻ Anki tồn',d:'Không thêm từ mới hôm nay.',m:r(.3)},
+  {t:'Nghe lại và đọc to',d:'Nghe lại câu mẫu các bài trong tuần, đọc theo, ghi âm 5 câu.',m:r(.35)}]};
+ if(k===0){const t=PIN[(n-1)%PIN.length];return{kind:'Buổi học',m,items:[
+  lesson(.45),
+  {t:'Video pinyin: '+t,d:'Xem đoạn tương ứng trong video pinyin 30 phút, nhại theo.',m:r(.3),u:'https://www.youtube.com/watch?v=XbZ8qqNi_sQ'},
+  {t:'Ghi âm giọng mình',d:'Đọc lại các âm vừa học, nghe lại so với mẫu (bấm Nghe trên trang).',m:r(.25)}]};}
+ if(k===1)return{kind:'Buổi học',m,items:[
+  lesson(.4),
+  {t:'Anki: ôn + 5 từ mới',d:'Bộ HSK tiếng Việt. Đọc to pinyin khi lật thẻ.',m:r(.2),u:'https://ankivn.com/category/bo-the/ngoai-ngu/tieng-trung/'},
+  {t:'Nghe dễ hiểu',d:'Một video Lazy Chinese hoặc một tập Peppa Pig tiếng Trung.',m:r(.25),u:'https://www.youtube.com/results?search_query=Lazy+Chinese+comprehensible+input'},
+  {t:'Ôn nhanh và luyện nói',d:'Một lượt ôn nhanh 10 từ, rồi đọc câu luyện ở mục Luyện nói.',m:r(.15),Q:1}]};
+ if(k===2)return{kind:'Buổi học',m,items:[
+  lesson(.35),
+  {t:'Anki: ôn + 7 từ mới',d:'Thêm từ gặp trong bài đọc, không chỉ bộ có sẵn.',m:r(.2)},
+  {t:'Đọc và nghe một bài',d:'Mandarin Bean mức HSK1–2 hoặc Little Fox level 1–2.',m:r(.3),u:'https://mandarinbean.com/all-lessons/'},
+  {t:'Một điểm ngữ pháp',d:'Chinese Grammar Wiki mức A1–A2, đặt 3 câu của riêng bạn rồi hỏi AI sửa.',m:r(.15),u:'https://resources.allsetlearning.com/chinese/grammar/Main_Page'}]};
+ return{kind:'Buổi học',m,items:[
+  lesson(.3),
+  {t:'Anki: ôn + 10 từ mới',d:'Ưu tiên từ gặp khi xem video.',m:r(.15)},
+  {t:'Xem nội dung thật',d:'Một tập 家有儿女 hoặc video Douyin, bật phụ đề tiếng Trung.',m:r(.4),u:'https://www.youtube.com/results?search_query=%E5%AE%B6%E6%9C%89%E5%84%BF%E5%A5%B3'},
+  {t:'Nói 2 phút về ngày của bạn',d:'Ghi âm, nhờ AI sửa câu sai.',m:r(.15)}]};
+}
+const $=id=>document.getElementById(id);
+let timer=null,tIdx=-1,tLeft=0;
+function render(fresh){
+ const days=doneDays();const doneToday=!!S.done[today];
+ const n=doneToday?days.indexOf(today)+1:days.length+1;
+ const rest=dow===0&&!doneToday;
+ const A=S.ai[today];const P=A&&A.items&&A.items.length?A:plan(n),ph=phaseFor(n);
+ if(!S.checks[today]||S.checks[today].length!==P.items.length)S.checks[today]=P.items.map(()=>false);
+ const ck=S.checks[today];
+ $('coach').hidden=!(A&&A.coach);$('coach').textContent=A&&A.coach?'Lời nhắn của AI: '+A.coach:'';
+ $('fb').hidden=!doneToday;
+ const nt=S.notes[today]||{};
+ for(const b of document.querySelectorAll('#rate button'))b.classList.toggle('on',b.dataset.r===nt.r);
+ if(document.activeElement!==$('note'))$('note').value=nt.t||'';
+ const W=(A&&A.words)||[];
+ $('words').innerHTML=W.map(w=>'<div><b>'+esc(w.hz)+'</b><i>'+esc(w.py)+'</i><span>'+esc(w.vi)+'</span>'+(TTS?'<button class="say" data-say="'+esc(w.hz)+'">Nghe</button>':'')+'</div>').join('');
+ renderRev();
+ const T=(A&&A.sentence&&A.sentence.hz)?A.sentence:FALL[(n-1)%FALL.length];
+ $('tHz').textContent=T.hz;$('tPy').textContent=T.py;$('tVi').textContent=T.vi;
+ $('mins').innerHTML=(rest?'0':P.m)+'<small>'+(rest?'phút · Chủ Nhật nghỉ':'phút · buổi '+n)+'</small>';
+ $('phase').textContent=ph.n+': '+ph.t+(P.kind!=='Buổi học'?' · '+P.kind:'');
+ $('goal').textContent=rest?'Hôm nay nghỉ để não ghi nhớ. Nếu muốn, nghe một bài hát tiếng Trung là đủ. Học thì vẫn được tính một buổi.':'Mục tiêu chặng: '+ph.goal;
+ $('blocks').innerHTML=P.items.map((it,i)=>{
+  const q=it.q?'https://www.google.com/search?q='+encodeURIComponent(it.q):it.u;
+  return '<li class="blk'+(ck[i]?' done':'')+'"><input type="checkbox" id="b'+i+'" data-i="'+i+'"'+(ck[i]?' checked':'')+' aria-label="Xong khối '+(i+1)+'"><div><label for="b'+i+'"><b>'+esc(it.t)+'</b></label><p>'+esc(it.d)+(q&&/^https:\/\//.test(q)?' <a href="'+esc(q)+'">Mở</a>':'')+'</p>'+(it.L&&!ck[i]?'<button class="go on" data-open="'+esc(it.L)+'">Học ngay</button> ':'')+(it.Q&&!ck[i]?'<button class="go on" data-quick="1">Ôn ngay</button> ':'')+(ck[i]?'':'<button class="go'+(tIdx===i?' on':'')+'" data-t="'+i+'">'+(tIdx===i?'Còn '+Math.floor(tLeft/60)+':'+pad(tLeft%60):'Hẹn giờ '+it.m+' phút')+'</button>')+'</div><span class="min">'+it.m+' ph</span></li>'}).join('');
+ $('fin').hidden=doneToday;$('undo').hidden=!doneToday;
+ $('msg').textContent=doneToday?'Đã xong buổi '+n+'. Mai quay lại nhé.':'';
+ const D=doneDays(),ms=[];
+ let cells='';
+ for(let i=1;i<=180;i++){
+  const isMs=i%30===0;
+  const ch=i<=D.length?CH[(i-1)%CH.length]:'';
+  const cls='c'+(i===(doneToday?D.length:D.length+1)&&!doneToday?' now':'')+(isMs?' ms':'')+(fresh&&i===D.length?' fresh':'');
+  cells+='<div class="'+cls+'" title="Buổi '+i+'"><span>'+(ch||(isMs?'试':''))+'</span></div>';
+ }
+ $('grid').innerHTML=cells;
+ let st=0;const d=new Date(now);if(!S.done[key(d)])d.setDate(d.getDate()-1);
+ for(let g=0;g<1000;g++){const k=key(d);if(S.done[k])st++;else if(d.getDay()!==0)break;d.setDate(d.getDate()-1)}
+ const tot=Object.values(S.done).reduce((a,b)=>a+(+b||0),0);
+ $('sDone').textContent=D.length;$('sStreak').textContent=st;
+ $('sHours').textContent=tot<60?tot+' ph':Math.floor(tot/60)+' g '+tot%60+' ph';
+ $('road').innerHTML=PH.map(p=>'<div class="stg'+(p===ph?' cur':'')+'"><div class="n">'+p.n+'</div><h3>'+p.t+'</h3><p>'+p.p+'</p><p>'+p.goal+'</p></div>').join('');
+ return P;
+}
+let P=render();
+$('blocks').addEventListener('change',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;S.checks[today][i]=e.target.checked;save();if(tIdx===i)stop();P=render()});
+$('blocks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t;if(tIdx===i){stop();P=render();return}stop();tIdx=i;tLeft=P.items[i].m*60;timer=setInterval(()=>{tLeft--;if(tLeft<=0){S.checks[today][tIdx]=true;save();stop()}P=render()},1000);P=render()});
+function stop(){clearInterval(timer);timer=null;tIdx=-1}
+$('fin').addEventListener('click',()=>{S.done[today]=P.m||10;S.checks[today]=P.items.map(()=>true);stop();save();P=render(true)});
+$('undo').addEventListener('click',()=>{delete S.done[today];save();P=render()});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('rmsg').textContent='Bấm lần nữa để xoá hết.';setTimeout(()=>{armed=false;$('rmsg').textContent=''},4000);return}S={done:{},checks:{},notes:{},ai:{}};save();armed=false;$('rmsg').textContent='Đã xoá.';P=render()});
+
+/* ---------- phát âm mẫu + ôn từ ---------- */
+let AUD=null;
+const hsh=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return x.toString(36)};
+function bestVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^zh(-|_)?(CN|Hans)/i.test(v.lang)||/^zh$/i.test(v.lang));const sc=v=>(/natural|neural|online/i.test(v.name)?4:0)+(/xiaoxiao|google/i.test(v.name)?2:0)+(/huihui|kangkang|yaoyao/i.test(v.name)?-2:0);return vs.sort((a,b)=>sc(b)-sc(a))[0]||null}catch(e){return null}}
+window.stopSay=()=>{try{if(AUD){AUD.pause();AUD=null}speechSynthesis.cancel()}catch(e){}};
+function say(t){t=String(t||'').trim();if(!t)return;const slow=!!S.slow;
+ try{if(AUD){AUD.pause();AUD=null}speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ const k=hsh(t);
+ if(window.AUDIO_KEYS&&AUDIO_KEYS.has(k)){AUD=new Audio('audio/'+k+'.mp3');AUD.playbackRate=slow?.75:1;AUD.play().catch(()=>tts(t,slow));return}
+ tts(t,slow)}
+function tts(t,slow){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?.7:.9;const v=bestVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+$('spd').addEventListener('click',()=>{S.slow=!S.slow;save();$('spd').textContent=S.slow?'Tốc độ: Chậm':'Tốc độ: Bình thường';say('你好，我是越南人')});
+if(TTS){$('sayT').hidden=false;$('sayT').addEventListener('click',()=>say($('tHz').textContent))}
+$('toAnki').addEventListener('click',()=>{const V=S.vocab||{};const ks=Object.keys(V).filter(k=>!V[k].a);const msg=$('ankiMsg');
+ if(!ks.length){msg.textContent='Chưa có từ mới nào để chép.';return}
+ const txt=ks.map(k=>[k,V[k].py,V[k].vi].map(x=>String(x||'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+ Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(()=>{ks.forEach(k=>V[k].a=1);save();msg.textContent='Đã chép '+ks.length+' từ.'}).catch(()=>{msg.textContent='Trình duyệt chặn chép, thử lại trên Chrome.'})});
+/* ---------- app ---------- */
+/* ---------- khoá học ---------- */
+let DICT=null,LCTX=null;
+const learnedPool=()=>allUnits().filter(u=>S.course[u.id]&&u.kind!=='py').flatMap(u=>u.w);
+function renderPath(){
+ const U=allUnits();const nu=nextUnit();let prevOk=true;
+ $('path').innerHTML=U.map((u,i)=>{const c=S.course[u.id];const st=c?c.stars:0;const open=prevOk;prevOk=!!st;
+  const lab=u.kind==='py'?'Pinyin':u.ai?'AI · HSK2':'HSK1';
+  return '<button class="u'+(u===nu?' next':'')+(open?'':' lock')+(st?' done':'')+'" data-open="'+esc(u.id)+'"'+(open?'':' disabled')+'><small>'+lab+' · bài '+(i+1)+'</small><b>'+esc(u.t)+'</b><span class="sr">'+(st?'★'.repeat(st)+'☆'.repeat(3-st):open?'Bắt đầu':'Khoá')+'</span></button>'}).join('');
+ const dn=U.filter(u=>S.course[u.id]&&S.course[u.id].stars).length;
+ $('spd').textContent=S.slow?'Tốc độ: Chậm':'Tốc độ: Bình thường';$('cStat').textContent=dn+'/'+U.length+' bài · '+Object.keys(S.vocab).length+' từ đã gặp';
+ $('quick').disabled=learnedPool().length<4;
+}
+const say2=say;
+function markItem(test){const ck=S.checks[today];if(!ck)return;P.items.forEach((it,i)=>{if(test(it))ck[i]=true})}
+function startLesson(u,isQuick){
+ if(!window.LessonPlayer)return;
+ LCTX={tts:TTS,say:say2,dict:DICT,pool:learnedPool().concat(u.w),onDone:res=>{
+  if(!isQuick){const old=S.course[u.id];S.course[u.id]={stars:Math.max(res.stars,old?old.stars:0),acc:res.acc,at:today};
+   for(const w of res.words)if(!S.vocab[w.hz])S.vocab[w.hz]={py:w.py,vi:w.vi,b:0,n:addDays(today,1)};
+   markItem(it=>it.L===u.id)}
+  else markItem(it=>it.Q);
+  save();P=render();renderPath();}};
+ window.LessonPlayer.open(u,LCTX);
+}
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o&&!o.disabled){const u=allUnits().find(x=>x.id===o.dataset.open);if(u)startLesson(u,false);return}
+ if(e.target.closest('[data-quick]')){$('quick').click()}
+});
+$('quick').addEventListener('click',()=>{const pool=learnedPool();if(pool.length<4)return;
+ const pick=pool.slice().sort(()=>Math.random()-.5).slice(0,10);startLesson({id:'quick',kind:'hsk',t:'Ôn nhanh',w:pick,s:[]},true)});
+renderPath();
+/* ---------- nhận xét sau buổi ---------- */
+const setNote=(patch)=>{S.notes[today]=Object.assign({},S.notes[today]||{},patch,{at:Date.now()});save();P=render()};
+$('rate').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setNote({r:b.dataset.r})});
+$('saveNote').addEventListener('click',()=>{setNote({t:$('note').value.trim().slice(0,500)});$('noteMsg').textContent='Đã lưu.';setTimeout(()=>$('noteMsg').textContent='',2500)});
+
+/* ---------- AI ---------- */
+const STANDALONE=!window.claude&&/^https?:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
+/* Bản ngoài Claude: trên Trung tâm thì API cùng chỗ; trên GitHub Pages thì đọc api.json (địa chỉ máy nhà) + khoá riêng lưu từ link #t=… */
+const API=(()=>{if(!STANDALONE)return Promise.resolve(null);
+ if(/^\/hoc\/[^/]+\/?/.test(location.pathname))return Promise.resolve('api/');
+ try{const m=location.hash.match(/[#&]t=([\w-]{16,})/);if(m){localStorage.setItem('hoc_tok',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+ let tok=null;try{tok=localStorage.getItem('hoc_tok')}catch(e){}if(!tok)return Promise.resolve(null);
+ return fetch('api.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{const b=String(j.base||'').replace(/\/$/,'')+'/hoc/'+tok+'/api/';
+  return fetch(b+'state',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?b:null)}).catch(()=>null)})();
+const SHIM={
+ sample:B=>{const call=async p=>{const r=await fetch(B+'ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:p})});if(!r.ok)throw{message:'AI lỗi '+r.status};return String((await r.json()).text||'')};
+  const f=async(p,o)=>{const t=await call(p);if(o&&o.onText)o.onText({text:t});return t};
+  f.json=async p=>{const t=await call(p+'\nChỉ trả về JSON hợp lệ, không markdown.');const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw{message:'AI trả sai định dạng'};return JSON.parse(m[0])};return f},
+ user:()=>({id:async()=>'me'}),
+ db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await fetch(B+'state',{cache:'no-store'});const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{await fetch(B+'state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)})}})})})
+};
+window.HOC_STANDALONE=STANDALONE;
+const use=n=>STANDALONE?API.then(B=>B&&SHIM[n]?SHIM[n](B):null):window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
+const curN=()=>{const d=doneDays();return S.done[today]?d.indexOf(today)+1:d.length+1};
+const hist=()=>{const keys=[...new Set([...Object.keys(S.done),...Object.keys(S.notes)])].sort().slice(-10);
+ return keys.map(k=>{const no=S.notes[k]||{};return k+': '+(S.done[k]?'học '+S.done[k]+' phút':'không học')+(no.r?', thấy '+({de:'dễ',vua:'vừa',kho:'khó'})[no.r]:'')+(no.t?', ghi chú: '+no.t:'')}).join('\n')||'Chưa có buổi nào, đây là buổi đầu tiên.'};
+let sample=null,busyAI=false;
+async function genPlan(){
+ if(!sample||busyAI)return;busyAI=true;$('aiGen').disabled=true;$('aiSt').textContent='AI đang soạn buổi học…';
+ const n=curN(),base=plan(n),ph=phaseFor(n);
+ const lo=Math.max(10,base.m-10),hi=Math.min(75,base.m+15);
+ const prompt='Bạn là huấn luyện viên tiếng Trung cho một người Việt 25 tuổi tự học ở nhà, học vì muốn thay đổi bản thân và có thêm kỹ năng cho CV. Viết tiếng Việt, giọng thân thiện, ngắn gọn, thúc đẩy nhưng không sáo rỗng.\n'+
+ 'Hôm nay: '+today+' ('+['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][dow]+'), buổi số '+n+'. '+ph.n+': '+ph.t+'. Mục tiêu chặng: '+ph.goal+'\n'+
+ 'Lộ trình: buổi 1–14 pinyin và thanh điệu (chưa học chữ), 15–60 HSK1, 61–120 HSK2, 121+ HSK3 và xem nội dung thật. Thứ Bảy là buổi ôn, cứ 30 buổi thi thử. Người học có bài HSK1 qua Telegram lúc 10:00 mỗi ngày nhưng chỉ để ôn thêm. Người học dùng Anki với bộ HSK tiếng Việt (ôn hằng ngày, khoảng 5 từ mới) nên khối Anki chỉ cần nói ôn thẻ đến hạn và số từ mới. Người học KHÔNG dùng app trả phí; bài mới học trong khoá học tích hợp trên trang (bài tiếp theo: '+(nextUnit()?nextUnit().t:'hết bài có sẵn, cần AI soạn bài mới')+'; đã xong '+Object.keys(S.course).length+' bài). Khối đầu tiên luôn là học bài đó trong khoá học. Có nút Ôn nhanh 10 từ và mục Luyện nói trên trang.\n'+
+ 'Lịch của người học: dậy 9h, làm bánh bao 10h, 17h và 21h (tay bận nhưng tai rảnh, hợp để nghe thụ động), tập gym 18–20h, ngủ muộn. Có thể gợi ý nghe lại audio khi làm bánh, không tính vào thời lượng.\n'+
+ 'Nguyên tắc: chỉ một nguồn chính; phát âm và thanh điệu trước, chữ viết sau; mỗi buổi có đọc to và ghi âm; từ mới ít mà chắc (5–10 từ).\n'+
+ 'Kế hoạch mặc định của trang ('+base.m+' phút): '+base.items.map(i=>i.t+' ('+i.m+' ph)').join('; ')+'\n'+
+ 'Lịch sử 10 buổi gần nhất:\n'+hist()+'\n'+
+ 'Nhiệm vụ: soạn buổi hôm nay. Chọn tổng thời lượng trong khoảng '+lo+'–'+hi+' phút: nếu các buổi gần đây thấy dễ và học đều thì tăng, thấy khó hoặc bỏ buổi thì giữ hoặc giảm. Sửa nội dung theo ghi chú (ôn lại phần chưa vững). 3–4 khối, mỗi khối nói rõ làm gì, làm bằng gì. Chọn 5–8 từ mới hợp trình độ (ở chặng pinyin thì chọn từ rất dễ để luyện âm) và một câu luyện nói ngắn dùng các từ đó.\n'+
+ 'Chỉ trả về JSON đúng dạng: {"phut":25,"loi_nhan":"2-3 câu, nhắc điều đã làm tốt và lý do của thời lượng hôm nay","khoi":[{"ten":"…","cach_lam":"…","phut":10}],"tu_moi":[{"hz":"你好","py":"nǐ hǎo","vi":"xin chào"}],"cau":{"hz":"…","py":"…","vi":"…"}}';
+ try{
+  const v=await sample.json(prompt,{modelTier:'default'});
+  let items=(Array.isArray(v&&v.khoi)?v.khoi:[]).slice(0,5).map(k=>({t:String(k.ten||'').slice(0,120),d:String(k.cach_lam||'').slice(0,300),m:Math.max(2,Math.round(+k.phut||5))})).filter(i=>i.t);
+  if(items.length<2)throw{message:'AI trả về thiếu nội dung'};
+  let tot=items.reduce((a,i)=>a+i.m,0);const want=Math.min(hi,Math.max(lo,Math.round(+v.phut||tot)));
+  if(tot!==want){items.forEach(i=>i.m=Math.max(2,Math.round(i.m*want/tot)));tot=items.reduce((a,i)=>a+i.m,0)}
+  const words=(Array.isArray(v.tu_moi)?v.tu_moi:[]).slice(0,8).map(w=>({hz:String(w.hz||''),py:String(w.py||''),vi:String(w.vi||'')})).filter(w=>w.hz);
+  const c=v.cau||{};
+  {const nu=nextUnit();if(nu&&items[0])items[0].L=nu.id}
+  S.ai[today]={kind:'AI soạn',m:tot,items,coach:String(v.loi_nhan||'').slice(0,500),words,sentence:{hz:String(c.hz||''),py:String(c.py||''),vi:String(c.vi||'')}};
+  for(const k of Object.keys(S.ai).sort().slice(0,-3))delete S.ai[k];
+  for(const w of words)if(!S.vocab[w.hz])S.vocab[w.hz]={py:w.py,vi:w.vi,b:0,n:today};
+  S.aiOk=true;delete S.checks[today];save();P=render();$('aiSt').textContent='Đã soạn xong.';
+ }catch(e){
+  $('aiSt').textContent=e&&e.code==='not_granted'?'Bạn chưa cho phép AI, trang dùng kế hoạch mặc định.':e&&e.code==='rate_limited'?'AI đang bận, thử lại sau ít phút.':'AI chưa soạn được ('+(e&&e.message||'lỗi')+'). Đang dùng kế hoạch mặc định.';
+ }finally{busyAI=false;$('aiGen').disabled=false}
+}
+$('aiGen').addEventListener('click',()=>{if(S.ai[today]){delete S.ai[today];delete S.checks[today]}genPlan()});
+use('sample').then(s=>{if(!s)return;sample=s;$('airow').hidden=false;$('aiBand').hidden=false;$('aiUnit').hidden=false;
+ if(S.ai[today])$('aiGen').textContent='Nhờ AI soạn lại';
+ else if(S.aiOk&&!S.done[today])genPlan();});
+
+let auBusy=false;
+async function genUnit(){
+ if(!sample||auBusy)return;auBusy=true;$('aiUnit').disabled=true;$('auSt').textContent='AI đang soạn bài…';
+ const known=[...new Set(allUnits().flatMap(u=>u.w.map(x=>x.split('|')[0])))].join(' ');
+ try{const v=await sample.json('Soạn một bài học tiếng Trung HSK2 cho người Việt đã học xong HSK1, theo chủ đề đời thường tiếp theo (không trùng chủ đề đã có: '+allUnits().map(u=>u.t).join(', ')+'). Chọn 10 từ MỚI thuộc HSK2, không nằm trong danh sách đã học: '+known+'. Viết 3 câu ngắn dùng các từ đó và từ đã học, mỗi câu tách thành các từ bằng dấu /. Pinyin có dấu thanh, nghĩa tiếng Việt ngắn. Chỉ trả về JSON: {"t":"Tên chủ đề tiếng Việt","w":["词|cí|từ"],"s":["我/喜欢/运动|wǒ xǐhuan yùndòng|Tôi thích thể thao."]}',{modelTier:'default'});
+  const w=(Array.isArray(v.w)?v.w:[]).map(String).filter(x=>x.split('|').length===3).slice(0,12);
+  const ss=(Array.isArray(v.s)?v.s:[]).map(String).filter(x=>x.split('|').length===3&&x.split('|')[0].includes('/')).slice(0,4);
+  if(w.length<5)throw{message:'thiếu từ'};
+  S.units.push({id:'a'+Date.now(),kind:'hsk',ai:1,t:String(v.t||'Bài HSK2').slice(0,60),w,s:ss});save();renderPath();P=render();$('auSt').textContent='Đã thêm bài mới.';
+ }catch(e){$('auSt').textContent=e&&e.code==='rate_limited'?'AI đang bận, thử lại sau.':'Chưa soạn được bài, thử lại sau.'}
+ finally{auBusy=false;$('aiUnit').disabled=false}
+}
+$('aiUnit').addEventListener('click',genUnit);
+$('grade').addEventListener('click',async()=>{
+ if(!sample)return;const heard=$('heard').value.trim();const out=$('gradeOut');
+ if(!heard){out.textContent='Hãy đọc câu (bấm mic) hoặc gõ câu bạn vừa đọc.';return}
+ out.textContent='AI đang chấm…';
+ try{const v=await sample.json('Người Việt học tiếng Trung đọc câu mẫu: "'+$('tHz').textContent+'" ('+$('tPy').textContent+'). Bộ nhận giọng nói nghe được: "'+heard+'". So sánh và chấm bằng tiếng Việt. Lưu ý bộ nhận giọng có thể tự sửa lỗi nhỏ, nên chỉ ra chỗ khác biệt và đoán lỗi phát âm có thể gây ra (thanh điệu, bật hơi, zh/z, j/q/x…). Chỉ trả về JSON: {"diem":0-10,"nhan_xet":"1-2 câu","loi":["…"],"meo":"1 mẹo sửa"}',{modelTier:'quick',cache:false});
+  out.textContent='Điểm: '+(+v.diem||0)+'/10\n'+String(v.nhan_xet||'')+((v.loi||[]).length?'\nChỗ cần sửa: '+(v.loi||[]).map(String).join('; '):'')+(v.meo?'\nMẹo: '+String(v.meo):'');
+ }catch(e){out.textContent='Chưa chấm được, thử lại sau.'}
+});
+
+let asking=null;
+$('ask').addEventListener('click',async()=>{
+ if(!sample)return;const q=$('q').value.trim();if(!q)return;const ans=$('ans');
+ if(asking)asking.abort();asking=new AbortController();ans.textContent='…';
+ try{const n=curN(),ph=phaseFor(n);await sample('Bạn là giáo viên tiếng Trung, trả lời bằng tiếng Việt cho người học đang ở '+ph.n+' ('+ph.t+'). Ngắn gọn, có ví dụ chữ Hán kèm pinyin và nghĩa, không dùng markdown phức tạp. Câu hỏi: '+q,{onText:({text})=>{ans.textContent=text},signal:asking.signal,cache:false})}
+ catch(e){if(e&&e.name!=='AbortError')ans.textContent='Chưa trả lời được, thử lại sau.'}
+});
+
+(()=>{const mic=$('mic');
+ const show=()=>{mic.hidden=!(window.Speech&&Speech.hasAny())};show();
+ use('dictation').then(d=>{if(!d)return;DICT=d;Speech.setDict(d);show()});
+ mic.addEventListener('click',()=>{const t=$('tHz').textContent.trim();if(!t)return;$('micSt').textContent='';
+  Speech.attempt(t,$('spOut'),mic,(r)=>{if(r&&r.heard)$('heard').value=r.heard})});
+})();
+
+/* ---------- đồng bộ giữa các thiết bị ---------- */
+(async()=>{
+ const db=await use('db'),user=await use('user');if(!db||!user)return;
+ let id=null;try{id=await user.id()}catch(e){}if(!id)return;
+ const ref=db.collection('data/users/'+id).doc('state');
+ let ready=false,busy=false,again=false,tm=null;
+ const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units}};
+ const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){}busy=false;if(again){again=false;push()}};
+ cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
+ let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
+ if(!snap||(!snap.exists&&snap.metadata&&snap.metadata.fromCache))return;
+ if(snap.exists){const R=snap.data()||{};
+  for(const[k,v]of Object.entries(R.done||{}))S.done[k]=Math.max(+S.done[k]||0,+v||0);
+  for(const[k,v]of Object.entries(R.notes||{}))if(!S.notes[k]||(v&&v.at||0)>(S.notes[k].at||0))S.notes[k]=Object.assign({},v);
+  for(const[k,v]of Object.entries(R.ai||{}))if(!S.ai[k])S.ai[k]=JSON.parse(JSON.stringify(v));
+  for(const[k,v]of Object.entries(R.checks||{}))if(!S.checks[k])S.checks[k]=[...v];
+
+  if(R.aiOk)S.aiOk=true;
+  for(const[k,v]of Object.entries(R.course||{}))if(!S.course[k]||(v.stars||0)>(S.course[k].stars||0))S.course[k]=Object.assign({},v);
+  for(const u of R.units||[])if(!S.units.find(x=>x.id===u.id))S.units.push(JSON.parse(JSON.stringify(u)));
+  for(const[k,v]of Object.entries(R.vocab||{}))if(!S.vocab[k]||(v.b||0)>(S.vocab[k].b||0))S.vocab[k]=Object.assign({},v);}
+ ready=true;save();P=render();
+})();
+}
+</script>
+</body>
+</html>
