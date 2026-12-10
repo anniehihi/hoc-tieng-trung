@@ -464,9 +464,9 @@ const API=(()=>{if(!STANDALONE)return Promise.resolve(null);
  return fetch('api.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{const b=String(j.base||'').replace(/\/$/,'')+'/hoc/'+tok+'/api/';
   return fetch(b+'state',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>{if(r.ok)return b;window.HOC_AI_OFF=r.status===404?'badtoken':'offline';return null})}).catch(()=>{window.HOC_AI_OFF='offline';return null})})();
 const SHIM={
- sample:B=>{const call=async p=>{const r=await fetch(B+'ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:p})});if(!r.ok)throw{message:'AI lỗi '+r.status};return String((await r.json()).text||'')};
+ sample:B=>{const call=async(p,json)=>{const r=await fetch(B+'ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:p,json:!!json})});if(!r.ok)throw{message:r.status===500?'AI đang trục trặc, thử lại sau':'AI lỗi '+r.status};return String((await r.json()).text||'')};
   const f=async(p,o)=>{const t=await call(p);if(o&&o.onText)o.onText({text:t});return t};
-  f.json=async p=>{const t=await call(p+'\nChỉ trả về JSON hợp lệ, không markdown.');const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw{message:'AI trả sai định dạng'};return JSON.parse(m[0])};return f},
+  f.json=async p=>JSON.parse(await call(p,true));return f},
  user:()=>({id:async()=>'me'}),
  db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await fetch(B+'state',{cache:'no-store'});const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{await fetch(B+'state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)})}})})})
 };
