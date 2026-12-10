@@ -267,7 +267,7 @@ window.Speech = (function () {
   }
 
   const hsh = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); };
-  const modelUrl = t => { const k = hsh(String(t).trim()); return window.AUDIO_KEYS && AUDIO_KEYS.has(k) ? 'audio/' + k + '.mp3' : null; };
+  const modelUrl = t => { t = String(t).trim(); const k = hsh(t); return window.AUDIO_KEYS && AUDIO_KEYS.has(k) ? 'audio/' + k + '.mp3' : window.HOC_API && isHz(t[0] || '') || window.HOC_API && /[㐀-鿿]/.test(t) ? window.HOC_API + 'tts?r=n&t=' + encodeURIComponent(t) : null; };
 
   /* One full attempt UI: fills `box`, returns via cb(pct, finalPct). */
   function attempt(text, box, btn, cb) {
