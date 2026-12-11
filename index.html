@@ -496,6 +496,8 @@ const FALL=[{hz:'你好，我叫小明。',py:'Nǐ hǎo, wǒ jiào Xiǎo Míng.'
 const doneDays=()=>Object.keys(S.done).sort();
 const minsFor=n=>Math.min(60,15+5*Math.floor((n-1)/14));
 const phaseFor=n=>PH.find(p=>n>=p.from&&n<=p.to);
+function watchItem(m){const w=window.pickWatch&&pickWatch();return w?{t:'Xem & Hát: '+w.title,d:'Xem có phụ đề bấm được, chạm chữ lạ để xem nghĩa, nhại theo 3 câu. Xem quá nửa là tự đánh dấu xong.',m,W:w.id}
+ :{t:'Nghe dễ hiểu',d:'Một video Lazy Chinese hoặc một tập Peppa Pig tiếng Trung.',m,u:'https://www.youtube.com/results?search_query=Lazy+Chinese+comprehensible+input'}}
 function plan(n){
  const m=minsFor(n),ph=phaseFor(n),k=PH.indexOf(ph);
  const r=f=>Math.max(3,Math.round(m*f));
@@ -516,7 +518,7 @@ function plan(n){
  if(k===1)return{kind:'Buổi học',m,items:[
   lesson(.4),
   {t:'Anki: ôn + 5 từ mới',d:'Bộ HSK tiếng Việt. Đọc to pinyin khi lật thẻ.',m:r(.2),u:'https://ankivn.com/category/bo-the/ngoai-ngu/tieng-trung/'},
-  {t:'Nghe dễ hiểu',d:'Một video Lazy Chinese hoặc một tập Peppa Pig tiếng Trung.',m:r(.25),u:'https://www.youtube.com/results?search_query=Lazy+Chinese+comprehensible+input'},
+  watchItem(r(.25)),
   {t:'Ôn nhanh và luyện nói',d:'Một lượt ôn nhanh 10 từ, rồi đọc câu luyện ở mục Ôn tập.',m:r(.15),Q:1}]};
  if(k===2)return{kind:'Buổi học',m,items:[
   lesson(.35),
@@ -526,7 +528,7 @@ function plan(n){
  return{kind:'Buổi học',m,items:[
   lesson(.3),
   {t:'Anki: ôn + 10 từ mới',d:'Ưu tiên từ gặp khi xem video.',m:r(.15)},
-  {t:'Xem nội dung thật',d:'Một tập 家有儿女 hoặc video Douyin, bật phụ đề tiếng Trung.',m:r(.4),u:'https://www.youtube.com/results?search_query=%E5%AE%B6%E6%9C%89%E5%84%BF%E5%A5%B3'},
+  watchItem(r(.4)),
   {t:'Nói 2 phút về ngày của bạn',d:'Ghi âm, nhờ AI sửa câu sai.',m:r(.15)}]};
 }
 
@@ -579,10 +581,11 @@ function render(fresh){
  $('goal').textContent=rest?'Hôm nay nghỉ để não ghi nhớ. Muốn học thì vẫn được tính một buổi.':'Mục tiêu chặng: '+ph.goal;
  $('blocks').innerHTML=P.items.map((it,i)=>{
   const q=it.q?'https://www.google.com/search?q='+encodeURIComponent(it.q):it.u;
-  const ic=ck[i]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':it.L?ICON.L:it.Q?ICON.Q:q?ICON.u:ICON.m;
-  const xp=it.L?'+'+HOC_XP(3):it.Q?'+15':'+10';
+  const ic=ck[i]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':it.L?ICON.L:it.Q?ICON.Q:(q||it.W)?ICON.u:ICON.m;
+  const xp=it.L?'+'+HOC_XP(3):it.Q?'+15':it.W?'+15':'+10';
   return '<li class="blk'+(ck[i]?' done':'')+'"><span class="ic">'+ic+'</span><div><b>'+esc(it.t)+'</b><p>'+esc(it.d)+'</p><div class="acts">'+
    (it.L&&!ck[i]?'<button class="btn" data-open="'+esc(it.L)+'" style="min-height:42px;padding:9px 16px;font-size:16px">Học ngay</button>':'')+
+   (it.W&&!ck[i]?'<button class="btn gold" data-wopen="'+esc(it.W)+'" style="min-height:42px;padding:9px 16px;font-size:16px">Xem ngay</button>':'')+
    (it.Q&&!ck[i]?'<button class="btn gold" data-quick="1" style="min-height:42px;padding:9px 16px;font-size:16px">Ôn ngay</button>':'')+
    (q&&/^https:\/\//.test(q)&&!ck[i]?'<a class="go" href="'+esc(q)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Mở</a>':'')+
    (ck[i]?'':'<button class="go'+(tIdx===i?' on':'')+'" data-t="'+i+'">'+(tIdx===i?'Còn '+Math.floor(tLeft/60)+':'+pad(tLeft%60):'Hẹn giờ '+it.m+' ph')+'</button>')+
@@ -617,6 +620,7 @@ function hud(){
  else if(st>=2)msg='<b>'+hi2+'</b> Chuỗi <b>'+st+' ngày</b> rồi đó! Học một bài để giữ lửa, đừng để bánh nguội.';
  else if(nu)msg='<b>'+hi2+'</b> Hôm nay mình học <b>'+esc(nu.t)+'</b> nhé, chỉ khoảng '+Math.max(4,Math.round(nu.w.length*.7))+' phút thôi.';
  else msg='<b>'+hi2+'</b> Bạn đã học hết bài có sẵn. Nhờ AI soạn bài HSK2 tiếp theo trong Lộ trình nhé.';
+ if(window.renderLeague)renderLeague();
  $('bub').innerHTML=msg;$('baoHero').innerHTML=bao(doneToday||x>=DAILY?'happy':'');
  // week strip
  const wd=['T2','T3','T4','T5','T6','T7','CN'];const mon=new Date(now);mon.setDate(mon.getDate()-((dow+6)%7));const D=doneDays();
@@ -631,7 +635,7 @@ function hud(){
 }
 let P=null;
 $('blocks').addEventListener('change',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const was=S.checks[today][i];S.checks[today][i]=e.target.checked;
- S.qa=S.qa||{};const qk=today+':'+i;if(e.target.checked&&!was&&!S.qa[qk]&&!P.items[i].L&&!P.items[i].Q){S.qa[qk]=1;for(const k of Object.keys(S.qa))if(k<addDays(today,-7))delete S.qa[k];addXP(10)}else save();
+ S.qa=S.qa||{};const qk=today+':'+i;if(e.target.checked&&!was&&!S.qa[qk]&&!P.items[i].L&&!P.items[i].Q&&!P.items[i].W){S.qa[qk]=1;for(const k of Object.keys(S.qa))if(k<addDays(today,-7))delete S.qa[k];addXP(10)}else save();
  if(e.target.checked)sfx('ok');if(tIdx===i)stop();P=render()});
 $('blocks').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t;if(tIdx===i){stop();P=render();return}stop();tIdx=i;tLeft=P.items[i].m*60;timer=setInterval(()=>{tLeft--;if(tLeft<=0){S.checks[today][tIdx]=true;save();sfx('done');stop()}P=render()},1000);P=render()});
 function stop(){clearInterval(timer);timer=null;tIdx=-1}
@@ -712,7 +716,7 @@ document.addEventListener('click',e=>{
 $('quick').addEventListener('click',()=>{const pool=learnedPool();if(pool.length<4)return;
  const pick=pool.slice().sort(()=>Math.random()-.5).slice(0,10);startLesson({id:'quick',kind:'hsk',t:'Ôn nhanh',w:pick,s:[]},true)});
 P=render();renderPath();
-try{const t=localStorage.getItem('hoc_tab');if(t&&/^(home|path|review|more)$/.test(t))goTab(t)}catch(e){}
+try{const t=localStorage.getItem('hoc_tab');if(t&&/^(home|path|review|more|watch)$/.test(t))goTab(t)}catch(e){}
 
 /* ---------- feedback ---------- */
 const setNote=(patch)=>{S.notes[today]=Object.assign({},S.notes[today]||{},patch,{at:Date.now()});save();P=render()};
@@ -820,7 +824,7 @@ $('ask').addEventListener('click',async()=>{
  let id=null;try{id=await user.id()}catch(e){}if(!id)return;
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
- const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute}};
+ const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow}};
  const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
@@ -836,10 +840,16 @@ $('ask').addEventListener('click',async()=>{
   for(const[k,v]of Object.entries(R.vocab||{}))if(!S.vocab[k]||(v.b||0)>(S.vocab[k].b||0))S.vocab[k]=Object.assign({},v);
   for(const[k,v]of Object.entries(R.xp||{}))S.xp[k]=Math.max(+S.xp[k]||0,+v||0);
   S.finished=Object.assign({},R.finished||{},S.finished||{});S.qa=Object.assign({},R.qa||{},S.qa||{});
+  if(R.lg&&(!S.lg||R.lg.wk>S.lg.wk||(R.lg.wk===S.lg.wk&&R.lg.tier!==S.lg.tier&&R.lg.last&&!S.lg.last)))S.lg=JSON.parse(JSON.stringify(R.lg));
+  S.media=S.media||{};for(const[k,v]of Object.entries(R.media||{})){const m=S.media[k]||(S.media[k]={s:-1});m.s=Math.max(m.s??-1,v.s??-1);if(v.d)m.d=1;if(v.sh)m.sh=Object.assign({},v.sh,m.sh||{});if(m.pe==null&&v.pe!=null)m.pe=v.pe}
+  for(const f of ['nopy','hidevi','wslow'])if(R[f]!=null&&S[f]==null)S[f]=R[f];
   if(R.slow!=null&&S.slow==null)S.slow=R.slow;if(R.mute!=null&&S.mute==null)S.mute=R.mute;}
  ready=true;save();P=render();try{renderPath()}catch(e){}
 })();
+// play.js (league + Xem & Hát) runs after this block and reaches the page through this bridge
+window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,rerender:()=>{P=render()}};
 }
 </script>
+<script src="play.js"></script>
 </body>
 </html>
