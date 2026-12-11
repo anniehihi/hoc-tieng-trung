@@ -134,6 +134,30 @@ window.WRITE = {
  h15:[["车","chē","xe","Hình chiếc xe nhìn từ trên xuống: trục và bánh xe.","Ngang trước, nét gãy, ngang, sổ cuối."],["坐","zuò","ngồi","Hai người 人人 ngồi trên mặt đất 土.","Hai chữ 人 trước, rồi 土."],["飞","fēi","bay","Hình cánh chim đang vỗ.","Nét gãy móc trước, hai chấm sau."]]
 };
 
+/* tra pinyin cho chữ Hán bất kỳ trong khoá: từ nguyên khối trước, rồi ghép từng chữ */
+window.pyOf=(function(){
+ let W=null,C=null;
+ const strip=t=>String(t||'').replace(/[，。！？、：；“”‘’（）,.!?:;"'()…\-]/g,' ').trim();
+ const V='aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜAEIOUĀÁǍÀĒÉĚÈŌÓǑÒ';const RX=new RegExp('(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsywBPMFDTNLGKHJQXRZCSYW])?['+V+']+(?:ng(?!['+V+'])|n(?!['+V+'])|r(?!['+V+']))?','g');
+ const syl=py=>strip(py).split(/\s+/).filter(Boolean).flatMap(w=>{const m=w.match(RX);return m&&m.join('').length===w.replace(/[^a-zA-Zü\u00C0-\u024F]/g,'').length?m:[w]});
+ function init(){
+  W={};C={};
+  const add=(hz,py)=>{hz=strip(hz).replace(/\s+/g,'');const sy=syl(py);if(!hz||!sy.length)return;if(!W[hz])W[hz]=sy.join(' ');if([...hz].length===sy.length)[...hz].forEach((c,i)=>{if(!C[c])C[c]=sy[i].toLowerCase()})};
+  (window.COURSE||[]).forEach(u=>(u.w||[]).forEach(x=>{const p=x.split('|');if([...p[0]].length===1)add(p[0],p[1])}));
+  (window.COURSE||[]).forEach(u=>{(u.w||[]).forEach(x=>{const p=x.split('|');add(p[0],p[1])});(u.s||[]).forEach(x=>{const p=x.split('|'),tk=p[0].split('/'),sy=strip(p[1]).split(/\s+/);if(tk.length===sy.length)tk.forEach((t,i)=>add(t,sy[i]));add(tk.join(''),p[1])})});
+  Object.values(window.DIALOG||{}).forEach(d=>(d.l||[]).forEach(x=>{strip(x[1]).split(/\s+/).length;add(x[1],x[2])}));
+ }
+ return function(hz){
+  if(!W)init();hz=String(hz||'');const k=hz.replace(/[\s，。！？、]/g,'');if(W[k])return W[k];
+  const out=[];let miss=false;
+  for(const seg of hz.match(/[\u4e00-\u9fff]+|[^\u4e00-\u9fff]+/g)||[]){
+   if(!/[\u4e00-\u9fff]/.test(seg))continue;
+   if(W[seg]){out.push(W[seg]);continue}
+   const cs=[...seg];cs.forEach((c,i)=>{let y=C[c];if(!y){miss=true;return}if(c==='一'&&i<cs.length-1&&!/[第十期]/.test(cs[i-1]||'')){const nx=C[cs[i+1]]||'';y=/[àèìòùǜ]/.test(nx)||nx==='ge'?'yí':'yì'}out.push(y)})
+  }
+  return miss&&!out.length?'':out.join(' ');
+ };
+})();
 window.LessonPlayer = (function(){
  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const pw=s=>{const [hz,py,vi]=String(s).split('|');const m=String(vi||'').match(/^(.*?)\s*\((.*)\)\s*$/);return{hz,py,vi,mean:m?m[1]:vi,note:m?m[2]:''}};
@@ -248,8 +272,9 @@ window.LessonPlayer = (function(){
    playAll();return;
   }
   if(cur.ty==='dq'){
-   const D=cur.d;const o=shuf(D.a.map((t,k)=>({html:esc(t),ok:k===0})));
-   page('<p class="lp-k">'+esc(D.q)+'</p><div class="lp-chat mini">'+D.l.map(x=>'<span class="hzf">'+esc(x[0])+': '+esc(x[1])+'</span>').join('')+'</div>'+opts(o));
+   const D=cur.d;const o=shuf(D.a.map((t,k)=>{const m=String(t).match(/^([^:]+):\s*(.*)$/),hz=m?m[1].trim():t,vi=m?m[2]:'';const has=/[a-zà-ỹ]/i.test(hz),py=has?'':pyOf(hz);
+    return {html:'<span class="hzf">'+esc(hz)+'</span>'+(py?'<i class="opy">'+esc(py)+'</i>':'')+(vi?'<small class="ovi">'+esc(vi)+'</small>':''),ok:k===0}}));
+   page('<p class="lp-k">'+esc(D.q)+'</p><div class="lp-chat dq">'+D.l.map(x=>'<button class="lp-say" data-say="'+esc(x[1])+'"><small>'+esc(x[0])+'</small><span class="hzf">'+esc(x[1])+'</span><i>'+esc(x[2])+'</i></button>').join('')+'</div>'+opts(o,' hzo dqo'));
    cur.fb=esc(D.a[0])+(D.n?'<br><i>'+esc(D.n)+'</i>':'');return;
   }
   if(cur.ty==='gram'){
@@ -440,9 +465,11 @@ window.TestPlayer=(function(){
   for(let i=0;i<want.rp&&pic.length>=3;i++){const w=nextPic();out.rp.push({ty:'rp',hz:w.hz,py:w.py,o:picOpt(w),key:w.hz+' '+w.py+' · '+w.mean,w})}
   QAs.forEach((q,i)=>{if(QAs.length<3)return;(i%2?out.rq:out.lq).push(i%2?{ty:'rq',hz:q[0],py:q[1],o:qaOpt(q),key:q[0]+' → '+q[2]}:{ty:'lq',say:q[0],o:qaOpt(q),key:q[0]+' → '+q[2]})});
   SN.forEach(s=>{if(SN.length<3)return;out.lm.push({ty:'lm',say:s.hz,o:shuf([s].concat(shuf(SN.filter(x=>x.vi!==s.vi)).slice(0,2))).map(x=>({h:esc(x.vi),ok:x===s})),key:s.hz+' · '+s.vi})});
-  GB.forEach(q=>{const op=q[3].map(x=>x.split('|'));out.rf.push({ty:'rf',hz:q[0],vi:q[2],o:shuf(op.map((x,j)=>({h:'<span class="hzf">'+esc(x[0])+'</span><i class="opy">'+esc(x[1])+'</i>',ok:j===0}))),key:q[0].replace('___',op[0][0])+' · '+q[2]})});
+  GB.forEach(q=>{const op=q[3].map(x=>x.split('|'));const ap=String(op[0][1]||'').trim(),qp=String(q[1]||'');const bp=ap&&qp.toLowerCase().includes(ap.toLowerCase())?qp.replace(new RegExp(ap.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'___'):'';
+   out.rf.push({ty:'rf',hz:q[0],py:bp,vi:q[2],o:shuf(op.map((x,j)=>({h:'<span class="hzf">'+esc(x[0])+'</span><i class="opy">'+esc(x[1])+'</i>',ok:j===0}))),key:q[0].replace('___',op[0][0])+' · '+q[2]})});
   SN.forEach(s=>{if(s.tok.length<3)return;const j=1+Math.floor(Math.random()*(s.tok.length-1)),ans=s.tok[j];const others=shuf(W.filter(w=>w.hz!==ans&&w.hz.length===ans.length)).slice(0,2);if(others.length<2)return;
-   out.rf.push({ty:'rf',hz:s.tok.map((x,i)=>i===j?'___':x).join(''),vi:s.vi,o:shuf([{h:'<span class="hzf">'+esc(ans)+'</span>',ok:true}].concat(others.map(w=>({h:'<span class="hzf">'+esc(w.hz)+'</span><i class="opy">'+esc(w.py)+'</i>',ok:false})))),key:s.hz+' · '+s.vi})});
+   const sy=String(s.py||'').replace(/[.,!?。，！？]/g,'').trim().split(/\s+/),ok1=sy.length===s.tok.length,apy=ok1?sy[j]:pyOf(ans);
+   out.rf.push({ty:'rf',hz:s.tok.map((x,i)=>i===j?'___':x).join(''),py:ok1?sy.map((x,i)=>i===j?'___':x).join(' '):'',vi:s.vi,o:shuf([{h:'<span class="hzf">'+esc(ans)+'</span><i class="opy">'+esc(apy)+'</i>',ok:true}].concat(others.map(w=>({h:'<span class="hzf">'+esc(w.hz)+'</span><i class="opy">'+esc(w.py)+'</i>',ok:false})))),key:s.hz+' · '+s.vi})});
   const L=[],R=[];
   for(const ty of ['lp','lq','lm'])L.push(...shuf(out[ty]).slice(0,want[ty]));
   for(const ty of ['rp','rq','rf'])R.push(...shuf(out[ty]).slice(0,want[ty]));
@@ -461,7 +488,7 @@ window.TestPlayer=(function(){
   if(q.say)body+=play(q.say)+'<p class="st">Nghe tối đa 2 lần, như đề thật.</p>';
   if(q.ty==='rp')body+='<div class="lp-hz">'+esc(q.hz)+'</div><div class="py">'+esc(q.py)+'</div>';
   if(q.ty==='rq')body+='<div class="lp-hz sm">'+esc(q.hz)+'</div><div class="py">'+esc(q.py)+'</div>';
-  if(q.ty==='rf')body+='<div class="lp-hz sm gq">'+esc(q.hz).replace('___','<u>?</u>')+'</div><div class="lp-q">'+esc(q.vi)+'</div>';
+  if(q.ty==='rf')body+='<div class="lp-hz sm gq">'+esc(q.hz).replace('___','<u>?</u>')+'</div>'+(q.py?'<div class="py">'+esc(q.py).replace('___','<u>?</u>')+'</div>':'')+'<div class="lp-q">'+esc(q.vi)+'</div>';
   const pic=q.ty==='lp'||q.ty==='rp',txt=q.ty==='lm';
   body+='<div class="lp-opts'+(pic?' tp-pic':'')+'">'+q.o.map((o,i)=>'<button class="lp-o'+(pic||txt?'':' hzo sent')+'" data-to="'+i+'">'+o.h+'</button>').join('')+'</div>';
   el.innerHTML=bar()+'<div class="lp-body">'+body+'</div>';
