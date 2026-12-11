@@ -13,13 +13,13 @@ window.COURSE = [
  {id:'h4',kind:'hsk',t:'Gia đình',w:['家|jiā|nhà, gia đình','有|yǒu|có','口|kǒu|(lượng từ cho người trong nhà)','爸爸|bàba|bố','妈妈|māma|mẹ','儿子|érzi|con trai','女儿|nǚ\'ér|con gái','个|gè|cái, người (lượng từ)','没有|méiyǒu|không có','和|hé|và'],s:['你/家/有/几/口/人|nǐ jiā yǒu jǐ kǒu rén|Nhà bạn có mấy người?','我/家/有/四/口/人|wǒ jiā yǒu sì kǒu rén|Nhà tôi có bốn người.','爸爸/和/妈妈|bàba hé māma|Bố và mẹ.']},
  {id:'h5',kind:'hsk',t:'Ngày tháng',w:['今天|jīntiān|hôm nay','明天|míngtiān|ngày mai','昨天|zuótiān|hôm qua','年|nián|năm','月|yuè|tháng','号|hào|ngày (trong tháng)','星期|xīngqī|tuần, thứ','去|qù|đi','学校|xuéxiào|trường học','看|kàn|xem, nhìn'],s:['今天/几/号|jīntiān jǐ hào|Hôm nay ngày mấy?','明天/星期/几|míngtiān xīngqī jǐ|Ngày mai thứ mấy?','我/明天/去/学校|wǒ míngtiān qù xuéxiào|Mai tôi đến trường.']},
  {id:'h6',kind:'hsk',t:'Ăn uống',w:['吃|chī|ăn','喝|hē|uống','想|xiǎng|muốn, nhớ','米饭|mǐfàn|cơm','菜|cài|món ăn, rau','茶|chá|trà','水|shuǐ|nước','水果|shuǐguǒ|hoa quả','苹果|píngguǒ|quả táo','杯子|bēizi|cái cốc','饭馆|fànguǎn|quán ăn'],s:['你/想/吃/什么|nǐ xiǎng chī shénme|Bạn muốn ăn gì?','我/想/喝/茶|wǒ xiǎng hē chá|Tôi muốn uống trà.','我/去/饭馆/吃/米饭|wǒ qù fànguǎn chī mǐfàn|Tôi đến quán ăn cơm.']},
- {id:'h7',kind:'hsk',t:'Mua sắm',w:['买|mǎi|mua','钱|qián|tiền','块|kuài|đồng (đơn vị tiền)','多少|duōshao|bao nhiêu','商店|shāngdiàn|cửa hàng','这|zhè|này','那|nà|kia, đó','衣服|yīfu|quần áo','东西|dōngxi|đồ vật','很|hěn|rất','太|tài|quá','漂亮|piàoliang|đẹp'],s:['这/个/多少/钱|zhège duōshao qián|Cái này bao nhiêu tiền?','我/去/商店/买/东西|wǒ qù shāngdiàn mǎi dōngxi|Tôi đi cửa hàng mua đồ.','衣服/很/漂亮|yīfu hěn piàoliang|Quần áo rất đẹp.']},
+ {id:'h7',kind:'hsk',t:'Mua sắm',w:['买|mǎi|mua','钱|qián|tiền','块|kuài|đồng (đơn vị tiền)','多少|duōshao|bao nhiêu','商店|shāngdiàn|cửa hàng','这|zhè|này','那|nà|kia, đó','衣服|yīfu|quần áo','东西|dōngxi|đồ vật','很|hěn|rất','太|tài|quá','漂亮|piàoliang|đẹp'],s:['这个/多少/钱|zhège duōshao qián|Cái này bao nhiêu tiền?','我/去/商店/买/东西|wǒ qù shāngdiàn mǎi dōngxi|Tôi đi cửa hàng mua đồ.','衣服/很/漂亮|yīfu hěn piàoliang|Quần áo rất đẹp.']},
  {id:'h8',kind:'hsk',t:'Giờ giấc',w:['现在|xiànzài|bây giờ','点|diǎn|giờ','分钟|fēnzhōng|phút','时候|shíhou|lúc, khi','上午|shàngwǔ|buổi sáng','中午|zhōngwǔ|buổi trưa','下午|xiàwǔ|buổi chiều','回|huí|về','睡觉|shuìjiào|ngủ','工作|gōngzuò|làm việc'],s:['现在/几/点|xiànzài jǐ diǎn|Bây giờ mấy giờ?','我/下午/五/点/回/家|wǒ xiàwǔ wǔ diǎn huí jiā|Tôi về nhà lúc 5 giờ chiều.','你/什么/时候/睡觉|nǐ shénme shíhou shuìjiào|Bạn ngủ lúc nào?']},
  {id:'h9',kind:'hsk',t:'Nơi chốn',w:['在|zài|ở','哪儿|nǎr|ở đâu','这儿|zhèr|ở đây','那儿|nàr|ở đó','医院|yīyuàn|bệnh viện','医生|yīshēng|bác sĩ','住|zhù|sống, ở','北京|Běijīng|Bắc Kinh','里|lǐ|bên trong','前面|qiánmiàn|phía trước','后面|hòumiàn|phía sau'],s:['你/住/在/哪儿|nǐ zhù zài nǎr|Bạn sống ở đâu?','医生/在/医院/工作|yīshēng zài yīyuàn gōngzuò|Bác sĩ làm việc ở bệnh viện.','学校/在/医院/后面|xuéxiào zài yīyuàn hòumiàn|Trường ở phía sau bệnh viện.']},
- {id:'h10',kind:'hsk',t:'Thời tiết',w:['天气|tiānqì|thời tiết','怎么样|zěnmeyàng|thế nào','冷|lěng|lạnh','热|rè|nóng','下雨|xià yǔ|mưa','会|huì|sẽ; biết (làm)','喜欢|xǐhuan|thích','了|le|rồi (trợ từ)'],s:['今天/天气/怎么样|jīntiān tiānqì zěnmeyàng|Hôm nay thời tiết thế nào?','明天/会/下雨/吗|míngtiān huì xià yǔ ma|Mai có mưa không?','今天/太/热/了|jīntiān tài rè le|Hôm nay nóng quá.']},
+ {id:'h10',kind:'hsk',t:'Thời tiết',w:['天气|tiānqì|thời tiết','怎么样|zěnmeyàng|thế nào','冷|lěng|lạnh','热|rè|nóng','下雨|xià yǔ|mưa','会|huì|sẽ; biết (làm)','喜欢|xǐhuan|thích','了|le|rồi (trợ từ)'],s:['今天/天气/怎么样|jīntiān tiānqì zěnmeyàng|Hôm nay thời tiết thế nào?','明天/会/下雨/吗|míngtiān huì xiàyǔ ma|Mai có mưa không?','今天/太/热/了|jīntiān tài rè le|Hôm nay nóng quá.']},
  {id:'h11',kind:'hsk',t:'Đi lại',w:['坐|zuò|ngồi; đi (xe)','出租车|chūzūchē|taxi','飞机|fēijī|máy bay','火车站|huǒchēzhàn|ga tàu','来|lái|đến','怎么|zěnme|thế nào, bằng cách nào','能|néng|có thể','开|kāi|lái (xe), mở'],s:['你/怎么/去/学校|nǐ zěnme qù xuéxiào|Bạn đến trường bằng gì?','我/坐/出租车/去|wǒ zuò chūzūchē qù|Tôi đi taxi.','你/能/来/吗|nǐ néng lái ma|Bạn đến được không?']},
  {id:'h12',kind:'hsk',t:'Học tập và bạn bè',w:['朋友|péngyou|bạn bè','同学|tóngxué|bạn học','老师|lǎoshī|thầy cô','学生|xuésheng|học sinh','学习|xuéxí|học','汉语|Hànyǔ|tiếng Hán','认识|rènshi|quen biết','高兴|gāoxìng|vui','字|zì|chữ','写|xiě|viết','读|dú|đọc','说|shuō|nói'],s:['认识/你/很/高兴|rènshi nǐ hěn gāoxìng|Rất vui được quen bạn.','我/在/学习/汉语|wǒ zài xuéxí Hànyǔ|Tôi đang học tiếng Trung.','你/会/说/汉语/吗|nǐ huì shuō Hànyǔ ma|Bạn biết nói tiếng Trung không?']},
- {id:'h13',kind:'hsk',t:'Sở thích',w:['电影|diànyǐng|phim','电视|diànshì|tivi','电脑|diànnǎo|máy tính','打电话|dǎ diànhuà|gọi điện','听|tīng|nghe','做|zuò|làm','狗|gǒu|chó','猫|māo|mèo','小|xiǎo|nhỏ','大|dà|lớn','多|duō|nhiều','少|shǎo|ít'],s:['我/喜欢/看/电影|wǒ xǐhuan kàn diànyǐng|Tôi thích xem phim.','你/在/做/什么|nǐ zài zuò shénme|Bạn đang làm gì?','她/在/打电话|tā zài dǎ diànhuà|Cô ấy đang gọi điện.']},
+ {id:'h13',kind:'hsk',t:'Sở thích',w:['电影|diànyǐng|phim','电视|diànshì|tivi','电脑|diànnǎo|máy tính','打电话|dǎ diànhuà|gọi điện','听|tīng|nghe','做|zuò|làm','狗|gǒu|chó','猫|māo|mèo','小|xiǎo|nhỏ','大|dà|lớn','多|duō|nhiều','少|shǎo|ít'],s:['我/喜欢/看/电影|wǒ xǐhuan kàn diànyǐng|Tôi thích xem phim.','你/在/做/什么|nǐ zài zuò shénme|Bạn đang làm gì?','她/在/打/电话|tā zài dǎ diànhuà|Cô ấy đang gọi điện.']},
  {id:'h14',kind:'hsk',t:'Đồ vật và sở hữu',w:['桌子|zhuōzi|cái bàn','椅子|yǐzi|cái ghế','上|shàng|trên','下|xià|dưới','书|shū|sách','哪|nǎ|nào','谁|shéi|ai','的|de|của','都|dōu|đều','我们|wǒmen|chúng tôi','先生|xiānsheng|ông, anh','小姐|xiǎojiě|cô, chị'],s:['书/在/桌子/上|shū zài zhuōzi shang|Sách ở trên bàn.','这/是/谁/的/书|zhè shì shéi de shū|Đây là sách của ai?','我们/都/是/学生|wǒmen dōu shì xuésheng|Chúng tôi đều là học sinh.']},
  {id:'h15',kind:'hsk',t:'Giao tiếp hằng ngày',w:['请|qǐng|mời, xin','爱|ài|yêu','看见|kànjiàn|nhìn thấy','喂|wéi|a lô','一点儿|yìdiǎnr|một chút','些|xiē|một vài','没|méi|chưa, không'],s:['请/喝/茶|qǐng hē chá|Mời uống trà.','我/爱/我/的/家|wǒ ài wǒ de jiā|Tôi yêu gia đình tôi.','喂/你/在/哪儿|wéi nǐ zài nǎr|A lô, bạn đang ở đâu?']}
 ];
@@ -217,8 +217,8 @@ window.LessonPlayer = (function(){
    if(unit.kind==='py'&&field==='py'&&syl.length===2&&toneOf(syl[0])){
     // sandhi words: same syllables, only the first tone changes (ní hǎo vs nǐ hǎo)
     o=shuf([1,2,3,4].map(k=>{const v=setTone(syl[0],k)+' '+syl[1];return{html:esc(v),ok:v===w.py}}));
-   }else o=shuf([w].concat(distract(pool,w,field,3))).map(x=>({html:esc(x[field]),ok:x===w}));
-   const ask=cur.ty==='mean'?'<p class="lp-k">Từ này nghĩa là gì?</p><div class="lp-hz">'+esc(w.hz)+'</div>'+sayBtn(w.hz)
+   }else o=shuf([w].concat(distract(pool,w,field,3))).map(x=>({html:esc(x[field])+(field==='hz'?'<i class="opy">'+esc(x.py)+'</i>':''),ok:x===w}));
+   const ask=cur.ty==='mean'?'<p class="lp-k">Từ này nghĩa là gì?</p><div class="lp-hz">'+esc(w.hz)+'</div><div class="py">'+esc(w.py)+'</div>'+sayBtn(w.hz)
     :cur.ty==='rev'?'<p class="lp-k">Chọn chữ Hán đúng</p><div class="lp-q">'+esc(w.mean)+'</div>'
     :cur.ty==='listen'?'<p class="lp-k">Nghe và chọn từ đúng</p>'+big(w.hz)
     :cur.ty==='py'?'<p class="lp-k">Chữ này đọc thế nào?</p><div class="lp-hz">'+esc(w.hz)+'</div>'+sayBtn(w.hz)
@@ -228,13 +228,14 @@ window.LessonPlayer = (function(){
    if(cur.ty==='listen'||cur.ty==='hearpy')ctx.say(w.hz);return;
   }
   if(cur.ty==='match'){
-   cur.L=shuf(cur.ws.map((x,i)=>({i,t:x.hz})));cur.R=shuf(cur.ws.map((x,i)=>({i,t:x.mean})));cur.sel=null;cur.got=new Set();cur.miss=0;
-   page('<p class="lp-k">Ghép cặp chữ với nghĩa</p><div class="lp-match"><div>'+cur.L.map((x,k)=>'<button class="lp-m hzf" data-ml="'+k+'">'+esc(x.t)+'</button>').join('')+'</div><div>'+cur.R.map((x,k)=>'<button class="lp-m" data-mr="'+k+'">'+esc(x.t)+'</button>').join('')+'</div></div>');
+   cur.L=shuf(cur.ws.map((x,i)=>({i,t:x.hz,p:x.py})));cur.R=shuf(cur.ws.map((x,i)=>({i,t:x.mean})));cur.sel=null;cur.got=new Set();cur.miss=0;
+   page('<p class="lp-k">Ghép cặp chữ với nghĩa</p><div class="lp-match"><div>'+cur.L.map((x,k)=>'<button class="lp-m hzf" data-ml="'+k+'">'+esc(x.t)+'<i>'+esc(x.p)+'</i></button>').join('')+'</div><div>'+cur.R.map((x,k)=>'<button class="lp-m" data-mr="'+k+'">'+esc(x.t)+'</button>').join('')+'</div></div>');
    return;
   }
   if(cur.ty==='arrange'){
-   cur.pick=[];cur.done=false;cur.bank=shuf(s.tok.map((t,i)=>({t,i})));
-   page('<p class="lp-k">Xếp thành câu tiếng Trung</p><div class="lp-q">'+esc(s.vi)+'</div><div class="lp-line" id="lpl"></div><div class="lp-bank" id="lpb"></div>','<button class="btn" data-lp="check">Kiểm tra</button>');
+   const ps=String(s.py||'').replace(/[.,!?。，！？]/g,'').trim().split(/\s+/);const okp=ps.length===s.tok.length;
+   cur.pick=[];cur.done=false;cur.bank=shuf(s.tok.map((t,i)=>({t,i,p:okp?ps[i].toLowerCase():''})));
+   page('<p class="lp-k">Xếp thành câu tiếng Trung</p><div class="lp-q">'+esc(s.vi)+'</div>'+sayBtn(s.hz,'Nghe câu')+'<div class="lp-line" id="lpl"></div><div class="lp-bank" id="lpb"></div>','<button class="btn" data-lp="check">Kiểm tra</button>');
    drawArr();return;
   }
   if(cur.ty==='dialog'){
@@ -264,8 +265,8 @@ window.LessonPlayer = (function(){
    if(ctx.sayThen)ctx.sayThen(t,()=>setTimeout(next,350));else{ctx.say(t);setTimeout(next,2200)}};
   next()}
  function drawArr(){
-  document.getElementById('lpl').innerHTML=cur.pick.map((p,k)=>'<button class="lp-t" data-pk="'+k+'">'+esc(p.t)+'</button>').join('')||'<span class="st">Bấm các ô bên dưới theo đúng thứ tự</span>';
-  document.getElementById('lpb').innerHTML=cur.bank.map((p,k)=>'<button class="lp-t" data-bk="'+k+'"'+(cur.pick.includes(p)?' disabled':'')+'>'+esc(p.t)+'</button>').join('');
+  document.getElementById('lpl').innerHTML=cur.pick.map((p,k)=>'<button class="lp-t" data-pk="'+k+'">'+(p.p?'<i>'+esc(p.p)+'</i>':'')+esc(p.t)+'</button>').join('')||'<span class="st">Bấm các ô bên dưới theo đúng thứ tự</span>';
+  document.getElementById('lpb').innerHTML=cur.bank.map((p,k)=>'<button class="lp-t" data-bk="'+k+'"'+(cur.pick.includes(p)?' disabled':'')+'>'+(p.p?'<i>'+esc(p.p)+'</i>':'')+esc(p.t)+'</button>').join('');
  }
  function judge(ok,msg){
   if(!(cur.id in firstTry)){firstTry[cur.id]=ok;graded++;if(ok)correct++}
