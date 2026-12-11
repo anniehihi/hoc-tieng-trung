@@ -255,6 +255,30 @@ window.Speech = (function () {
     const line = (C, col, wd) => { if (!C) return; g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); C.forEach((y, i) => { const X = 8 + i * (w - 16) / (C.length - 1), Y = h / 2 - Math.max(-7, Math.min(7, y)) * (h / 16); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); };
     line(A, '#1e7a5a', 4); line(B, '#c2272d', 2.5);
   }
+  /* Server judge (home PC): single syllables heard by Gemini as pinyin+tone; pitch lines measured with WORLD. */
+  async function serverJudge(text, blob) {
+    if (!window.HOC_API || !blob) return null;
+    try {
+      const mu = modelUrl(text) || '';
+      const r = await fetch(window.HOC_API + 'judge?t=' + encodeURIComponent(text) + '&m=' + encodeURIComponent(/^audio\//.test(mu) ? mu : ''), { method: 'POST', headers: { 'content-type': blob.type || 'application/octet-stream' }, body: blob, signal: AbortSignal.timeout(40000) });
+      if (!r.ok) return null;
+      const j = await r.json(); return j && j.ok ? j : null;
+    } catch (e) { return null; }
+  }
+  /* Rebuild the score of a one-character item from the pinyin the server heard. */
+  function scoreHeard(text, py) {
+    const E = expected(text); if (E.length !== 1 || !py || !py.length) return null;
+    const e = E[0], h = py.length === 1 ? py[0] : (py.find(p => base(p) === base(e.py)) || py[0]);
+    let it;
+    if (h === e.py || (tone(e.py) === 5 && base(h) === base(e.py))) it = { st: 'ok' };
+    else if (base(h) === base(e.py)) it = { st: 'tone', hpy: h };
+    else if (near(base(h), base(e.py))) it = { st: 'near', hpy: h };
+    else it = { st: 'bad', hpy: h, h: '' };
+    const item = Object.assign({ c: e.c, py: e.py, h: it.h != null ? mark(h) : e.c }, it);
+    return { pct: Math.round(VAL[item.st] * 100), items: [item], extra: 0, heard: py.map(mark).join(' '), ai: 1 };
+  }
+  function simScore(M, U) { return Math.max(0, Math.min(100, Math.round(100 - dtw(M, U) * 30))); }
+
   async function toneCompare(modelUrl, blob, cv) {
     try {
       const jobs = [blob ? blob.arrayBuffer().then(decode) : null, modelUrl ? fetch(modelUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && decode(b)) : null];
@@ -282,13 +306,26 @@ window.Speech = (function () {
       onError: msg => { btn.textContent = idle; btn.classList.remove('on'); box.innerHTML = '<p class="st">' + esc(msg) + '</p>'; cb && cb(null); },
       onDone: async ({ alts, blob }) => {
         btn.textContent = 'Đọc lại'; btn.classList.remove('on');
-        const r = score(text, alts);
+        let r = score(text, alts), sj = null;
+        if (blob && window.HOC_API) {
+          box.innerHTML = '<p class="st">Đang chấm…</p>';
+          sj = await serverJudge(text, blob);
+          const g = sj && scoreHeard(text, sj.heard);
+          // Chrome heard exactly this character and Gemini only disagrees on the tone: trust the exact match
+          const exact = r.items && r.items.length === 1 && r.items[0].st === 'ok' && !r.items[0].homo;
+          if (g && !(exact && g.items[0].st === 'tone')) r = g;
+        }
         box.innerHTML = render(r) + '<div class="sp-tn"><p class="st"><b>Ngữ điệu</b>: <span class="sp-leg sp-lm">giọng mẫu</span> <span class="sp-leg sp-lu">giọng bạn</span> <span class="sp-tp"></span></p><canvas width="600" height="150"></canvas><div class="sp-btns">' +
           (modelUrl(text) ? '<button class="say" data-say="' + esc(text) + '">Nghe mẫu</button>' : '') + (blob ? '<button class="say sp-me">Nghe giọng mình</button>' : '') + '</div></div>';
         if (blob) { const u = URL.createObjectURL(blob); box.querySelector('.sp-me').onclick = () => { try { if (window.stopSay) stopSay(); } catch (e) {} new Audio(u).play().catch(() => {}); }; }
         let fin = r.pct;
         const cv = box.querySelector('canvas'), tp = box.querySelector('.sp-tp');
-        if (blob && !r.none) {
+        if (sj && sj.cu && sj.cm) {
+          draw(cv, sj.cm, sj.cu);
+          const t = simScore(sj.cm, sj.cu);
+          tp.textContent = 'giống mẫu ' + t + '%';
+          if (!r.ai) fin = Math.round(r.pct * 0.75 + t * 0.25);
+        } else if (blob && !r.none) {
           tp.textContent = 'đang phân tích…';
           const t = await toneCompare(modelUrl(text), blob, cv);
           if (t == null) tp.textContent = modelUrl(text) ? '(không đọc được đường cao độ, thử nói to hơn)' : '';
@@ -315,5 +352,5 @@ window.Speech = (function () {
     d.onFinal(({ text }) => dsink && dsink.final(text || ''));
     d.onState(({ state }) => dsink && dsink.state(state));
   }
-  return { setDict, stop() { if (active) active.stop(); }, hasAny: () => !!SR || !!dict, listen, score, render, attempt, toneCompare, expected, mark, modelUrl, busy: () => !!active };
+  return { setDict, stop() { if (active) active.stop(); }, hasAny: () => !!SR || !!dict, listen, score, render, attempt, toneCompare, expected, mark, modelUrl, serverJudge, scoreHeard, busy: () => !!active };
 })();
