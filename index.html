@@ -467,9 +467,9 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 <canvas id="fx" hidden></canvas>
 <div id="toast" aria-live="polite"></div>
 
-<script src="pinyin.js?v=12111502"></script>
-<script src="course.js?v=12111502"></script>
-<script src="speech.js?v=12111502"></script>
+<script src="pinyin.js?v=12111801"></script>
+<script src="course.js?v=12111801"></script>
+<script src="speech.js?v=12111801"></script>
 <script>
 {
 const KEY='hoc_tieng_trung_v1';
@@ -555,7 +555,7 @@ function plan(n){
  const nu=nextUnit(),ix=nu?allUnits().indexOf(nu)+1:0;
  const dt=dueTest();
  const lesson=f=>dt?{t:'Làm '+dt.t,d:dt.n+' câu nghe và đọc theo dạng đề HSK1. Không tra từ điển, không có gợi ý. Cần 60 điểm để đạt.',m:r(f),L:'test:'+dt.id}
-  :nu&&nu.b?{t:'Sách bài '+nu.b+' '+nu.bt+' → luyện bài '+ix,d:'Trước: đọc và nghe bài khoá bài '+nu.b+' trong Giáo trình chuẩn HSK 1. Sau đó bấm Học ngay để luyện từ, ngữ pháp, tập viết và truyện Minh.',m:r(f),L:nu.id}
+  :nu&&nu.b?{t:'Sách bài '+nu.b+' '+nu.bt+' → luyện bài '+ix,d:'Trước: đọc và nghe bài khoá bài '+nu.b+' trong Giáo trình chuẩn HSK 1 (bản 3.0). Sau đó bấm Học ngay để luyện từ, ngữ pháp, tập viết và truyện Minh.',m:r(f),L:nu.id}
   :nu?{t:'Học bài '+ix+': '+nu.t,d:'Thẻ từ, trắc nghiệm, nghe chọn, xếp câu, đọc to. Làm lại nếu dưới 2 sao.',m:r(f),L:nu.id}
   :{t:'Bài mới do AI soạn',d:'Đã học hết bài có sẵn. Mở Lộ trình và bấm "AI soạn bài mới tiếp theo".',m:r(f)};
  if(n>1&&n%30===0)return{kind:'Thi thử',m,items:[
@@ -912,6 +912,6 @@ $('ask').addEventListener('click',async()=>{
 window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,rerender:()=>{P=render()}};
 }
 </script>
-<script src="play.js?v=12111502"></script>
+<script src="play.js?v=12111801"></script>
 </body>
 </html>
