@@ -134,6 +134,66 @@ window.DIALOG = {
  h15:{t:'Tập 15 · Cuộc gọi từ sếp',l:[['Sếp Vương','喂，小明，你在哪儿？','Wéi, Xiǎo Míng, nǐ zài nǎr?','A lô, Minh, cậu đang ở đâu?'],['Minh','我在家。','Wǒ zài jiā.','Em đang ở nhà.'],['Sếp Vương','你工作很好。明天请来我家喝茶。','Nǐ gōngzuò hěn hǎo. Míngtiān qǐng lái wǒ jiā hē chá.','Cậu làm việc rất tốt. Mai mời cậu qua nhà tôi uống trà.'],['Minh','谢谢您！明天见！','Xièxie nín! Míngtiān jiàn!','Cảm ơn sếp! Mai gặp ạ!']],q:'Sếp Vương mời Minh làm gì?',a:['Qua nhà uống trà','Đi xem phim','Đi Bắc Kinh'],n:'Hết phần HSK1. Phần sau: Minh có được tăng lương không?'}
 };
 
+/* Ngữ pháp mỗi bài, bám theo điểm ngữ pháp của giáo trình HSK1. t tên, f công thức (ô cách nhau bằng " + "), e giải thích, x ví dụ [hz,py,vi],
+   q bài tập [câu có ___ hoặc '' (chọn câu đúng), pinyin cả câu, nghĩa, [đáp án đúng, sai, sai] dạng 'hz|py']. */
+window.GRAM = {
+ h1:[{t:'们: chỉ số nhiều cho người',f:'我 / 你 / 他 + 们',e:'Thêm 们 sau đại từ để chỉ nhiều người, giống "chúng", "các" trong tiếng Việt.',x:[['我们','wǒmen','chúng tôi'],['你们好！','nǐmen hǎo','Chào các bạn!']],q:['___好！','nǐmen hǎo','Chào các bạn!',['你们|nǐmen','我们|wǒmen','他们|tāmen']]},
+  {t:'不: không',f:'不 + từ',e:'不 đứng trước từ cần phủ định. Trước thanh 4 thì đọc thành bú.',x:[['不好','bù hǎo','không tốt'],['不客气','bú kèqi','đừng khách sáo']],q:['___客气。','bú kèqi','Đừng khách sáo.',['不|bù','是|shì','好|hǎo']]}],
+ h2:[{t:'Câu chữ 是: A là B',f:'A + 是 + B',e:'是 nối hai danh từ, như "là". Phủ định: 不是.',x:[['我是越南人。','wǒ shì Yuènán rén','Tôi là người Việt Nam.'],['他不是老师。','tā bú shì lǎoshī','Anh ấy không phải thầy giáo.']],q:['我___越南人。','wǒ shì Yuènán rén','Tôi là người Việt Nam.',['是|shì','叫|jiào','吗|ma']]},
+  {t:'Câu hỏi với 吗',f:'Câu kể + 吗？',e:'Muốn hỏi "có phải không", chỉ cần thêm 吗 vào cuối câu, trật tự giữ nguyên.',x:[['你是中国人吗？','nǐ shì Zhōngguó rén ma','Bạn là người Trung Quốc à?'],['她叫兰兰吗？','tā jiào Lánlan ma','Cô ấy tên Lan Lan à?']],q:['他是老师___？','tā shì lǎoshī ma','Anh ấy là thầy giáo à?',['吗|ma','什么|shénme','是|shì']]}],
+ h3:[{t:'Nói tuổi không cần 是',f:'Người + số + 岁',e:'Tiếng Trung nói thẳng "tôi 25 tuổi", không chen 是 hay 个.',x:[['我二十五岁。','wǒ èrshíwǔ suì','Tôi 25 tuổi.'],['她八岁。','tā bā suì','Cô bé 8 tuổi.']],q:['','wǒ èrshí suì','Tôi 20 tuổi.',['我二十岁。|wǒ èrshí suì','我是二十。|wǒ shì èrshí','我二十个岁。|wǒ èrshí gè suì']]},
+  {t:'几: hỏi số nhỏ',f:'几 + đơn vị',e:'几 hỏi số lượng dưới 10 hoặc ngày, tuổi: 几岁, 几号, 几口人.',x:[['你几岁？','nǐ jǐ suì','Bạn mấy tuổi?'],['今天几号？','jīntiān jǐ hào','Hôm nay ngày mấy?']],q:['你___岁？','nǐ jǐ suì','Bạn mấy tuổi?',['几|jǐ','什么|shénme','吗|ma']]}],
+ h4:[{t:'有 và 没有',f:'Ai + 有 / 没有 + cái gì',e:'有 là có. Phủ định của 有 luôn là 没有, không bao giờ nói 不有.',x:[['我有哥哥。','wǒ yǒu gēge','Tôi có anh trai.'],['我没有女儿。','wǒ méiyǒu nǚ\'ér','Tôi không có con gái.']],q:['我___有儿子。','wǒ méiyǒu érzi','Tôi không có con trai.',['没|méi','不|bù','是|shì']]},
+  {t:'Lượng từ: số + lượng từ + danh từ',f:'Số + 个 / 口 + danh từ',e:'Giữa số và danh từ phải có lượng từ, như "một CÁI bàn". 个 dùng chung, 口 chỉ dùng khi đếm người trong nhà.',x:[['一个人','yí gè rén','một người'],['四口人','sì kǒu rén','bốn người (trong nhà)']],q:['我有三___朋友。','wǒ yǒu sān gè péngyou','Tôi có ba người bạn.',['个|gè','口|kǒu','岁|suì']]}],
+ h5:[{t:'Ngày tháng: từ lớn đến nhỏ',f:'年 + 月 + 号 + 星期',e:'Ngược với tiếng Việt: năm trước, rồi tháng, rồi ngày, cuối cùng là thứ.',x:[['十二月十一号','shí\'èr yuè shíyī hào','ngày 11 tháng 12'],['今天十二号，星期五。','jīntiān shí\'èr hào, xīngqīwǔ','Hôm nay ngày 12, thứ Sáu.']],q:['','jīntiān shí\'èr yuè shíwǔ hào','Hôm nay ngày 15 tháng 12.',['今天十二月十五号。|jīntiān shí\'èr yuè shíwǔ hào','今天十五号十二月。|jīntiān shíwǔ hào shí\'èr yuè','今天号十五月十二。|jīntiān hào shíwǔ yuè shí\'èr']]},
+  {t:'Thời gian đứng trước động từ',f:'Ai + khi nào + làm gì',e:'Tiếng Việt hay để thời gian ở cuối ("tôi đi mai"), tiếng Trung đặt trước động từ.',x:[['我明天去学校。','wǒ míngtiān qù xuéxiào','Mai tôi đến trường.'],['他今天去北京。','tā jīntiān qù Běijīng','Hôm nay anh ấy đi Bắc Kinh.']],q:['','wǒ míngtiān qù Běijīng','Mai tôi đi Bắc Kinh.',['我明天去北京。|wǒ míngtiān qù Běijīng','我去北京明天。|wǒ qù Běijīng míngtiān','去北京我明天。|qù Běijīng wǒ míngtiān']]}],
+ h6:[{t:'想 + động từ: muốn làm gì',f:'Ai + 想 + làm gì',e:'想 đứng trước động từ. Không muốn: 不想.',x:[['我想吃米饭。','wǒ xiǎng chī mǐfàn','Tôi muốn ăn cơm.'],['我不想喝茶。','wǒ bù xiǎng hē chá','Tôi không muốn uống trà.']],q:['我___喝水。','wǒ xiǎng hē shuǐ','Tôi muốn uống nước.',['想|xiǎng','是|shì','有|yǒu']]},
+  {t:'Từ để hỏi đứng đúng chỗ câu trả lời',f:'你想吃 + 什么？',e:'Không đảo trật tự như tiếng Anh. Câu trả lời chỉ cần thay 什么 bằng món ăn.',x:[['你想吃什么？','nǐ xiǎng chī shénme','Bạn muốn ăn gì?'],['我想吃苹果。','wǒ xiǎng chī píngguǒ','Tôi muốn ăn táo.']],q:['','nǐ xiǎng hē shénme','Bạn muốn uống gì?',['你想喝什么？|nǐ xiǎng hē shénme','什么你想喝？|shénme nǐ xiǎng hē','你什么想喝？|nǐ shénme xiǎng hē']]}],
+ h7:[{t:'Tính từ không đi với 是',f:'Ai/cái gì + 很 + tính từ',e:'Muốn nói "áo đẹp" thì dùng 很 (rất), không dùng 是. Sai hay gặp: 衣服是漂亮.',x:[['衣服很漂亮。','yīfu hěn piàoliang','Quần áo rất đẹp.'],['我很好。','wǒ hěn hǎo','Tôi khoẻ.']],q:['','yīfu hěn piàoliang','Quần áo rất đẹp.',['衣服很漂亮。|yīfu hěn piàoliang','衣服是漂亮。|yīfu shì piàoliang','衣服漂亮很。|yīfu piàoliang hěn']]},
+  {t:'这 / 那 + 个: cái này, cái kia',f:'这 / 那 + 个 + (danh từ)',e:'这 là gần (này), 那 là xa (kia). Có thể bỏ danh từ: 这个 = cái này.',x:[['这个多少钱？','zhège duōshao qián','Cái này bao nhiêu tiền?'],['那个很漂亮。','nàge hěn piàoliang','Cái kia rất đẹp.']],q:['___个多少钱？','zhège duōshao qián','Cái này bao nhiêu tiền?',['这|zhè','那|nà','哪|nǎ']]}],
+ h8:[{t:'Nói giờ: 点 và 分',f:'Số + 点 + số + 分',e:'点 là giờ, 分 là phút. Giờ đứng trước phút, giống tiếng Việt.',x:[['三点','sān diǎn','3 giờ'],['八点五十分','bā diǎn wǔshí fēn','8 giờ 50 phút']],q:['','jiǔ diǎn shí fēn','9 giờ 10 phút',['九点十分|jiǔ diǎn shí fēn','十分九点|shí fēn jiǔ diǎn','九分十点|jiǔ fēn shí diǎn']]},
+  {t:'Giờ giấc cũng đứng trước động từ',f:'Ai + lúc nào + làm gì',e:'Giống bài ngày tháng: 我下午五点回家, nghĩa đen là "tôi chiều 5 giờ về nhà".',x:[['我下午五点回家。','wǒ xiàwǔ wǔ diǎn huí jiā','Tôi về nhà lúc 5 giờ chiều.'],['你几点睡觉？','nǐ jǐ diǎn shuìjiào','Mấy giờ bạn ngủ?']],q:['','wǒ xiàwǔ liù diǎn huí jiā','Tôi về nhà lúc 6 giờ chiều.',['我下午六点回家。|wǒ xiàwǔ liù diǎn huí jiā','我回家下午六点。|wǒ huí jiā xiàwǔ liù diǎn','我下午回家六点。|wǒ xiàwǔ huí jiā liù diǎn']]}],
+ h9:[{t:'在 + nơi chốn + động từ',f:'Ai + 在 + ở đâu + làm gì',e:'Nơi chốn đứng TRƯỚC động từ: "tôi ở bệnh viện làm việc".',x:[['我在医院工作。','wǒ zài yīyuàn gōngzuò','Tôi làm việc ở bệnh viện.'],['他在学校学习。','tā zài xuéxiào xuéxí','Anh ấy học ở trường.']],q:['','yīshēng zài yīyuàn gōngzuò','Bác sĩ làm việc ở bệnh viện.',['医生在医院工作。|yīshēng zài yīyuàn gōngzuò','医生工作在医院。|yīshēng gōngzuò zài yīyuàn','医生医院在工作。|yīshēng yīyuàn zài gōngzuò']]},
+  {t:'在 một mình: đang ở đâu',f:'Ai + 在 + nơi chốn',e:'在 cũng là động từ "ở". Hỏi: 你在哪儿？ Trả lời: 我在家.',x:[['你在哪儿？','nǐ zài nǎr','Bạn đang ở đâu?'],['我在家。','wǒ zài jiā','Tôi ở nhà.']],q:['你___哪儿？','nǐ zài nǎr','Bạn ở đâu?',['在|zài','是|shì','有|yǒu']]}],
+ h10:[{t:'会: sẽ (dự đoán)',f:'Ai/cái gì + 会 + động từ',e:'会 đứng trước động từ để nói chuyện có khả năng xảy ra: mai sẽ mưa.',x:[['明天会下雨。','míngtiān huì xià yǔ','Mai sẽ mưa.'],['他会来吗？','tā huì lái ma','Anh ấy sẽ đến chứ?']],q:['明天___下雨吗？','míngtiān huì xià yǔ ma','Mai có mưa không?',['会|huì','是|shì','在|zài']]},
+  {t:'太…了: quá…',f:'太 + tính từ + 了',e:'Khen hay than đều dùng được: 太好了 tốt quá, 太热了 nóng quá. Nhớ có 了 ở cuối.',x:[['太热了！','tài rè le','Nóng quá!'],['太好了！','tài hǎo le','Tốt quá!']],q:['今天太冷___！','jīntiān tài lěng le','Hôm nay lạnh quá!',['了|le','吗|ma','呢|ne']]}],
+ h11:[{t:'坐 + phương tiện + 去 + nơi đến',f:'Ai + 坐 + xe gì + 去 + đâu',e:'Phương tiện đứng trước nơi đến: "tôi ngồi taxi đi trường".',x:[['我坐出租车去学校。','wǒ zuò chūzūchē qù xuéxiào','Tôi đi taxi đến trường.'],['他坐飞机去北京。','tā zuò fēijī qù Běijīng','Anh ấy bay đi Bắc Kinh.']],q:['','wǒ zuò huǒchē qù Běijīng','Tôi đi tàu hoả đến Bắc Kinh.',['我坐火车去北京。|wǒ zuò huǒchē qù Běijīng','我坐去北京火车。|wǒ zuò qù Běijīng huǒchē','我火车坐去北京。|wǒ huǒchē zuò qù Běijīng']]},
+  {t:'能: có thể',f:'Ai + 能 + động từ',e:'能 là có điều kiện để làm. Không thể: 不能.',x:[['你能来吗？','nǐ néng lái ma','Bạn đến được không?'],['我今天不能去。','wǒ jīntiān bù néng qù','Hôm nay tôi không đi được.']],q:['你___来吗？','nǐ néng lái ma','Bạn đến được không?',['能|néng','是|shì','在|zài']]}],
+ h12:[{t:'在 + động từ: đang làm',f:'Ai + 在 + động từ',e:'Đặt 在 ngay trước động từ để nói việc đang diễn ra.',x:[['我在学习汉语。','wǒ zài xuéxí Hànyǔ','Tôi đang học tiếng Trung.'],['她在打电话。','tā zài dǎ diànhuà','Cô ấy đang gọi điện.']],q:['我___学习汉语。','wǒ zài xuéxí Hànyǔ','Tôi đang học tiếng Trung.',['在|zài','是|shì','有|yǒu']]},
+  {t:'会: biết làm (kỹ năng)',f:'Ai + 会 + kỹ năng',e:'会 còn có nghĩa là biết làm một việc nhờ học: biết nói, biết viết, biết lái xe.',x:[['我会说汉语。','wǒ huì shuō Hànyǔ','Tôi biết nói tiếng Trung.'],['你会写汉字吗？','nǐ huì xiě Hànzì ma','Bạn biết viết chữ Hán không?']],q:['你___说汉语吗？','nǐ huì shuō Hànyǔ ma','Bạn biết nói tiếng Trung không?',['会|huì','是|shì','有|yǒu']]}],
+ h13:[{t:'喜欢 + việc / thứ',f:'Ai + 喜欢 + làm gì / cái gì',e:'喜欢 đi được với cả động từ và danh từ: thích xem phim, thích mèo.',x:[['我喜欢看电影。','wǒ xǐhuan kàn diànyǐng','Tôi thích xem phim.'],['她喜欢猫。','tā xǐhuan māo','Cô ấy thích mèo.']],q:['我___看电视。','wǒ xǐhuan kàn diànshì','Tôi thích xem tivi.',['喜欢|xǐhuan','是|shì','很|hěn']]},
+  {t:'Hỏi đang làm gì',f:'你在 + 做 + 什么？',e:'Ghép 在 (đang) với 什么 (gì), từ để hỏi vẫn nằm ở cuối, đúng chỗ câu trả lời.',x:[['你在做什么？','nǐ zài zuò shénme','Bạn đang làm gì?'],['我在看电视。','wǒ zài kàn diànshì','Tôi đang xem tivi.']],q:['','nǐ zài zuò shénme','Bạn đang làm gì?',['你在做什么？|nǐ zài zuò shénme','你什么在做？|nǐ shénme zài zuò','什么你在做？|shénme nǐ zài zuò']]}],
+ h14:[{t:'的: của',f:'Người sở hữu + 的 + đồ vật',e:'Ngược tiếng Việt: "tôi 的 sách" = sách của tôi. Với người thân thì bỏ 的: 我妈妈.',x:[['我的书','wǒ de shū','sách của tôi'],['这是谁的杯子？','zhè shì shéi de bēizi','Đây là cốc của ai?']],q:['这是我___书。','zhè shì wǒ de shū','Đây là sách của tôi.',['的|de','是|shì','在|zài']]},
+  {t:'Vị trí: 在 + đồ vật + 上 / 下',f:'Cái gì + 在 + đồ vật + 上 / 下',e:'上 (trên), 下 (dưới) đứng SAU đồ vật: "ở bàn trên" = ở trên bàn.',x:[['书在桌子上。','shū zài zhuōzi shang','Sách ở trên bàn.'],['猫在椅子下。','māo zài yǐzi xià','Mèo ở dưới ghế.']],q:['','māo zài yǐzi xià','Con mèo ở dưới ghế.',['猫在椅子下。|māo zài yǐzi xià','猫在下椅子。|māo zài xià yǐzi','在椅子下猫。|zài yǐzi xià māo']]}],
+ h15:[{t:'请: mời, xin hãy',f:'请 + động từ',e:'Đặt 请 trước động từ cho lịch sự: 请坐 mời ngồi, 请喝茶 mời uống trà.',x:[['请坐。','qǐng zuò','Mời ngồi.'],['请喝茶。','qǐng hē chá','Mời uống trà.']],q:['___喝茶。','qǐng hē chá','Mời uống trà.',['请|qǐng','是|shì','会|huì']]},
+  {t:'不 và 没: hai chữ "không"',f:'不 + ý muốn, thói quen · 没 + việc đã không xảy ra',e:'不: không muốn, không làm (nói chung, tương lai). 没: đã không làm, chưa làm. 有 thì luôn đi với 没.',x:[['我不喝茶。','wǒ bù hē chá','Tôi không uống trà (thói quen).'],['我昨天没去学校。','wǒ zuótiān méi qù xuéxiào','Hôm qua tôi không đi học.']],q:['我昨天___去学校。','wǒ zuótiān méi qù xuéxiào','Hôm qua tôi không đi học.',['没|méi','不|bù','是|shì']]}]
+};
+
+/* Tập viết: [chữ, pinyin, nghĩa, mẹo nhớ theo bộ thủ, quy tắc viết]. Nét vẽ từ hw/chars.json, thư viện hw/hanzi-writer.min.js. */
+window.WRITE = {
+ p1:[['八','bā','tám','Hai nét tách sang hai bên, như số 8 được chia đôi.','Trái trước phải sau: nét phẩy trước, nét mác sau.']],
+ p2:[['大','dà','to, lớn','Một người 人 dang rộng hai tay 一: to lớn.','Ngang trước, rồi phẩy, mác cuối cùng.']],
+ p3:[['七','qī','bảy','Một nét ngang bị một nét móc cắt qua.','Ngang trước, nét móc sau.']],
+ p4:[['四','sì','bốn','Một khung vuông có hai nét bên trong.','Ngoài trước trong sau, nét đáy đóng khung viết cuối cùng.']],
+ p5:[['门','mén','cửa','Hình cánh cửa nhìn từ phía trước.','Chấm trước, sổ trái, rồi nét gập móc bên phải.']],
+ p6:[['不','bù','không','Nét ngang là mặt đất, mầm cây bên dưới chưa mọc lên được: không.','Ngang trước, rồi phẩy, sổ, chấm.']],
+ h1:[['你','nǐ','bạn','亻 (bộ nhân đứng: người) + 尔: người đứng trước mặt mình là "bạn".','Trái trước phải sau: viết 亻 trước.'],['好','hǎo','tốt','女 (nữ: con gái) + 子 (tử: con trai): có đủ trai gái là điều tốt.','Trái trước phải sau: 女 trước, 子 sau.']],
+ h2:[['人','rén','người','Hình một người đang bước, hai chân dang ra.','Phẩy trước, mác sau.'],['中','zhōng','giữa','Một nét sổ xuyên qua chính giữa cái khung 口.','Viết khung 口 trước, nét sổ xuyên qua viết sau cùng.']],
+ h3:[['三','sān','ba','Ba nét ngang, nét dưới cùng dài nhất.','Trên trước dưới sau.'],['十','shí','mười','Một ngang, một sổ, giống dấu cộng.','Ngang trước sổ sau.']],
+ h4:[['口','kǒu','miệng','Hình cái miệng đang mở. Là bộ khẩu, gặp trong 吃, 喝, 吗.','Sổ trái, rồi ngang gập, nét đáy đóng lại sau cùng.'],['家','jiā','nhà','宀 (mái nhà) + 豕 (con lợn): thời xưa nhà nào cũng nuôi lợn dưới mái.','Trên trước dưới sau: mái 宀 trước.']],
+ h5:[['月','yuè','tháng, mặt trăng','Hình vầng trăng khuyết.','Phẩy trước, rồi nét gập móc, hai nét ngang bên trong sau.'],['天','tiān','trời, ngày','Nét 一 trên đầu người 大: thứ ở trên cao là trời.','Hai ngang trước, rồi phẩy, mác.']],
+ h6:[['吃','chī','ăn','口 (miệng) + 乞: việc gì dùng miệng thì có bộ 口.','Trái trước phải sau: 口 trước.'],['水','shuǐ','nước','Dòng nước ở giữa, bọt nước bắn ra hai bên.','Giữa trước, hai bên sau.']],
+ h7:[['钱','qián','tiền','钅 (bộ kim: kim loại): tiền xưa đúc bằng kim loại.','Trái trước phải sau: 钅 trước.'],['太','tài','quá','大 (to) thêm một chấm: to hơn cả to là "quá".','Viết 大 trước, chấm cuối cùng.']],
+ h8:[['上','shàng','trên','Nét đứng chỉ lên phía trên mặt đất.','Sổ trước, ngang ngắn, ngang dài cuối cùng.'],['下','xià','dưới','Nét đứng chỉ xuống phía dưới mặt đất.','Ngang trước, sổ sau, chấm cuối.']],
+ h9:[['住','zhù','ở, sống','亻 (người) + 主 (chủ): người làm chủ một chỗ là sống ở đó.','Trái trước phải sau.'],['北','běi','phía bắc','Hai người quay lưng vào nhau. Nhà xưa quay lưng về hướng bắc.','Trái trước phải sau.']],
+ h10:[['雨','yǔ','mưa','Những giọt mưa rơi bên dưới bầu trời.','Ngang trên cùng trước, rồi khung, các chấm bên trong viết sau.'],['冷','lěng','lạnh','冫 (bộ băng: hai giọt nước đá) + 令: có băng là lạnh.','Trái trước phải sau: 冫 trước.']],
+ h11:[['车','chē','xe','Hình chiếc xe nhìn từ trên xuống: trục ở giữa, bánh hai bên.','Ngang trước, nét sổ dài viết cuối cùng.'],['坐','zuò','ngồi','Hai người 人人 ngồi trên mặt đất 土.','Hai chữ 人 trước, 土 sau.']],
+ h12:[['学','xué','học','Đứa trẻ 子 ngồi dưới mái nhà để học.','Trên trước dưới sau.'],['字','zì','chữ','宀 (mái nhà) + 子 (đứa trẻ): trẻ học chữ trong nhà.','Trên trước dưới sau: mái 宀 trước.']],
+ h13:[['电','diàn','điện','Hình tia chớp đánh xuyên qua đám mây.','Khung trước, nét sổ móc xuyên qua viết cuối cùng.'],['看','kàn','xem, nhìn','Bàn tay 手 đặt trên con mắt 目: che nắng để nhìn xa.','Trên trước dưới sau.']],
+ h14:[['木','mù','cây, gỗ','Hình cái cây có thân, cành, rễ. 椅 (ghế) có bộ 木 vì làm bằng gỗ.','Ngang, sổ, rồi phẩy, chấm.'],['书','shū','sách','Hình cuốn sách được buộc dây lại.','Hai nét gập trước, sổ, chấm cuối cùng.']],
+ h15:[['请','qǐng','mời','讠 (bộ ngôn: lời nói) + 青: lời nói lịch sự là lời mời.','Trái trước phải sau: 讠 trước.'],['爱','ài','yêu','爫 (bàn tay) + 冖 (che) + 友 (bạn): đưa tay che chở bạn là yêu.','Trên trước dưới sau.']]
+};
+
 window.LessonPlayer = (function(){
  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const pw=s=>{const [hz,py,vi]=String(s).split('|');const m=String(vi||'').match(/^(.*?)\s*\((.*)\)\s*$/);return{hz,py,vi,mean:m?m[1]:vi,note:m?m[2]:''}};
@@ -167,6 +227,8 @@ window.LessonPlayer = (function(){
    if(!isPy&&ch.length>=3)st.push({ty:'match',ws:ch});
    st.push(...shuf(q));
   }
+  ((window.WRITE||{})[u.id]||[]).forEach(c=>st.push({ty:'write',c}));
+  ((window.GRAM||{})[u.id]||[]).forEach(g=>{st.push({ty:'gram',g});st.push({ty:'gq',g})});
   Sn.forEach(s=>st.push({ty:'arrange',s}));
   const D=window.DIALOG&&DIALOG[u.id];
   if(D){st.push({ty:'dialog',d:D});st.push({ty:'dq',d:D})}
@@ -250,6 +312,29 @@ window.LessonPlayer = (function(){
    page('<p class="lp-k">'+esc(D.q)+'</p><div class="lp-chat mini">'+D.l.map(x=>'<span class="hzf">'+esc(x[0])+': '+esc(x[1])+'</span>').join('')+'</div>'+opts(o));
    cur.fb=esc(D.a[0])+(D.n?'<br><i>'+esc(D.n)+'</i>':'');return;
   }
+  if(cur.ty==='gram'){
+   const g=cur.g,chips=g.f.split(' + ').map(p=>'<span'+(/[一-鿿]/.test(p)?' class="z hzf"':'')+'>'+esc(p)+'</span>').join('<b>+</b>');
+   page('<p class="lp-k">Ngữ pháp</p><div class="lp-gram"><h3>'+esc(g.t)+'</h3><div class="lp-f">'+chips+'</div><p>'+esc(g.e)+'</p><div class="lp-chat">'+
+    g.x.map(x=>'<button class="lp-say" data-say="'+esc(x[0])+'"><span class="hzf">'+esc(x[0])+'</span><i>'+esc(x[1])+'</i><em>'+esc(x[2])+'</em></button>').join('')+'</div></div>',
+    '<button class="btn" data-lp="next">Làm thử</button>');
+   if(ctx.tts)ctx.say(g.x[0][0]);return;
+  }
+  if(cur.ty==='gq'){
+   const g=cur.g,q=g.q,op=q[3].map(x=>x.split('|')),blank=q[0].includes('___');
+   const full=blank?q[0].replace('___',op[0][0]):op[0][0];cur.sayAfter=full;
+   const o=shuf(op.map((x,k)=>({html:'<span class="hzf">'+esc(x[0])+'</span><i class="opy">'+esc(x[1])+'</i>',ok:k===0})));
+   page('<p class="lp-k">'+(blank?'Điền vào chỗ trống':'Chọn câu đúng ngữ pháp')+'</p><div class="lp-f mini">'+esc(g.f)+'</div>'+
+    (blank?'<div class="lp-hz sm gq">'+esc(q[0]).replace('___','<u>?</u>')+'</div>':'')+'<div class="lp-q">'+esc(q[2])+'</div>'+opts(o,' hzo'+(blank?'':' sent')));
+   cur.fb=esc(full)+' · '+esc(q[1])+' · '+esc(q[2]);return;
+  }
+  if(cur.ty==='write'){
+   const [c,py,mean,tip,rule]=cur.c,h=hv(c);
+   page('<p class="lp-k">Tập viết chữ</p><div class="lp-wr"><div class="lp-wbox" id="lpw"></div><p class="st" id="lpws">Đang tải nét chữ…</p>'+
+    '<div class="lp-winfo"><b class="hzf">'+esc(c)+'</b><span class="py">'+esc(py)+'</span><span>'+esc(mean)+'</span>'+(h?'<span class="lp-hv">Hán Việt: <b>'+esc(h)+'</b></span>':'')+'</div>'+
+    '<div class="lp-tip"><b>Mẹo nhớ</b><p>'+esc(tip)+'</p><p class="lp-rule">Quy tắc viết: '+esc(rule)+'</p></div></div>',
+    '<button class="btn ghost half" data-lp="next">Bỏ qua</button><button class="btn half" data-lp="wanim">Xem lại nét</button>');
+   startWrite(cur);if(ctx.tts)ctx.say(c);return;
+  }
   if(cur.ty==='speak'){
    cur.heard='';cur.judged=false;
    page('<p class="lp-k">Đọc to câu này</p><div class="lp-hz sm">'+esc(s.hz)+'</div><div class="py">'+esc(s.py)+'</div><div class="st">'+esc(s.vi)+'</div>'+sayBtn(s.hz,'Nghe mẫu')+
@@ -257,6 +342,43 @@ window.LessonPlayer = (function(){
     SPK()?'<button class="btn ghost" data-lp="self1">Bỏ qua mic, tự chấm</button>':'<button class="btn ghost" data-lp="self0">Chưa đọc được</button><button class="btn" data-lp="self1">Đọc được rồi</button>');
    if(ctx.tts)ctx.say(s.hz);return;
   }
+ }
+ /* tập viết: tải thư viện + nét chữ một lần, xem mẫu từng nét rồi tự vẽ theo */
+ let HWP=null;
+ function hwReady(){
+  if(HWP)return HWP;
+  const p=new Promise((res,rej)=>{if(window.HanziWriter)return res();const s=document.createElement('script');s.src='hw/hanzi-writer.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})
+   .then(()=>fetch('hw/chars.json')).then(r=>{if(!r.ok)throw new Error('data');return r.json()});
+  HWP=p;p.catch(()=>{HWP=null});return p;
+ }
+ const wst=t=>{const e=document.getElementById('lpws');if(e)e.textContent=t};
+ function startWrite(my){
+  hwReady().then(d=>{
+   if(cur!==my)return;const box=document.getElementById('lpw');if(!box)return;box.innerHTML='';
+   const size=Math.min(250,box.clientWidth||250),c=my.c[0];
+   my.wr=HanziWriter.create(box,c,{width:size,height:size,padding:14,charDataLoader:(ch,ok,err)=>d[ch]?ok(d[ch]):err(new Error(ch)),
+    showCharacter:false,showOutline:true,strokeColor:'#2b2b2b',radicalColor:'#d0392b',outlineColor:'#e8dfd4',drawingColor:'#1f6f5c',drawingWidth:20,highlightColor:'#e3a51c',
+    strokeAnimationSpeed:1.1,delayBetweenStrokes:280});
+   my.n=(d[c]&&d[c].strokes||[]).length;
+   wAnim(my);
+  }).catch(()=>{
+   if(cur!==my)return;const box=document.getElementById('lpw');if(box)box.innerHTML='<span class="hzf">'+esc(my.c[0])+'</span>';
+   wst('Không tải được nét chữ. Viết chữ này ra giấy 3 lần theo mẫu rồi tự chấm.');
+   const f=document.getElementById('lpf');if(f)f.innerHTML='<button class="btn ghost" data-lp="self0">Chưa viết được</button><button class="btn" data-lp="self1">Viết được rồi</button>';
+  });
+ }
+ function wAnim(my){
+  if(!my.wr)return;try{my.wr.cancelQuiz()}catch(e){}
+  wst('Xem thứ tự '+(my.n?my.n+' ':'')+'nét. Nét đỏ là bộ thủ.');
+  my.wr.showCharacter();my.wr.animateCharacter({onComplete:()=>{if(cur!==my||my.judged)return;my.wr.hideCharacter();wQuiz(my)}});
+ }
+ function wQuiz(my){
+  wst('Đến lượt bạn: vẽ từng nét theo đúng thứ tự. Sai 2 lần sẽ có gợi ý.');
+  my.wr.quiz({showHintAfterMisses:2,highlightOnComplete:true,
+   onComplete:s=>{if(cur!==my||my.judged)return;my.judged=true;const m=s.totalMistakes||0;
+    wst(m?'Xong! Sai '+m+' lần.':'Xong! Không sai nét nào.');
+    judge(m<=3,esc(my.c[0])+' · '+esc(my.c[1])+' · '+(my.n?my.n+' nét · ':'')+(m<=3?'Viết thêm 2 lần ra giấy để nhớ lâu.':'Xem lại thứ tự nét ở lần ôn sau.'));
+    if(ctx.tts)ctx.say(my.c[0])}});
  }
  let seqTok=0;
  function playAll(){const D=cur.d,my=++seqTok;let k=0;const btns=()=>el.querySelectorAll('.lp-say');
@@ -270,7 +392,7 @@ window.LessonPlayer = (function(){
  }
  function judge(ok,msg){
   if(!(cur.id in firstTry)){firstTry[cur.id]=ok;graded++;if(ok)correct++}
-  if(!ok&&!wrongIds.has(cur.id)&&cur.ty!=='dq'&&cur.ty!=='match'){wrongIds.add(cur.id);steps.push(Object.assign({},cur,{id:cur.id,again:true}))}
+  if(!ok&&!wrongIds.has(cur.id)&&cur.ty!=='dq'&&cur.ty!=='match'&&cur.ty!=='write'){wrongIds.add(cur.id);steps.push(Object.assign({},cur,{id:cur.id,again:true}))}
   if(ok){combo++;best=Math.max(best,combo)}else combo=0;
   fx(ok?'ok':'no');
   const cb=el.querySelector('.lp-combo');if(cb)cb.textContent=combo>=3?combo+' liên tiếp':'';
@@ -293,7 +415,7 @@ window.LessonPlayer = (function(){
   const o=e.target.closest('[data-o]');
   if(o&&cur&&cur.opts&&ans==null){ans=+o.dataset.o;const ok=!!cur.opts[ans].ok;
    el.querySelectorAll('[data-o]').forEach((b,i)=>{b.disabled=true;if(cur.opts[i].ok)b.classList.add('ok');else if(i===ans)b.classList.add('no')});
-   judge(ok,cur.fb||'');if(ctx.tts&&cur.w)ctx.say(cur.w.hz);return}
+   judge(ok,cur.fb||'');if(ctx.tts&&(cur.sayAfter||cur.w))ctx.say(cur.sayAfter||cur.w.hz);return}
   const ml=e.target.closest('[data-ml]'),mr=e.target.closest('[data-mr]');
   if((ml||mr)&&cur.ty==='match'){
    const side=ml?'L':'R',k=+(ml||mr).dataset[ml?'ml':'mr'],b=ml||mr;
@@ -311,6 +433,7 @@ window.LessonPlayer = (function(){
   if(act==='quit'){close();return}
   if(act==='next'){seqTok++;pos++;show();return}
   if(act==='all'){playAll();return}
+  if(act==='wanim'&&cur.ty==='write'){wAnim(cur);return}
   if(act==='vi'){const c=document.getElementById('lpc');if(c){c.classList.toggle('vi');a.textContent=c.classList.contains('vi')?'Ẩn nghĩa':'Hiện nghĩa'}return}
   if(act==='done'){const r=ctx._res;close();ctx.onDone&&ctx.onDone(r);return}
   if(act==='check'&&cur.ty==='arrange'){
