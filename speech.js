@@ -108,7 +108,7 @@ window.Speech = (function () {
       r.items.map(x => '<span class="sp-c ' + cls[x.st] + '"><b>' + esc(x.c) + '</b><i>' + esc(mark(x.py)) + '</i></span>').join('') + '</div>';
     const tips = [];
     r.items.forEach(x => {
-      if (x.st === 'tone') tips.push(esc(x.c) + ' ' + esc(mark(x.py)) + ': cần ' + TONE_VI[tone(x.py)] + ', máy nghe thành ' + esc(mark(x.hpy)) + ' (' + TONE_VI[tone(x.hpy)] + ')');
+      if (x.st === 'tone') tips.push(esc(x.c) + ' ' + esc(mark(x.py)) + ': cần ' + TONE_VI[tone(x.py)] + '; máy nghe thành ' + esc(mark(x.hpy)) + ', tức ' + TONE_VI[tone(x.hpy)]);
       else if (x.st === 'near') {
         const A = INI.exec(base(x.py)), B = INI.exec(base(x.hpy));
         tips.push(esc(x.c) + ' ' + esc(mark(x.py)) + ': máy nghe thành ' + esc(mark(x.hpy)) + (A[1] !== B[1] ? '. Chú ý âm đầu ' + esc(INI_VI[A[1]] || A[1] || 'không có phụ âm') + ', đừng đọc thành ' + esc(INI_VI[B[1]] || B[1] || 'không phụ âm') : '. Chú ý vần ' + esc(A[2]) + ', đừng đọc thành ' + esc(B[2])));
@@ -266,16 +266,27 @@ window.Speech = (function () {
     } catch (e) { return null; }
   }
   /* Rebuild the score of a one-character item from the pinyin the server heard. */
-  function scoreHeard(text, py) {
-    const E = expected(text); if (E.length !== 1 || !py || !py.length) return null;
-    const e = E[0], h = py.length === 1 ? py[0] : (py.find(p => base(p) === base(e.py)) || py[0]);
-    let it;
-    if (h === e.py || (tone(e.py) === 5 && base(h) === base(e.py))) it = { st: 'ok' };
-    else if (base(h) === base(e.py)) it = { st: 'tone', hpy: h };
-    else if (near(base(h), base(e.py))) it = { st: 'near', hpy: h };
-    else it = { st: 'bad', hpy: h, h: '' };
-    const item = Object.assign({ c: e.c, py: e.py, h: it.h != null ? mark(h) : e.c }, it);
-    return { pct: Math.round(VAL[item.st] * 100), items: [item], extra: 0, heard: py.map(mark).join(' '), ai: 1 };
+  /* listens: one or more pinyin arrays (independent hearings). The most favourable hearing wins, so a mistake
+     is reported only when every hearing disagrees with the target. */
+  function scoreHeard(text, listens) {
+    const E = expected(text); if (E.length !== 1 || !listens || !listens.length) return null;
+    if (typeof listens[0] === 'string') listens = [listens];
+    const e = E[0], RANK = { ok: 3, tone: 2, near: 1, bad: 0 };
+    let best = null;
+    listens.forEach(py => {
+      if (!py || !py.length) return;
+      const h = py.length === 1 ? py[0] : (py.find(p => base(p) === base(e.py)) || py[0]);
+      let it;
+      if (h === e.py || (tone(e.py) === 5 && base(h) === base(e.py))) it = { st: 'ok' };
+      else if (base(h) === base(e.py)) it = { st: 'tone', hpy: h };
+      else if (near(base(h), base(e.py))) it = { st: 'near', hpy: h };
+      else it = { st: 'bad', hpy: h, h: '' };
+      it.heardTxt = mark(h);
+      if (!best || RANK[it.st] > RANK[best.st]) best = it;
+    });
+    if (!best) return null;
+    const item = Object.assign({ c: e.c, py: e.py, h: best.h != null ? best.h : e.c }, best);
+    return { pct: Math.round(VAL[item.st] * 100), items: [item], extra: 0, heard: best.heardTxt, ai: 1 };
   }
   function simScore(M, U) { return Math.max(0, Math.min(100, Math.round(100 - dtw(M, U) * 30))); }
 
@@ -310,10 +321,11 @@ window.Speech = (function () {
         if (blob && window.HOC_API) {
           box.innerHTML = '<p class="st">Đang chấm…</p>';
           sj = await serverJudge(text, blob);
-          const g = sj && scoreHeard(text, sj.heard);
-          // Chrome heard exactly this character and Gemini only disagrees on the tone: trust the exact match
+          const g = sj && scoreHeard(text, sj.heards || (sj.heard ? [sj.heard] : null));
+          // Chrome heard exactly this character: trust the exact match over Gemini (tested 11/12: Gemini wrongly
+          // rejects ~1 in 5 correct single syllables from male voices, catches 28/30 wrong tones)
           const exact = r.items && r.items.length === 1 && r.items[0].st === 'ok' && !r.items[0].homo;
-          if (g && !(exact && g.items[0].st === 'tone')) r = g;
+          if (g && !exact) r = g;
         }
         box.innerHTML = render(r) + '<div class="sp-tn"><p class="st"><b>Ngữ điệu</b>: <span class="sp-leg sp-lm">giọng mẫu</span> <span class="sp-leg sp-lu">giọng bạn</span> <span class="sp-tp"></span></p><canvas width="600" height="150"></canvas><div class="sp-btns">' +
           (modelUrl(text) ? '<button class="say" data-say="' + esc(text) + '">Nghe mẫu</button>' : '') + (blob ? '<button class="say sp-me">Nghe giọng mình</button>' : '') + '</div></div>';
