@@ -201,8 +201,7 @@ function seen(i){
  const before=P.s;P.s=i;
  document.querySelectorAll('#wlist .wl').forEach((b,k)=>{if(k<=i)b.classList.add('seen')});
  const chunk=CUR.kind==='song'?10:15;
- if(Math.floor((i+1)/chunk)>Math.floor((before+1)/chunk))addXP(5,'xem '+(i+1)+' câu');
- if(i===CUR.lines.length-1&&!P.d){P.d=1;addXP(15,CUR.kind==='song'?'nghe hết bài':'xem hết clip');cheer();markWatch(CUR.id)}
+ if(i===CUR.lines.length-1&&!P.d){P.d=1;toast(CUR.kind==='song'?'Nghe hết bài':'Xem hết clip');markWatch(CUR.id)}
  else save();
  if(i+1>=CUR.lines.length/2)markWatch(CUR.id);
 }
@@ -238,7 +237,7 @@ document.addEventListener('click',e=>{
  const ww=e.target.closest('[data-ww]');if(ww&&CUR&&idx>=0){try{YTP.pauseVideo()}catch(e){}wordSheet(CUR.lines[idx].w[+ww.dataset.ww]);return}
  if(e.target.closest('[data-wvi]')&&X.S.hidevi){e.target.closest('[data-wvi]').style.filter='none';return}
  if(e.target.closest('[data-wsx]')){document.getElementById('wsheet').hidden=true;return}
- if(e.target.closest('[data-wadd]')){const w=document.getElementById('wsheet')._w;if(w&&!X.S.vocab[w[0]]){X.S.vocab[w[0]]={py:w[1],vi:w[2],b:0,n:addDays(today,1)};X.S.xp[today]=(X.S.xp[today]||0)+2;save();hud();sfx('ok');toast('Đã thêm '+w[0]+' · +2 XP')}document.getElementById('wsheet').hidden=true;return}
+ if(e.target.closest('[data-wadd]')){const w=document.getElementById('wsheet')._w;if(w&&!X.S.vocab[w[0]]){X.S.vocab[w[0]]={py:w[1],vi:w[2],b:0,n:addDays(today,1)};save();hud();sfx('ok');toast('Đã thêm '+w[0]+' · +2 XP')}document.getElementById('wsheet').hidden=true;return}
  const c=e.target.closest('[data-wc]');if(!c||!CUR)return;const a=c.dataset.wc;const i=Math.max(0,idx);
  if(a==='pp'){const s=YTP.getPlayerState();if(s===1)YTP.pauseVideo();else YTP.playVideo()}
  else if(a==='prev')seekLine(Math.max(0,i-1));
@@ -270,14 +269,39 @@ const nav=document.getElementById('tabs');
 const wb=document.createElement('button');wb.dataset.go='watch';wb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/></svg>Xem & Hát';
 nav.insertBefore(wb,nav.querySelector('[data-go=review]'));
 const sec=document.createElement('section');sec.className='pg';sec.dataset.pg='watch';
-sec.innerHTML='<div class="wrap"><div class="phead"><h2>Xem & Hát</h2></div><p class="st" style="margin:0">Clip, phim và bài hát tiếng Trung có phụ đề bấm được: chạm chữ để xem pinyin, nghĩa, Hán Việt. Bật "Dừng sau mỗi câu" để học từng câu, bấm micro để nhại theo nhân vật. Mỗi 15 câu xem +5 XP, xem hết +15 XP.</p><div class="wfil"><button class="go on" data-wf="all">Tất cả</button><button class="go" data-wf="song">Bài hát</button><button class="go" data-wf="clip">Clip</button><button class="go" data-wf="phim">Phim</button></div><div class="wgrid" id="wgrid"><p class="st">Đang tải…</p></div></div>';
+sec.innerHTML='<div class="wrap"><div class="phead"><h2>Xem & Hát</h2></div><p class="st" style="margin:0">Clip, phim và bài hát tiếng Trung có phụ đề bấm được: chạm chữ để xem pinyin, nghĩa, Hán Việt. Bật "Dừng sau mỗi câu" để học từng câu, bấm micro để nhại theo nhân vật. Xem để tai quen tiếng, không tính XP. Nhại đúng một câu được +3 XP.</p><div class="wfil"><button class="go on" data-wf="all">Tất cả</button><button class="go" data-wf="song">Bài hát</button><button class="go" data-wf="clip">Clip</button><button class="go" data-wf="phim">Phim</button></div><div class="wgrid" id="wgrid"><p class="st">Đang tải…</p></div></div>';
 document.querySelector('main').insertBefore(sec,document.querySelector('.pg[data-pg=review]'));
 const stack=document.querySelector('.pg[data-pg=home] .stackc');
 const lgc=document.createElement('div');lgc.className='card lg';lgc.id='league';stack.insertBefore(lgc,stack.firstChild);
 const wn=document.createElement('div');wn.className='card';wn.id='watchNext';stack.insertBefore(wn,lgc.nextSibling);
 const wp=document.createElement('div');wp.id='wp';wp.hidden=true;document.body.appendChild(wp);
 const ws=document.createElement('div');ws.id='wsheet';ws.hidden=true;document.body.appendChild(ws);
-window.renderLeague=renderLeague;
-renderLeague();loadMedia();
+/* ---------- ngày thi: đếm ngược + số bài cần mỗi tuần ---------- */
+function renderExam(){
+ const el=document.getElementById('examCard');if(!el)return;const S=X.S;
+ const U=(window.COURSE||[]).filter(u=>u.b),C=window.CHECKS||[];
+ const left=U.filter(u=>!(S.course[u.id]&&S.course[u.id].stars)).length+C.filter(c=>!(S.tests&&S.tests[c.id]&&S.tests[c.id].length)).length;
+ const mon=(()=>{const x=new Date(today+'T12:00:00');return addDays(today,-((x.getDay()+6)%7))})();
+ const wkDone=U.filter(u=>S.course[u.id]&&S.course[u.id].at>=mon).length+C.reduce((a,c)=>a+((S.tests&&S.tests[c.id])||[]).filter(t=>t.d>=mon).length,0);
+ if(!S.exam||!S.exam.date||el.dataset.edit){
+  const min=addDays(today,14);
+  el.innerHTML='<h3 style="margin:0 0 6px">Đặt ngày thi HSK1</h3><p class="st" style="margin:0 0 10px">Người đỗ nhanh thường có một ngày thi thật để nhắm tới. Chọn ngày bạn định thi (đăng ký ở điểm thi HSK gần nhất), trang sẽ tính mỗi tuần cần xong mấy bài.</p><div class="exr"><input type="date" id="exDate" min="'+min+'" value="'+esc((S.exam&&S.exam.date)||addDays(today,84))+'"><button class="btn" data-exsave="1">Lưu ngày thi</button></div>';return}
+ const days=Math.round((new Date(S.exam.date+'T12:00:00')-new Date(today+'T12:00:00'))/864e5);
+ const weeks=Math.max(1,Math.ceil(days/7)),per=Math.ceil(left/weeks);
+ const d=S.exam.date.split('-').reverse().join('/');
+ const ok=wkDone>=per;
+ el.innerHTML='<div class="exh"><div class="exn"><b>'+Math.max(0,days)+'</b><span>ngày</span></div><div><h3 style="margin:0">Thi HSK1 · '+esc(d)+'</h3><p class="st" style="margin:2px 0 0">'+(days<0?'Ngày thi đã qua. Đặt ngày thi tiếp theo nhé.':left?'Còn '+left+' bài học và bài kiểm tra. Cần <b>'+per+' bài mỗi tuần</b>.':'Đã học xong HSK1! Làm lại thi thử cho chắc.')+'</p></div></div>'+
+  (left&&days>=0?'<div class="exbar"><i style="width:'+Math.min(100,Math.round(wkDone/Math.max(1,per)*100))+'%"></i></div><p class="st" style="margin:6px 0 0">Tuần này đã xong '+wkDone+' bài, mục tiêu '+per+(ok?' · đúng tiến độ':' · còn thiếu '+(per-wkDone))+'</p>':'')+
+  '<button class="go" data-exedit="1" style="margin-top:8px">Đổi ngày thi</button>';
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-exsave]')){const v=(document.getElementById('exDate')||{}).value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return;X.S.exam={date:v,level:'HSK1',at:Date.now()};const el=document.getElementById('examCard');if(el)delete el.dataset.edit;save();renderExam();toast('Đã đặt ngày thi');return}
+ if(e.target.closest('[data-exedit]')){const el=document.getElementById('examCard');el.dataset.edit='1';renderExam()}
+});
+const exc=document.createElement('div');exc.className='card';exc.id='examCard';exc.style.marginTop='18px';
+{const ce=document.getElementById('cta');if(ce)ce.parentNode.insertBefore(exc,ce.nextSibling);else stack.insertBefore(exc,stack.firstChild)}
+const exCss=document.createElement('style');exCss.textContent='.exr{display:flex;gap:10px;flex-wrap:wrap}.exr input{flex:1;min-width:150px;font:600 17px "Be Vietnam Pro",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}.exh{display:flex;gap:14px;align-items:center}.exn{min-width:72px;height:72px;border-radius:18px;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--redd)}.exn b{font:800 30px/1 "Baloo 2",sans-serif}.exn span{font:700 12px "Be Vietnam Pro",sans-serif}.exbar{height:12px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}.exbar i{display:block;height:100%;background:var(--jade);border-radius:99px}';document.head.appendChild(exCss);
+window.renderLeague=()=>{renderLeague();renderExam()};
+renderLeague();renderExam();loadMedia();
 try{if(localStorage.getItem('hoc_tab')==='watch')goTab('watch')}catch(e){}
 })();
