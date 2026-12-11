@@ -31,7 +31,10 @@ window.LessonPlayer = (function(){
  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const strip=s=>String(s||'').replace(/[\s，。？！、,.?!；;：:“”"'·-]/g,'');
  const lcs=(a,b)=>{const m=a.length,n=b.length,d=Array(n+1).fill(0);for(let i=1;i<=m;i++){let p=0;for(let j=1;j<=n;j++){const t=d[j];d[j]=a[i-1]===b[j-1]?p+1:Math.max(d[j],d[j-1]);p=t}}return d[n]};
- let el,ctx,unit,steps,pos,firstTry,graded,correct,wrongIds,ans,cur;
+ let el,ctx,unit,steps,pos,firstTry,graded,correct,wrongIds,ans,cur,combo=0,best=0;
+ const GOOD=['Đúng rồi!','Giỏi lắm!','Chuẩn!','Tuyệt vời!','Quá đỉnh!'],BAD=['Chưa đúng','Gần đúng rồi','Thử lại nhé'];
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const fx=k=>{try{ctx.sfx&&ctx.sfx(k)}catch(e){}};
  function distract(pool,w,field,n){return shuf(pool.filter(x=>x[field]!==w[field])).slice(0,n)}
  function build(u,pool){
   const W=u.w.map(pw),Sn=(u.s||[]).map(ps),st=[];
@@ -53,19 +56,19 @@ window.LessonPlayer = (function(){
   return st;
  }
  function open(u,c){
-  ctx=c;unit=Object.assign({},u);steps=build(u,(c.pool||[]).map(pw));pos=0;graded=0;correct=0;wrongIds=new Set();firstTry={};
+  ctx=c;unit=Object.assign({},u);steps=build(u,(c.pool||[]).map(pw));pos=0;graded=0;correct=0;combo=0;best=0;wrongIds=new Set();firstTry={};
   el=document.getElementById('lp');el.hidden=false;document.body.style.overflow='hidden';show();
  }
  function close(){if(el){el.hidden=true;el.innerHTML=''}document.body.style.overflow='';if(window.Speech)Speech.stop()}
  const SPK=()=>window.Speech&&Speech.hasAny();
- function bar(){const p=Math.round(pos/steps.length*100);return '<div class="lp-top"><button class="lp-x" data-lp="quit" aria-label="Thoát">Thoát</button><div class="lp-bar"><i style="width:'+p+'%"></i></div><span class="st">'+esc(unit.t)+'</span></div>'}
+ function bar(){const p=Math.round(pos/steps.length*100);return '<div class="lp-top"><button class="lp-x" data-lp="quit" aria-label="Thoát bài"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lp-bar" title="'+esc(unit.t)+'"><i style="width:'+Math.max(4,p)+'%"></i></div><span class="lp-combo">'+(combo>=3?combo+' liên tiếp':'')+'</span></div>'}
  function sayBtn(t,l){return ctx.tts?'<button class="say" data-say="'+esc(t)+'">'+(l||'Nghe')+'</button>':''}
  function show(){
   if(pos>=steps.length)return finish();
   cur=steps[pos];ans=null;let b='';const w=cur.w,s=cur.s,pool=unit.pool;
   if(cur.ty==='learn'){
    b='<p class="lp-k">Từ mới</p><div class="lp-card"><div class="lp-hz">'+esc(w.hz)+'</div><div class="py">'+esc(w.py)+'</div><div>'+esc(w.vi)+'</div>'+sayBtn(w.hz,'Nghe phát âm')+'</div><p class="st">Nghe rồi đọc to 3 lần trước khi bấm tiếp.</p>';
-   el.innerHTML=bar()+'<div class="lp-body">'+b+'</div><div class="lp-foot"><button class="btn" data-lp="next">Tiếp</button></div>';
+   el.innerHTML=bar()+'<div class="lp-body">'+b+'</div><div class="lp-foot"><button class="btn" data-lp="next">Tiếp tục</button></div>';
    if(ctx.tts)ctx.say(w.hz);return;
   }
   if(cur.ty==='mean'||cur.ty==='rev'||cur.ty==='listen'||cur.ty==='py'||cur.ty==='hearpy'){
@@ -100,14 +103,19 @@ window.LessonPlayer = (function(){
  function judge(ok,msg){
   if(!(cur.id in firstTry)){firstTry[cur.id]=ok;graded++;if(ok)correct++}
   if(!ok&&!wrongIds.has(cur.id)){wrongIds.add(cur.id);steps.push(Object.assign({},cur,{id:cur.id,again:true}))}
+  if(ok){combo++;best=Math.max(best,combo)}else combo=0;
+  fx(ok?'ok':'no');
+  const cb=el.querySelector('.lp-combo');if(cb)cb.textContent=combo>=3?combo+' liên tiếp':'';
   const f=document.getElementById('lpf');
   f.className='lp-foot '+(ok?'good':'bad');
-  f.innerHTML='<div class="lp-msg"><b>'+(ok?'Đúng rồi!':'Chưa đúng')+'</b>'+(msg?'<span>'+msg+'</span>':'')+'</div><button class="btn" data-lp="next">Tiếp tục</button>';
+  f.innerHTML='<div class="lp-msg"><b>'+(ok?(combo>=3?combo+' câu đúng liên tiếp!':pick(GOOD)):pick(BAD))+'</b>'+(msg?'<span>'+msg+'</span>':'')+'</div><button class="btn'+(ok?' jade':'')+'" data-lp="next">Tiếp tục</button>';
  }
  function finish(){
   const acc=graded?Math.round(correct/graded*100):100;const stars=acc>=90?3:acc>=70?2:1;
   const words=unit.w.map(pw);
-  el.innerHTML='<div class="lp-body lp-end"><div class="lp-hz">'+'★'.repeat(stars)+'<span style="opacity:.25">'+'★'.repeat(3-stars)+'</span></div><h2>Xong bài: '+esc(unit.t)+'</h2><p>Đúng ngay lần đầu '+correct+'/'+graded+' câu ('+acc+'%). '+(stars===3?'Rất tốt!':stars===2?'Ổn, mai ôn lại vài từ sai.':'Nên học lại bài này một lần nữa.')+'</p><div class="words">'+words.map(w=>'<div><b>'+esc(w.hz)+'</b><i>'+esc(w.py)+'</i><span>'+esc(w.vi)+'</span></div>').join('')+'</div></div><div class="lp-foot"><button class="btn" data-lp="done">Xong</button></div>';
+  const xp=ctx.xp?ctx.xp(stars):0;
+  el.innerHTML='<div class="lp-body lp-end">'+(ctx.bao?ctx.bao('happy'):'')+'<div class="lp-stars">'+'★'.repeat(stars)+'<span class="off">'+'★'.repeat(3-stars)+'</span></div><h2>'+(stars===3?'Hoàn hảo!':stars===2?'Làm tốt lắm!':'Xong bài rồi!')+'</h2><p>'+esc(unit.t)+'. '+(stars===3?'Bao tự hào về bạn.':stars===2?'Mai ôn lại vài từ sai là chắc.':'Học lại bài này một lần nữa để lấy thêm sao nhé.')+'</p><div class="lp-sum"><div><b>+'+xp+' XP</b>kinh nghiệm</div><div><b>'+acc+'%</b>đúng ngay lần đầu · chuỗi dài nhất '+best+'</div></div><div class="words">'+words.map(w=>'<div><b>'+esc(w.hz)+'</b><i>'+esc(w.py)+'</i><span>'+esc(w.vi)+'</span></div>').join('')+'</div></div><div class="lp-foot"><button class="btn gold wide" data-lp="done">Nhận '+xp+' XP</button></div>';
+  fx('done');try{ctx.cheer&&ctx.cheer()}catch(e){}
   ctx._res={id:unit.id,acc,stars,words};
  }
  document.addEventListener('click',e=>{
