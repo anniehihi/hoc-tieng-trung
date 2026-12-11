@@ -1,0 +1,150 @@
+/* Lớp 1-1: cô giáo AI kèm học đúng theo sách 新HSK教程1 (Giáo trình chuẩn HSK 1 bản 3.0).
+   Mỗi bài đi qua các bước cố định; cô dẫn dắt, bắt nói to, kiểm tra cuối bài phải đạt 80% mới sang bài mới. */
+window.Tutor = (function () {
+  const PAGES = { h1: '1–5', h2: '6–9', h3: '10–18', h4: '19–27', h5: '28–35', h6: '36–45', h7: '46–54', h8: '55–61', h9: '62–70', h10: '71–78', h11: '79–86', h12: '87–95', h13: '96–103', h14: '104–112', h15: '113–120' };
+  const BG = {"h2":["自我介绍 Self-introductions","致歉语 Expressions of apology","汉语的基本语序 The basic word order in Chinese","中文姓名构成 The structure of Chinese names"],"h3":["“是”字句 The “是” sentence","结构助词“的”The structural particle “的”","用“吗”的是非问句 The yes-no question with “吗”"],"h4":["“有”字句（1） The “有” sentence (1)","A……，B呢？ The “A……，B呢？” structure","数词、量词 Numerals and measure words","年龄问答 Ask and answer about age"],"h5":["日期 Dates","能愿动词“会” The modal verb “会”","名词谓语句 Nominal-predicate sentences"],"h6":["手机号码 Cell phone numbers","连动句（1） Serial verb sentences (1)","能愿动词“想”The modal verb “想”","疑问代词“怎么”The interrogative pronoun “怎么”"],"h7":["事情发生的时间 The timing of events","语气助词“吧”（1） The modal particle “吧” (1)","语气助词“呢”（2） The modal particle “呢” (2)","副词、时间词语作状语的位置"],"h8":["处所、位置 Locations and positions","介词“在” The preposition “在”","能愿动词“能”The modal verb “能”"],"h9":["存现句（1） Existential sentences（1）","时间词语和处所词语同现时的顺序","“第”The word “第”","当代中国人的休闲活动"],"h10":["商品价格 Product price","形容词谓语句 The adjectival-predicate sentences","疑问代词“怎么样”","人民币 Renminbi (RMB)"],"h11":["表达正在做的事情 Actions in progress","正反问格式 Affirmative-negative questions","能愿动词“要”The modal verb “要”"],"h12":["描述天气情况 Weather","描述病情 Describing illness","语气助词“了（1）”","“太……了”格式","“多喝热水”的好处"],"h13":["双宾语句（1） Double-object sentences","能愿动词“可以”","“动词+一下”结构","点餐常用语 Ordering food"],"h14":["动态助词“了（2）”","范围副词“都”","离合词 Separable words","描述学习情况"],"h15":["表达旅行意愿、计划","并列复句“……，还/也……”","中国餐桌文化、待客礼仪","中国的首都——北京"]};
+  const STEPS = [
+    { k: 'cu', t: 'Kiểm tra bài cũ', g: 'Gọi học viên NÓI lại 4–6 từ hoặc câu của bài trước (cho nghĩa tiếng Việt, bắt nói tiếng Trung). Sai thanh điệu thì sửa và bắt nói lại. Kiểm tra cả bài tập về nhà đã giao. Khoảng 6 lượt rồi xong.' },
+    { k: 'sach', t: 'Bài khoá trong sách', g: 'Yêu cầu mở sách đúng trang, nghe audio bài khoá (quét mã QR trong sách) 2 lần không nhìn chữ, rồi đọc to theo. Dùng ask "ok" để học viên xác nhận đã làm. Sau đó hỏi 2–3 câu bằng tiếng Việt để kiểm tra đã hiểu nội dung (học viên trả lời bằng chữ). Không chép lại bài khoá của sách.' },
+    { k: 'tu', t: 'Từ mới', g: 'Đi qua TOÀN BỘ từ mới của bài theo nhóm 3–4 từ: đưa từ (hz, py, nghĩa) vào zh để phát âm, giải thích ngắn hoặc mẹo nhớ, rồi bắt học viên nói to từng từ hoặc một câu ngắn có từ đó (ask speak, target là chữ cần nói). Nghe sai thì sửa thanh điệu, bắt nói lại. Hết từ thì xong.' },
+    { k: 'np', t: 'Ngữ pháp', g: 'Dạy từng điểm ngữ pháp của bài trong sách: công thức, 2 ví dụ (đưa vào zh), rồi bắt học viên tự đặt 1 câu (ask text hoặc speak). Sửa lỗi kỹ, giải thích vì sao sai. Hết các điểm thì xong.' },
+    { k: 'noi', t: 'Nói chuyện', g: 'Đóng vai nói chuyện bằng tiếng Trung theo chủ đề bài (chỉ dùng từ đã học tới bài này). Mỗi lượt cô nói 1 câu tiếng Trung (trong zh) và hỏi học viên, học viên NÓI trả lời (ask speak, target để trống). Sửa lỗi sau mỗi câu trả lời. Khoảng 6–8 lượt.' },
+    { k: 'kt', t: 'Kiểm tra cuối bài', g: 'Kiểm tra 8 câu, mỗi lượt 1 câu: dịch Việt→Trung (nói hoặc gõ), chọn đáp án (ask choice), nghe và trả lời. Chấm từng câu ngay (đúng/sai, sửa). Sau câu thứ 8 trả về score là % số câu đúng và step_done true. Không nhân nhượng: thanh điệu sai nặng hoặc dùng sai từ thì tính sai.' },
+    { k: 'btvn', t: 'Bài tập về nhà', g: 'Tổng kết ngắn: bài này làm tốt gì, cần sửa gì. Giao bài tập về nhà cụ thể (làm bài tập trong sách/sách bài tập đúng bài này, học lại phần bài này trên trang, đọc to bài khoá 3 lần, viết 5 câu về bản thân dùng ngữ pháp bài này) vào trường homework. step_done true.' }
+  ];
+  let el, H, U, st, busy = false, ai = null;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lessons = () => COURSE.filter(u => u.kind === 'hsk');
+  function T() { const S = H.S; S.tutor = S.tutor || { passed: {}, chat: [], lesson: null, step: 0, hw: '', days: {} }; return S.tutor; }
+  function cur() { const t = T(); if (!t.lesson || t.passed[t.lesson]) { const u = lessons().find(x => !t.passed[x.id]); t.lesson = u ? u.id : null; t.step = 0; t.chat = []; } return t.lesson; }
+  function firstStep(id) { return lessons()[0].id === id ? 1 : 0; }
+  function save() { try { H.save(); } catch (e) { } }
+
+  function ctxText() {
+    const t = T(), id = cur(), u = COURSE.find(x => x.id === id), i = lessons().indexOf(u), prev = lessons()[i - 1];
+    const step = STEPS[t.step];
+    const words = u.w.map(x => x.split('|').join(' / ')).join('; ');
+    const known = lessons().slice(0, i).map(x => x.w.map(w => w.split('|')[0]).join(' ')).join(' ');
+    const gram = (BG[id] || []).concat((GRAM[id] || []).map(g => g.t + ' (' + g.f + ')'));
+    const mis = (t.mis || []).slice(-12).join('; ');
+    return [
+      'Bạn là cô giáo tiếng Trung kèm 1-1 cho một người Việt tự học, dạy ĐÚNG THEO SÁCH 《新HSK教程1》 (Giáo trình chuẩn HSK 1 bản 3.0) mà học viên đang có trong tay.',
+      'Tính cách: nghiêm khắc nhưng ấm áp, xưng "cô", gọi học viên là "em". Không cho bỏ qua, không khen suông. Luôn bắt NÓI TO khi luyện phát âm.',
+      'Nói tiếng Việt, câu ngắn (tối đa 3 câu mỗi lượt). Mọi câu tiếng Trung đưa vào mảng zh kèm pinyin có dấu và nghĩa, không viết chữ Hán trong msg nếu không có pinyin bên cạnh.',
+      'QUAN TRỌNG: khi hỏi kiểm tra hoặc bắt em tự nói/dịch, KHÔNG đưa đáp án vào zh hay msg (zh khi đó để rỗng). Chỉ đưa vào zh câu mẫu để em nghe và nói theo, hoặc đáp án đúng SAU KHI em đã trả lời.',
+      'Bài hiện tại: Bài ' + u.b + ' ' + u.bt + ' (sách trang ' + PAGES[id] + ').',
+      'Từ mới của bài (theo sách): ' + words,
+      'Điểm ngữ pháp của bài: ' + gram.join('; '),
+      prev ? 'Bài trước: Bài ' + prev.b + ' ' + prev.bt + ', từ: ' + prev.w.map(x => x.split('|').slice(0, 2).join(' ')).join(', ') : 'Đây là bài đầu tiên.',
+      'Từ đã học các bài trước: ' + (known || '(chưa có)'),
+      t.hw ? 'Bài tập về nhà đã giao lần trước: ' + t.hw : '',
+      mis ? 'Lỗi hay mắc của học viên: ' + mis : '',
+      'BƯỚC HIỆN TẠI (' + (t.step + 1) + '/' + STEPS.length + '): ' + step.t + '. Cách làm: ' + step.g,
+      'Học viên nói qua micro, máy nhận giọng nói chép lại thành chữ Hán; chữ máy nghe được có thể sai do phát âm, hãy suy ra lỗi phát âm từ đó.',
+      'Trả về DUY NHẤT JSON: {"msg":"lời cô nói (tiếng Việt)","zh":[{"hz":"","py":"","vi":""}],"ask":"speak|text|choice|ok","target":"chữ Hán học viên phải nói nếu ask=speak, để trống nếu nói tự do","choices":["..."],"mistake":"ghi lỗi học viên vừa mắc (ngắn) hoặc rỗng","step_done":false,"score":null,"homework":""}'
+    ].filter(Boolean).join('\n');
+  }
+  async function getAI() { if (ai) return ai; if (!H.ai) return null; ai = await H.ai(); return ai; }
+  function parse(t) { if (t && typeof t === 'object') return t; const s = String(t || '').replace(/```(?:json)?/gi, ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); }
+
+  async function teacherTurn(userText) {
+    const t = T(); if (busy) return; busy = true; draw();
+    if (userText != null) t.chat.push({ r: 'u', m: userText });
+    try {
+      const f = await getAI(); if (!f) throw new Error('offline');
+      const convo = t.chat.slice(-18).map(c => (c.r === 'u' ? 'HỌC VIÊN: ' : 'CÔ: ') + (c.r === 'u' ? c.m : JSON.stringify({ msg: c.m, zh: c.zh }))).join('\n');
+      const p = ctxText() + '\n\nHỘI THOẠI GẦN ĐÂY:\n' + (convo || '(bắt đầu bước này, cô mở lời)') + '\n\nLượt tiếp theo của cô (JSON):';
+      let v = null;
+      for (let k = 0; k < 2 && !v; k++) { try { v = parse(f.json ? await f.json(p) : await f(p)); } catch (e) { v = null; } }
+      if (!v || !v.msg) throw new Error('bad');
+      if (v.mistake) { t.mis = (t.mis || []).concat(String(v.mistake).slice(0, 80)).slice(-30); }
+      t.chat.push({ r: 't', m: String(v.msg), zh: Array.isArray(v.zh) ? v.zh.slice(0, 6) : [], ask: v.ask || 'text', target: v.target || '', choices: Array.isArray(v.choices) ? v.choices.slice(0, 4) : [] });
+      const day = H.today; t.days[day] = (t.days[day] || 0) + 1; t.last = day;
+      if (v.step_done) advance(v);
+      t.chat = t.chat.slice(-40); save();
+      const last = t.chat[t.chat.length - 1]; if (last && last.zh && last.zh[0] && last.zh[0].hz) H.say(last.zh.map(z => z.hz).join('。'));
+    } catch (e) {
+      t.chat.push({ r: 't', m: e.message === 'offline' ? 'Cô chưa kết nối được (máy tính ở nhà tắt hoặc trình duyệt chưa có khoá). Em mở link học trong Telegram rồi vào lại lớp nhé.' : 'Cô bị ngắt một chút, em bấm "Gửi lại" nhé.', ask: 'retry', err: 1 });
+    }
+    busy = false; draw();
+  }
+  function advance(v) {
+    const t = T(), step = STEPS[t.step];
+    if (step.k === 'kt') {
+      const sc = +v.score; t.scores = t.scores || {}; t.scores[t.lesson] = (t.scores[t.lesson] || []).concat({ d: H.today, s: sc || 0 });
+      if (!(sc >= 80)) { t.chat.push({ r: 't', m: 'Điểm ' + (sc || 0) + '%, chưa đạt 80%. Mình ôn lại rồi kiểm tra lại, chưa qua bài mới được.', ask: 'ok', sys: 1 }); t.step = STEPS.findIndex(s => s.k === 'tu'); return; }
+    }
+    if (step.k === 'btvn') { t.hw = String(v.homework || '').slice(0, 600); t.passed[t.lesson] = H.today; t.chat.push({ r: 't', m: 'Xong bài này. Hẹn em buổi sau: cô sẽ kiểm tra bài tập về nhà trước.', ask: 'end', sys: 1 }); return; }
+    t.step++; t.chat.push({ r: 't', m: '— Sang bước ' + (t.step + 1) + ': ' + STEPS[t.step].t + ' —', ask: 'ok', sys: 1, next: 1 });
+  }
+
+  function bubble(c) {
+    if (c.r === 'u') return '<div class="tu-u">' + esc(c.m) + '</div>';
+    const zh = (c.zh || []).filter(z => z && z.hz).map(z => '<button class="tu-zh" data-say="' + esc(z.hz) + '"><b class="hzf">' + esc(z.hz) + '</b><i>' + esc(z.py) + '</i><em>' + esc(z.vi) + '</em></button>').join('');
+    return '<div class="tu-t' + (c.sys ? ' sys' : '') + '"><p>' + esc(c.m) + '</p>' + zh + '</div>';
+  }
+  function inputFor(c) {
+    if (busy) return '<p class="st">Cô đang nghĩ…</p>';
+    if (!c) return '<button class="btn" data-tu="start">Bắt đầu buổi học</button>';
+    if (c.ask === 'end') return '<button class="btn" data-tu="close">Kết thúc buổi học</button>' + (cur() ? '<button class="btn ghost" data-tu="nextlesson">Học tiếp bài sau</button>' : '');
+    if (c.ask === 'retry') return '<button class="btn" data-tu="retry">Gửi lại</button>';
+    if (c.next || c.ask === 'ok') return '<button class="btn" data-tu="ok">' + (c.next ? 'Tiếp tục' : 'Em làm xong rồi ạ') + '</button>' + (c.next ? '' : '<div class="tu-row"><input id="tuIn" placeholder="Hoặc gõ câu hỏi cho cô…"><button class="go" data-tu="send">Gửi</button></div>');
+    if (c.ask === 'choice' && c.choices.length) return '<div class="tu-ch">' + c.choices.map((x, i) => '<button class="lp-o" data-tc="' + i + '">' + esc(x) + '</button>').join('') + '</div>';
+    const mic = window.Speech && Speech.hasAny && Speech.hasAny();
+    return (c.ask === 'speak' ? (c.target ? '<p class="tu-tg">Nói: <b class="hzf">' + esc(c.target) + '</b></p>' : '') + (mic ? '<button class="btn" data-tu="mic" id="tuMic">🎙 Bấm rồi nói</button>' : '<p class="st">Trình duyệt này không có micro: gõ chữ Hán hoặc pinyin.</p>') : '') +
+      '<div class="tu-row"><input id="tuIn" placeholder="' + (c.ask === 'speak' ? 'Hoặc gõ câu trả lời…' : 'Câu trả lời của em…') + '" autocomplete="off"><button class="go" data-tu="send">Gửi</button></div>';
+  }
+  function draw() {
+    if (!el || el.hidden) return;
+    const t = T(), id = cur();
+    if (!id) { el.innerHTML = head('Hoàn thành sách 1') + '<div class="tu-body"><div class="tu-t"><p>Em đã học xong cả 15 bài cùng cô. Giờ ôn và thi thử HSK 1 nhé.</p></div></div><div class="tu-foot"><button class="btn" data-tu="close">Đóng</button></div>'; return; }
+    const u = COURSE.find(x => x.id === id);
+    if (!t.chat.length && t.step === 0) t.step = firstStep(id);
+    const last = [...t.chat].reverse().find(c => c.r === 't');
+    const lastIsU = t.chat.length && t.chat[t.chat.length - 1].r === 'u';
+    el.innerHTML = head('Bài ' + u.b + ' · ' + u.bt, 'Sách trang ' + PAGES[id] + ' · Bước ' + (t.step + 1) + '/' + STEPS.length + ': ' + STEPS[t.step].t) +
+      '<div class="tu-body" id="tuB">' + t.chat.map(bubble).join('') + '</div><div class="tu-foot">' + (lastIsU && !busy ? '<button class="btn" data-tu="retry">Gửi lại</button>' : inputFor(last)) + '</div>';
+    const b = document.getElementById('tuB'); if (b) b.scrollTop = b.scrollHeight;
+    const i = document.getElementById('tuIn'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  }
+  function head(a, b) { return '<div class="tu-h"><button class="lp-x" data-tu="close" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><b>' + esc(a) + '</b>' + (b ? '<small>' + esc(b) + '</small>' : '') + '</div></div>'; }
+  function send() { const i = document.getElementById('tuIn'); const v = i && i.value.trim(); if (!v) return; teacherTurn(v); }
+  function mic() {
+    const btn = document.getElementById('tuMic'); if (btn) btn.textContent = '● Đang nghe… bấm lần nữa để dừng';
+    const r = Speech.listen({
+      onDone: ({ alts }) => { const heard = (alts && alts[0]) || ''; teacherTurn(heard ? '(nói) ' + heard : '(nói nhưng máy không nghe rõ)'); },
+      onError: m => { if (btn) btn.textContent = '🎙 Bấm rồi nói'; H.toast && H.toast(m || 'Không dùng được micro'); }
+    });
+    if (r === null && btn) btn.textContent = '🎙 Bấm rồi nói';
+  }
+  function onClick(e) {
+    const z = e.target.closest('[data-say]'); if (z && el.contains(z)) { H.say(z.getAttribute('data-say')); return; }
+    const c = e.target.closest('[data-tc]'); if (c) { const last = [...T().chat].reverse().find(x => x.r === 't'); teacherTurn(last.choices[+c.getAttribute('data-tc')]); return; }
+    const a = e.target.closest('[data-tu]'); if (!a) return; const k = a.getAttribute('data-tu');
+    if (k === 'close') return close();
+    if (k === 'start') return teacherTurn(null);
+    if (k === 'send') return send();
+    if (k === 'mic') return mic();
+    if (k === 'ok') { const last = [...T().chat].reverse().find(x => x.r === 't'); return teacherTurn(last && last.next ? null : 'Em làm xong rồi ạ.'); }
+    if (k === 'retry') { const t = T(); const lu = t.chat.length && t.chat[t.chat.length - 1]; if (lu && lu.err) t.chat.pop(); const u = t.chat.length && t.chat[t.chat.length - 1].r === 'u' ? t.chat.pop().m : null; return teacherTurn(u); }
+    if (k === 'nextlesson') { cur(); T().chat = []; T().step = firstStep(cur()); save(); return teacherTurn(null); }
+  }
+  function open() {
+    H = window.HOCX; if (!H) return;
+    el = document.getElementById('tut'); el.hidden = false; document.body.style.overflow = 'hidden';
+    if (!el.dataset.on) { el.addEventListener('click', onClick); el.dataset.on = 1; }
+    cur(); draw();
+    const t = T(); if (!t.chat.length) teacherTurn(null);
+  }
+  function close() { if (el) { el.hidden = true; el.innerHTML = ''; } document.body.style.overflow = ''; try { window.stopSay && stopSay(); } catch (e) { } card(); }
+  function card() {
+    H = window.HOCX; const box = document.getElementById('tutCard'); if (!H || !box) return;
+    const t = T(), id = cur(), u = id && COURSE.find(x => x.id === id), today = H.today;
+    if (id && !t.chat.length && t.step === 0) t.step = firstStep(id);
+    const attended = t.days && t.days[today];
+    box.innerHTML = u ? '<div class="qhead"><h2>Lớp 1-1 với cô</h2><span class="pill">' + (attended ? 'Hôm nay đã học' : 'Chưa vào lớp') + '</span></div><p class="goal">Bài ' + u.b + ' ' + esc(u.bt) + ' · sách trang ' + PAGES[id] + '</p><p class="st">Bước ' + (t.step + 1) + '/' + STEPS.length + ': ' + STEPS[t.step].t + (t.hw ? '<br>Bài tập về nhà: ' + esc(t.hw) : '') + '</p><button class="btn" id="tutGo">' + (t.chat.length ? 'Vào lớp học tiếp' : 'Vào lớp') + '</button>'
+      : '<div class="qhead"><h2>Lớp 1-1 với cô</h2></div><p class="goal">Đã học xong 15 bài sách 1.</p>';
+    const g = document.getElementById('tutGo'); if (g) g.onclick = open;
+  }
+  return { open, close, card };
+})();
