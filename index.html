@@ -198,6 +198,15 @@ textarea{display:block;width:100%;font:16px/1.45 "Be Vietnam Pro","Noto Serif SC
 /* lesson player */
 #lp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
 #lp[hidden]{display:none}
+#tut{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}#tut[hidden]{display:none}
+.tu-h{display:flex;gap:10px;align-items:center;padding:10px max(4vw,12px);border-bottom:2px solid var(--line);max-width:760px;width:100%;margin:0 auto}.tu-h b{display:block;font:800 18px "Baloo 2","Be Vietnam Pro",sans-serif}.tu-h small{color:var(--soft);font-size:13px}
+.tu-body{flex:1;overflow:auto;width:100%;max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tu-t{align-self:flex-start;max-width:88%;background:var(--tint);border-radius:18px 18px 18px 4px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px}.tu-t p{margin:0}.tu-t.sys{align-self:center;background:none;color:var(--soft);font-weight:700;font-size:14px;text-align:center}
+.tu-u{align-self:flex-end;max-width:80%;background:var(--red);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:16px}
+.tu-zh{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--ink)}.tu-zh b{font-size:22px}.tu-zh i{font-style:normal;color:var(--red);font-size:14px}.tu-zh em{font-style:normal;color:var(--soft);font-size:14px}
+.tu-foot{border-top:2px solid var(--line);padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-width:640px;width:100%;margin:0 auto}
+.tu-row{display:flex;gap:8px}.tu-row input{flex:1;min-width:0;font:16px "Be Vietnam Pro",sans-serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.tu-row .go{min-height:48px;padding:0 18px}.tu-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tu-tg{margin:0;font-size:15px}.tu-tg b{font-size:24px}
 .lp-top{display:flex;gap:12px;align-items:center;padding:14px max(4vw,16px);max-width:760px;width:100%;margin:0 auto}
 .lp-x{background:none;border:0;color:var(--soft);width:40px;height:40px;cursor:pointer;display:grid;place-items:center;border-radius:12px}
 .lp-x svg{width:26px;height:26px}
@@ -342,6 +351,7 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 <main>
 <section class="pg" data-pg="home"><div class="wrap">
 <div class="cta" id="cta"></div>
+<div class="card tutc" id="tutCard" style="margin-top:18px"></div>
 <div class="cols" style="margin-top:22px">
 <div class="card" aria-live="polite">
 <div class="qhead"><h2>Nhiệm vụ hôm nay</h2><span class="pill" id="mins"></span></div>
@@ -466,12 +476,13 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 </main>
 
 <div id="lp" hidden role="dialog" aria-label="Bài học"></div>
+<div id="tut" hidden role="dialog" aria-label="Lớp 1-1"></div>
 <canvas id="fx" hidden></canvas>
 <div id="toast" aria-live="polite"></div>
 
-<script src="pinyin.js?v=12111902"></script>
-<script src="course.js?v=12111902"></script>
-<script src="speech.js?v=12111902"></script>
+<script src="pinyin.js?v=12112001"></script>
+<script src="course.js?v=12112001"></script>
+<script src="speech.js?v=12112001"></script>
 <script>
 {
 const KEY='hoc_tieng_trung_v1';
@@ -911,9 +922,11 @@ $('ask').addEventListener('click',async()=>{
  ready=true;save();P=render();try{renderPath()}catch(e){}
 })();
 // play.js (league + Xem & Hát) runs after this block and reaches the page through this bridge
-window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,rerender:()=>{P=render()}};
+window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,ai:()=>use('sample'),rerender:()=>{P=render()}};
 }
 </script>
-<script src="play.js?v=12111902"></script>
+<script src="play.js?v=12112001"></script>
+<script src="tutor.js?v=12112001"></script>
+<script>Tutor.card();setTimeout(Tutor.card,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)Tutor.card()});</script>
 </body>
 </html>
