@@ -26,7 +26,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   const lessons = () => COURSE.filter(u => u.kind === 'py' || u.kind === 'hsk' || u.kind === 'hn');
   function T() { const S = H.S; S.tutor = S.tutor || { passed: {}, chat: [], lesson: null, step: 0, hw: '', days: {} }; return S.tutor; }
   function cur() { const t = T(); if (!t.lesson || t.passed[t.lesson]) { const u = lessons().find(x => !t.passed[x.id]); t.lesson = u ? u.id : null; t.step = 0; t.chat = []; } return t.lesson; }
-  function firstStep(id) { return 0; }
+  function firstStep(id) { return lessons()[0] && lessons()[0].id === id ? Math.max(0, stepsOf(id).findIndex(s => s.k === 'sach')) : 0; }
   function save() { try { H.save(); } catch (e) { } }
 
   function ctxText() {
