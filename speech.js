@@ -157,7 +157,7 @@ window.Speech = (function () {
       p.then(() => o.onDone && o.onDone({ alts, blob: rec.blob, via }));
     };
     if (canNative()) {
-      const r = new SR(); r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+      const r = new SR(); r.lang = o.lang || 'zh-CN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       const finals = [];
       let errored = false;
       r.onresult = e => {
