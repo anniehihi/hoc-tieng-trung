@@ -904,7 +904,7 @@ $('ask').addEventListener('click',async()=>{
  let id=null;try{id=await user.id()}catch(e){}if(!id)return;
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
- const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null}};
+ const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null}};
  const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
@@ -925,6 +925,7 @@ $('ask').addEventListener('click',async()=>{
   for(const f of ['nopy','hidevi','wslow'])if(R[f]!=null&&S[f]==null)S[f]=R[f];
   S.tests=S.tests||{};for(const[k,v]of Object.entries(R.tests||{}))if(!S.tests[k]||v.length>S.tests[k].length)S.tests[k]=JSON.parse(JSON.stringify(v));
   if(R.exam&&(!S.exam||(R.exam.at||0)>(S.exam.at||0)))S.exam=Object.assign({},R.exam);
+  {const np=t=>Object.keys((t&&t.passed)||{}).length;if(R.tutor&&(!S.tutor||np(R.tutor)>np(S.tutor)||(np(R.tutor)===np(S.tutor)&&(R.tutor.last||'')>(S.tutor.last||'')&&(R.tutor.chat||[]).length>=(S.tutor.chat||[]).length)))S.tutor=JSON.parse(JSON.stringify(R.tutor));}
   if(R.slow!=null&&S.slow==null)S.slow=R.slow;if(R.mute!=null&&S.mute==null)S.mute=R.mute;}
  ready=true;save();P=render();try{renderPath()}catch(e){}
 })();
@@ -933,7 +934,7 @@ window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,ad
 }
 </script>
 <script src="play.js?v=12121301"></script>
-<script src="tutor.js?v=12121303"></script>
+<script src="tutor.js?v=12121304"></script>
 <script>Tutor.card();setTimeout(Tutor.card,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)Tutor.card()});</script>
 </body>
 </html>
