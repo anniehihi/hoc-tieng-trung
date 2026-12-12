@@ -19,10 +19,11 @@ window.Tutor = (function () {
   ];
   const stepsOf = id => /^p/.test(id) ? PY_STEPS : STEPS;
   const title = u => u.kind === 'py' ? 'Phát âm: ' + u.t : 'Bài ' + u.b + ' ' + u.bt;
-  const pages = id => /^p/.test(id) ? 'phần Ngữ âm đầu sách' : 'sách trang ' + PAGES[id];
+  const pages = id => /^p/.test(id) ? 'phần Ngữ âm đầu sách' : /^n/.test(id) ? 'Hán ngữ quyển 1, bài ' + id.slice(1) : 'sách trang ' + PAGES[id];
+const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình Hán ngữ quyển 1)' : '《新HSK教程1》 (Giáo trình chuẩn HSK 1 bản 3.0)';
   let el, H, U, st, busy = false, ai = null;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const lessons = () => COURSE.filter(u => u.kind === 'py' || u.kind === 'hsk');
+  const lessons = () => COURSE.filter(u => u.kind === 'py' || u.kind === 'hsk' || u.kind === 'hn');
   function T() { const S = H.S; S.tutor = S.tutor || { passed: {}, chat: [], lesson: null, step: 0, hw: '', days: {} }; return S.tutor; }
   function cur() { const t = T(); if (!t.lesson || t.passed[t.lesson]) { const u = lessons().find(x => !t.passed[x.id]); t.lesson = u ? u.id : null; t.step = 0; t.chat = []; } return t.lesson; }
   function firstStep(id) { return 0; }
@@ -36,7 +37,7 @@ window.Tutor = (function () {
     const gram = (BG[id] || []).concat((GRAM[id] || []).map(g => g.t + ' (' + g.f + ')'));
     const mis = (t.mis || []).slice(-12).join('; ');
     return [
-      'Bạn là cô giáo tiếng Trung kèm 1-1 cho một người Việt tự học, dạy ĐÚNG THEO SÁCH 《新HSK教程1》 (Giáo trình chuẩn HSK 1 bản 3.0) mà học viên đang có trong tay.',
+      'Bạn là cô giáo tiếng Trung kèm 1-1 cho một người Việt tự học, dạy ĐÚNG THEO SÁCH ' + BOOKNAME() + ' mà học viên đang có trong tay.',
       'Tính cách: nghiêm khắc nhưng ấm áp, xưng "cô", gọi học viên là "em". Không cho bỏ qua, không khen suông. Luôn bắt NÓI TO khi luyện phát âm.',
       'Nói tiếng Việt, câu ngắn (tối đa 3 câu mỗi lượt). Mọi câu tiếng Trung đưa vào mảng zh kèm pinyin có dấu và nghĩa, không viết chữ Hán trong msg nếu không có pinyin bên cạnh.',
       'QUAN TRỌNG: khi hỏi kiểm tra hoặc bắt em tự nói/dịch, KHÔNG đưa đáp án vào zh hay msg (zh khi đó để rỗng). Chỉ đưa vào zh câu mẫu để em nghe và nói theo, hoặc đáp án đúng SAU KHI em đã trả lời.',
@@ -106,7 +107,7 @@ window.Tutor = (function () {
   function draw() {
     if (!el || el.hidden) return;
     const t = T(), id = cur();
-    if (!id) { el.innerHTML = head('Hoàn thành sách 1') + '<div class="tu-body"><div class="tu-t"><p>Em đã học xong cả 15 bài cùng cô. Giờ ôn và thi thử HSK 1 nhé.</p></div></div><div class="tu-foot"><button class="btn" data-tu="close">Đóng</button></div>'; return; }
+    if (!id) { el.innerHTML = head('Hoàn thành sách 1') + '<div class="tu-body"><div class="tu-t"><p>Em đã học xong cả 15 bài cùng cô. Giờ ôn lại và làm bài thi cuối quyển nhé.</p></div></div><div class="tu-foot"><button class="btn" data-tu="close">Đóng</button></div>'; return; }
     const u = COURSE.find(x => x.id === id);
     if (!t.chat.length && t.step === 0) t.step = firstStep(id);
     const last = [...t.chat].reverse().find(c => c.r === 't');
