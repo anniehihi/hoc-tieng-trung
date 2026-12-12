@@ -484,7 +484,7 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 
 <script src="pinyin.js?v=12121301"></script>
 <script src="course.js?v=12121302"></script>
-<script src="hn.js?v=12121302"></script>
+<script src="hn.js?v=12121303"></script>
 <script src="speech.js?v=12121303"></script>
 <script>
 {
@@ -715,7 +715,7 @@ function stop(){clearInterval(timer);timer=null;tIdx=-1}
 $('fin').addEventListener('click',()=>{const first=!S.finished||!S.finished[today];S.done[today]=P.m||10;S.checks[today]=P.items.map(()=>true);S.finished=S.finished||{};S.finished[today]=1;stop();save();P=render(true);sfx('done');cheer();if(first)addXP(20,'xong buổi')});
 $('undo').addEventListener('click',()=>{delete S.done[today];save();P=render()});
 let armed=false;
-$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('rmsg').textContent='Bấm lần nữa để xoá hết.';setTimeout(()=>{armed=false;$('rmsg').textContent=''},4000);return}S={done:{},checks:{},notes:{},ai:{},vocab:{},course:{},units:[],xp:{}};save();armed=false;$('rmsg').textContent='Đã xoá.';P=render();renderPath()});
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('rmsg').textContent='Bấm lần nữa để xoá hết.';setTimeout(()=>{armed=false;$('rmsg').textContent=''},4000);return}S={done:{},checks:{},notes:{},ai:{},vocab:{},course:{},units:[],xp:{},apps:{},tests:{},resetAt:Date.now(),book:window.BOOK||'hn'};save();armed=false;$('rmsg').textContent='Đã xoá.';P=render();renderPath()});
 
 /* ---------- tabs ---------- */
 function goTab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));try{localStorage.setItem('hoc_tab',t)}catch(e){}window.scrollTo(0,0)}
@@ -904,12 +904,13 @@ $('ask').addEventListener('click',async()=>{
  let id=null;try{id=await user.id()}catch(e){}if(!id)return;
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
- const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null}};
+ const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null}};
  const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
  if(!snap||(!snap.exists&&snap.metadata&&snap.metadata.fromCache))return;
- if(snap.exists){const R=snap.data()||{};
+ if(snap.exists&&(snap.data()||{}).resetAt>(S.resetAt||0)){const R0=snap.data();S={done:{},checks:{},notes:{},ai:{},vocab:{},course:{},units:[],xp:{},apps:{},tests:{},media:{},finished:{},qa:{},resetAt:R0.resetAt,book:R0.book||S.book,slow:S.slow,mute:S.mute}}
+ if(snap.exists&&((snap.data()||{}).resetAt||0)>=(S.resetAt||0)){const R=snap.data()||{};
   for(const[k,v]of Object.entries(R.done||{}))S.done[k]=Math.max(+S.done[k]||0,+v||0);
   for(const[k,v]of Object.entries(R.notes||{}))if(!S.notes[k]||(v&&v.at||0)>(S.notes[k].at||0))S.notes[k]=Object.assign({},v);
   for(const[k,v]of Object.entries(R.ai||{}))if(!S.ai[k])S.ai[k]=JSON.parse(JSON.stringify(v));
