@@ -219,7 +219,7 @@ window.LessonPlayer = (function(){
   cur=steps[pos];ans=null;const w=cur.w,s=cur.s,pool=unit.pool;
   if(cur.ty==='intro'){
    const I=INTRO[unit.id];
-   page('<div class="lp-intro">'+(ctx.bao?ctx.bao(''):'')+(unit.b?'<div class="lp-book"><span>Giáo trình chuẩn HSK 1 (bản 3.0) · Bài '+unit.b+'</span><b class="hzf">'+esc(unit.bt)+'</b><p>Đọc và nghe bài khoá trong sách trước, rồi học ở đây để luyện. Từ nào sách có mà trang chưa dạy thì chép vào Anki.</p></div>':'')+'<p class="lp-can"><span>Sau bài này bạn sẽ</span>'+esc(I.can)+'</p>'+I.c.map(c=>'<div class="lp-tip"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p>'+(c[2]?'<div class="lp-tones">'+[1,2,3,4].map(t=>'<span>'+toneSvg(t,64)+'<i>'+['mā','má','mǎ','mà'][t-1]+'</i></span>').join('')+'</div>':'')+'</div>').join('')+'</div>',
+   page('<div class="lp-intro">'+(ctx.bao?ctx.bao(''):'')+(unit.b?'<div class="lp-book"><span>'+(unit.kind==='hn'?'Giáo trình Hán ngữ quyển 1':'Giáo trình chuẩn HSK 1 (bản 3.0)')+' · Bài '+unit.b+'</span><b class="hzf">'+esc(unit.bt)+'</b><p>Đọc và nghe bài khoá trong sách trước, rồi học ở đây để luyện. Từ nào sách có mà trang chưa dạy thì chép vào Anki.</p></div>':'')+'<p class="lp-can"><span>Sau bài này bạn sẽ</span>'+esc(I.can)+'</p>'+I.c.map(c=>'<div class="lp-tip"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p>'+(c[2]?'<div class="lp-tones">'+[1,2,3,4].map(t=>'<span>'+toneSvg(t,64)+'<i>'+['mā','má','mǎ','mà'][t-1]+'</i></span>').join('')+'</div>':'')+'</div>').join('')+'</div>',
     '<button class="btn" data-lp="next">Bắt đầu học</button>');return;
   }
   if(cur.ty==='learn'){
