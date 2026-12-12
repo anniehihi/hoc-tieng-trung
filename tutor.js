@@ -91,24 +91,26 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
 
   /* 13/12 lớp nói: cô đọc to lời giảng (giọng Việt HoaiMy qua máy nhà, giọng Trung Xiaoxiao), xong tự bật mic. */
   const voiceOn = () => T().voice !== false;
-  let AU = null, playTok = 0, listening = null;
+  let AU = null, playTok = 0, listening = null, viBad = 0;
   function stopAll() { playTok++; try { if (AU) AU.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } try { window.stopSay && stopSay(); } catch (e) { } if (listening) { try { listening.stop(); } catch (e) { } listening = null; } }
   function partsOf(c) {
     const P = []; String(c.m || '').split(/([\u3400-\u9fff，。？！、]+)/).forEach((s, i) => { s = s.trim(); if (!s || /^[，。？！、]+$/.test(s)) return; P.push(/[\u3400-\u9fff]/.test(s) ? { zh: s } : { vi: s }); });
     (c.zh || []).forEach(z => { if (z && z.hz && !String(c.m).includes(z.hz)) P.push({ zh: z.hz }); });
     return P;
   }
-  function playVi(s, tok, done) {
+  function playVi(s, tok, done0) {
+    let fired = false; const done = () => { if (!fired) { fired = true; done0(); } };
     const api = window.HOC_API;
-    if (api) { AU = AU || new Audio(); AU.onended = () => tok === playTok && done(); AU.onerror = () => tok === playTok && done(); AU.src = api + 'tts?v=vi&t=' + encodeURIComponent(s.slice(0, 300)); AU.play().catch(() => tok === playTok && done()); return; }
-    try { const u = new SpeechSynthesisUtterance(s); u.lang = 'vi-VN'; u.rate = 1; const v = speechSynthesis.getVoices().find(x => /^vi/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => tok === playTok && done(); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { done(); }
+    const local = () => { try { const u = new SpeechSynthesisUtterance(s); u.lang = 'vi-VN'; u.rate = 1; const v = speechSynthesis.getVoices().find(x => /^vi/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => tok === playTok && done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(() => { if (tok === playTok && !speechSynthesis.speaking) done(); }, 1500 + s.length * 90); } catch (e) { done(); } };
+    if (!api || viBad > 2) return local();
+    let ok = false; AU = AU || new Audio(); AU.onplaying = () => { ok = true; viBad = 0; }; AU.onended = () => tok === playTok && done(); AU.onerror = () => { if (tok !== playTok) return; viBad++; local(); };
+    AU.src = api + 'tts?v=vi&t=' + encodeURIComponent(s.slice(0, 300)); AU.play().catch(() => { if (tok === playTok && !ok) local(); });
   }
   function speakTurn(c) {
     if (!voiceOn() || !el || el.hidden) return;
     stopAll(); const tok = playTok, P = partsOf(c);
-    if (window.HOC_API) P.filter(p => p.vi).forEach(p => { try { fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(p.vi.slice(0, 300))); } catch (e) { } });
     setState('speak'); let i = 0;
-    const next = () => { if (tok !== playTok) return; if (i >= P.length) return afterSpeak(c); const p = P[i++]; if (p.vi) playVi(p.vi, tok, next); else H.sayThen(p.zh, () => setTimeout(next, 250)); };
+    const next = () => { if (tok !== playTok) return; if (i >= P.length) return afterSpeak(c); const p = P[i++]; const nx = P.slice(i).find(q => q.vi); if (nx && window.HOC_API) { try { fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(nx.vi.slice(0, 300))); } catch (e) { } } if (p.vi) playVi(p.vi, tok, next); else H.sayThen(p.zh, () => setTimeout(next, 250)); };
     next();
   }
   function afterSpeak(c) {
@@ -186,6 +188,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     el = document.getElementById('tut'); el.hidden = false; document.body.style.overflow = 'hidden';
     if (!el.dataset.on) { el.addEventListener('click', onClick); el.dataset.on = 1; }
     cur(); draw();
+    try { if (window.HOC_API) fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent('Chào em.')); } catch (e) { }
     const t = T(); try { AU = AU || new Audio(); AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => { }); } catch (e) { }
     if (!t.chat.length) teacherTurn(null); else { const last = [...t.chat].reverse().find(x => x.r === 't'); if (last && !last.err && voiceOn()) setTimeout(() => speakTurn(last), 300); }
   }
