@@ -207,6 +207,7 @@ textarea{display:block;width:100%;font:16px/1.45 "Be Vietnam Pro","Noto Serif SC
 .tu-foot{border-top:2px solid var(--line);padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-width:640px;width:100%;margin:0 auto}
 .tu-row{display:flex;gap:8px}.tu-row input{flex:1;min-width:0;font:16px "Be Vietnam Pro",sans-serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .tu-row .go{min-height:48px;padding:0 18px}.tu-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tu-tg{margin:0;font-size:15px}.tu-tg b{font-size:24px}
+.tu-st{margin:0;padding:10px 12px;border-radius:12px;background:#fff4e0;color:#8a5200;font-weight:600;font-size:15px;cursor:pointer;animation:tuP 1.4s ease-in-out infinite}@keyframes tuP{50%{opacity:.6}}.tu-tools{flex-wrap:wrap}.tu-tools .btn{flex:1;min-height:44px;font-size:14px}.tu-vo{margin-left:auto;order:3;background:none;border:0;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}
 .lp-top{display:flex;gap:12px;align-items:center;padding:14px max(4vw,16px);max-width:760px;width:100%;margin:0 auto}
 .lp-x{background:none;border:0;color:var(--soft);width:40px;height:40px;cursor:pointer;display:grid;place-items:center;border-radius:12px}
 .lp-x svg{width:26px;height:26px}
@@ -484,7 +485,7 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 <script src="pinyin.js?v=12121301"></script>
 <script src="course.js?v=12121302"></script>
 <script src="hn.js?v=12121302"></script>
-<script src="speech.js?v=12121301"></script>
+<script src="speech.js?v=12121303"></script>
 <script>
 {
 const KEY='hoc_tieng_trung_v1';
@@ -932,7 +933,7 @@ window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,ad
 }
 </script>
 <script src="play.js?v=12121301"></script>
-<script src="tutor.js?v=12121302"></script>
+<script src="tutor.js?v=12121303"></script>
 <script>Tutor.card();setTimeout(Tutor.card,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)Tutor.card()});</script>
 </body>
 </html>
