@@ -383,6 +383,7 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 
 <section class="pg" data-pg="path"><div class="wrap">
 <div class="phead"><h2>Lộ trình của bạn</h2><span class="st" id="cStat"></span></div>
+<div class="st" style="margin:-4px 0 10px">Đang học theo: <b id="bookNm"></b> · <button class="btn ghost" id="bookSw" style="padding:4px 10px;font-size:13px"></button></div>
 <p class="st" style="margin:0">Mỗi xửng là một bài: thẻ từ, trắc nghiệm, nghe chọn, xếp câu và đọc to. Đạt 1 sao là mở xửng tiếp theo.</p>
 <div id="path"></div>
 <div class="airow" style="margin-top:16px;justify-content:center"><button class="btn gold" id="aiUnit" hidden>AI soạn bài mới tiếp theo</button><span class="st" id="auSt"></span></div>
@@ -480,9 +481,10 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 <canvas id="fx" hidden></canvas>
 <div id="toast" aria-live="polite"></div>
 
-<script src="pinyin.js?v=12112002"></script>
-<script src="course.js?v=12112002"></script>
-<script src="speech.js?v=12112002"></script>
+<script src="pinyin.js?v=12121301"></script>
+<script src="course.js?v=12121302"></script>
+<script src="hn.js?v=12121301"></script>
+<script src="speech.js?v=12121301"></script>
 <script>
 {
 const KEY='hoc_tieng_trung_v1';
@@ -498,6 +500,7 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 let S={done:{},checks:{},notes:{},ai:{}};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.done)S=Object.assign(S,r)}catch(e){}
 S.notes=S.notes||{};S.ai=S.ai||{};S.apps=S.apps||{};S.vocab=S.vocab||{};S.course=S.course||{};S.units=S.units||[];
+S.book=S.book||'hn';if(window.applyBook)applyBook(S.book);
 const COURSE=window.COURSE||[];
 const allUnits=()=>COURSE.concat(S.units);
 const nextUnit=()=>allUnits().find(u=>!(S.course[u.id]&&S.course[u.id].stars));
@@ -749,7 +752,7 @@ let DICT=null,LCTX=null;
 const learnedPool=()=>allUnits().filter(u=>S.course[u.id]&&u.kind!=='py').flatMap(u=>u.w);
 function renderPath(){
  const U=allUnits();const nu=nextUnit();let prevOk=true,html='',grp=null;
- const GN={py:['Phần 1 · Pinyin và thanh điệu','',''],hsk:['Phần 2 · HSK1','g',''],ai:['Phần 3 · HSK2 do AI soạn','a','']};
+ const GN={py:['Phần 1 · Pinyin và thanh điệu','',''],hsk:['Phần 2 · '+(window.BOOK==='hn'?'Giáo trình Hán ngữ quyển 1':'HSK1 (sách 新HSK教程1)'),'g',''],ai:['Phần 3 · HSK2 do AI soạn','a','']};
  U.forEach((u,i)=>{const g=u.ai?'ai':u.kind==='py'?'py':'hsk';
   if(g!==grp){if(grp)html+='</div>';grp=g;const cnt=U.filter(x=>(x.ai?'ai':x.kind==='py'?'py':'hsk')===g),dn=cnt.filter(x=>S.course[x.id]&&S.course[x.id].stars).length;
    html+='<div class="unitband '+GN[g][1]+'"><div><b>'+GN[g][0]+'</b><span>'+dn+'/'+cnt.length+' bài xong</span></div></div><div class="path">'}
@@ -767,6 +770,9 @@ function renderPath(){
  setLabels();$('cStat').textContent=dn+'/'+U.length+' bài · '+Object.keys(S.vocab).length+' từ đã gặp';
  $('quick').disabled=learnedPool().length<4;
 }
+function bookUI(){const hn=window.BOOK==='hn';$('bookNm').textContent=hn?'Giáo trình Hán ngữ quyển 1':'新HSK教程1 (HSK 3.0)';$('bookSw').textContent=hn?'Đổi sang sách HSK':'Đổi sang Hán ngữ'}
+try{bookUI()}catch(e){}
+document.addEventListener('click',e=>{if(e.target.id!=='bookSw')return;S.book=window.BOOK==='hn'?'hsk':'hn';save();e.target.textContent='Đang đổi…';setTimeout(()=>location.reload(),1200)});
 function markItem(test){const ck=S.checks[today];if(!ck||!P)return;P.items.forEach((it,i)=>{if(test(it))ck[i]=true})}
 function startLesson(u,isQuick){
  if(!window.LessonPlayer)return;
@@ -925,8 +931,8 @@ $('ask').addEventListener('click',async()=>{
 window.HOCX={get S(){return S},save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,ai:()=>use('sample'),rerender:()=>{P=render()}};
 }
 </script>
-<script src="play.js?v=12112002"></script>
-<script src="tutor.js?v=12112002"></script>
+<script src="play.js?v=12121301"></script>
+<script src="tutor.js?v=12121301"></script>
 <script>Tutor.card();setTimeout(Tutor.card,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)Tutor.card()});</script>
 </body>
 </html>
