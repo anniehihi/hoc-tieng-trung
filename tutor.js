@@ -132,7 +132,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   const POSE_IMG = { neutral: 'base', explain: 'explain', praise: 'praise', encourage: 'encourage' };
   const vids = () => stage ? [...stage.querySelectorAll('video')] : [];
   const vidEl = () => vids()[0];
-  const useVid = () => !!window.HOC_API && vidBad < 3 && T().video !== false && !!vidEl();
+  const useVid = () => false;
   function lipUrl(p) { return window.HOC_API + 'lip?p=' + (POSE_IMG[pose] || 'base') + (p.vi ? '&v=vi&t=' + encodeURIComponent(p.vi.slice(0, 300)) : '&v=zh' + (H.S.slow ? '&r=s' : '') + '&t=' + encodeURIComponent(p.zh)); }
   function vidShow(on, v) { vids().forEach(x => x.classList.toggle('on', !!on && x === v)); if (stage) stage.classList.toggle('vidon', !!on); }
   function vidPlaying() { return vids().some(v => !v.paused && !v.ended && v.currentTime > 0.05); }
@@ -171,16 +171,19 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   let stage = null, faceMode = 'idle', happyUntil = 0, nextBlink = 0, blinkEnd = 0, faceTick = null, mouth = 0, pose = 'neutral', poseUntil = 0, callStart = 0;
   function mkStage() {
     if (stage) return stage;
-    stage = document.createElement('div'); stage.className = 'tu-stage';
-    stage.innerHTML = '<div class="rig">' + FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp?v=lam1" alt="" draggable="false" loading="eager">').join('') + '<video playsinline webkit-playsinline preload="auto"></video><video playsinline webkit-playsinline preload="auto"></video></div><span class="tu-mood" id="tuMood" hidden></span>';
+    // 13/12 sếp chọn "gọi thoại": bỏ mặt AI (nhìn không thật), chỉ còn ảnh đại diện chữ 林 + sóng âm chạy khi cô nói.
+    stage = document.createElement('div'); stage.className = 'tu-stage call';
+    stage.innerHTML = '<div class="cl"><div class="cl-av"><span class="cl-r r1"></span><span class="cl-r r2"></span><b>林</b></div><div class="cl-nm">林老师 · Cô Lâm</div><div class="cl-wave">' + '<i></i>'.repeat(13) + '</div><div class="cl-st" id="clSt">Đang kết nối…</div></div><span class="tu-mood" id="tuMood" hidden></span>';
     show('base'); return stage;
   }
   function show(f) { if (!stage || stage.dataset.cur === f) return; stage.dataset.cur = f; stage.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.f === f)); }
-  function face(m) { faceMode = m; const md = document.getElementById('tuMood'); if (md) { md.textContent = m === 'speak' ? '🔊 Cô đang giảng' : m === 'listen' ? '👂 Cô đang nghe em' : m === 'think' ? '💭 Cô đang nghĩ…' : ''; md.hidden = !md.textContent; } if (stage) { stage.classList.toggle('talking', m === 'speak'); stage.classList.toggle('listening', m === 'listen'); } if (!faceTick) faceTick = setInterval(tickFace, 110); }
+  function face(m) { faceMode = m; const md = document.getElementById('tuMood'); if (md && false) { md.textContent = m === 'speak' ? '🔊 Cô đang giảng' : m === 'listen' ? '👂 Cô đang nghe em' : m === 'think' ? '💭 Cô đang nghĩ…' : ''; md.hidden = !md.textContent; } if (stage) { stage.classList.toggle('talking', m === 'speak'); stage.classList.toggle('listening', m === 'listen'); } if (!faceTick) faceTick = setInterval(tickFace, 110); }
   function audioOn() { return (AU && !AU.paused && !AU.ended && AU.currentTime > 0.05) || (window.speechSynthesis && speechSynthesis.speaking); }
   function tickFace() {
     if (!stage || !el || el.hidden) return;
     const now = Date.now();
+    stage.classList.toggle('voice', faceMode === 'speak' && audioOn());
+    const cs = document.getElementById('clSt'); if (cs) cs.textContent = faceMode === 'speak' ? 'Cô đang nói…' : faceMode === 'listen' ? 'Cô đang nghe em nói…' : faceMode === 'think' ? 'Cô đang nghĩ…' : 'Đang trong cuộc gọi';
     const tm = document.getElementById('vcTime'); if (tm && callStart) { const s2 = Math.floor((now - callStart) / 1000); tm.textContent = String(Math.floor(s2 / 60)).padStart(2, '0') + ':' + String(s2 % 60).padStart(2, '0'); }
     const P = POSES[pose] || POSES.neutral;
     if (faceMode === 'speak') {
@@ -303,7 +306,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     el = document.getElementById('tut'); el.hidden = false; document.body.style.overflow = 'hidden';
     if (!el.dataset.on) { el.addEventListener('click', onClick); el.dataset.on = 1; }
     callStart = Date.now(); cur(); draw();
-    try { if (window.HOC_API) (async () => { for (const p of ['base', 'explain', 'praise', 'encourage']) { try { await fetch(window.HOC_API + 'lip?p=' + p + '&v=vi&t=' + encodeURIComponent('Chào em.')); } catch (e) { } } })(); } catch (e) { }
+    try { if (window.HOC_API) fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent('Chào em.')); } catch (e) { }
     const t = T(); try { AU = AU || new Audio(); AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => { }); } catch (e) { }
     try { if (window.HOC_API) vids().forEach(v => { v.muted = true; v.src = 'co/unlock.mp4'; v.dataset.u = ''; v.play().then(() => { v.pause(); v.muted = false; }).catch(() => { }); }); } catch (e) { }
     if (!t.chat.length) teacherTurn(null); else { const last = [...t.chat].reverse().find(x => x.r === 't'); if (last && !last.err && voiceOn()) setTimeout(() => speakTurn(last), 300); }
