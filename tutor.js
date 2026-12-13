@@ -347,12 +347,58 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const attended = t.days && t.days[today];
     box.innerHTML = u ? '<div class="qhead"><h2>Lớp 1-1 với cô</h2><span class="pill">' + (attended ? 'Hôm nay đã học' : 'Chưa vào lớp') + '</span></div><p class="goal">' + esc(title(u)) + ' · ' + pages(id) + '</p><p class="st">Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + stepsOf(id)[t.step].t +(t.hw ? '<br>Bài tập về nhà: ' + esc(t.hw) : '') + '</p><button class="btn" id="tutGo">' + (t.chat.length ? 'Vào lớp học tiếp' : 'Vào lớp') + '</button>'
       : '<div class="qhead"><h2>Lớp 1-1 với cô</h2></div><p class="goal">Đã học xong phần phát âm và 15 bài sách 1.</p>';
+    const g = document.getElementById('tutGo'); if (g) g.onclick = open;
+    try { jobCard(); } catch (e) { }
     if (u && /^n\d+$/.test(id) && window.HOC_API) {
       const done = Object.keys(t.passed || {}).filter(x => /^n\d+$/.test(x));
       box.insertAdjacentHTML('beforeend', '<div class="ls-box"><p class="st">🎧 <b>Nghe thụ động</b>: lúc rảnh, tắt màn hình vẫn nghe được. Cô đọc từ và câu của bài, kèm nghĩa tiếng Việt, chừa chỗ để em nhẩm theo.</p><div class="ls-row"><button class="btn ghost" id="lsOne">🎧 Nghe bài ' + (u.b || '') + '</button>' + (done.length ? '<button class="btn ghost" id="lsAll">🔁 Ôn mọi bài đã học</button>' : '') + '</div></div>');
       document.getElementById('lsOne').onclick = () => listenPlay('u=' + id, title(u));
       const la = document.getElementById('lsAll'); if (la) la.onclick = () => listenPlay('m=all&u=' + done.concat(id).join(','), 'Ôn mọi bài đã học');
     }
+  }
+  /* 13/12 sếp học để XIN VIỆC: thẻ mục tiêu trên cùng trang Hôm nay. Mỗi bài sách xong mở một câu dùng khi phỏng vấn / đi làm,
+     các bậc từ sách 1 → HSK1 → HSK2 → HSK3. Các mục luyện khác gom vào "Thêm bài luyện". */
+  const JOB = [
+    ['n1', '你好！', 'nǐ hǎo!', 'Chào anh/chị! Câu đầu tiên khi bước vào phòng phỏng vấn.'],
+    ['n2', '我很好，谢谢。', 'wǒ hěn hǎo, xièxie.', 'Tôi khỏe, cảm ơn. Đáp lại khi người phỏng vấn hỏi thăm.'],
+    ['n3', '明天见！', 'míngtiān jiàn!', 'Mai gặp lại! Chào đồng nghiệp lúc tan ca.'],
+    ['n4', '对不起！没关系。', 'duìbuqǐ! méi guānxi.', 'Xin lỗi! / Không sao. Dùng hằng ngày ở chỗ làm.'],
+    ['n5', '您好，谢谢您！', 'nín hǎo, xièxie nín!', 'Chào và cảm ơn lịch sự với sếp, khách hàng.'],
+    ['n6', '我叫…，我是越南人。', 'wǒ jiào …, wǒ shì Yuènán rén.', 'Tôi tên là…, tôi là người Việt Nam. Mở đầu phần tự giới thiệu.'],
+    ['n7', '您喝什么？', 'nín hē shénme?', 'Anh/chị uống gì ạ? Mời khách khi tiếp đối tác.'],
+    ['n8', '这个多少钱？', 'zhège duōshao qián?', 'Cái này bao nhiêu tiền? Việc bán hàng, mua hàng.'],
+    ['n9', '请您等一下。', 'qǐng nín děng yíxià.', 'Xin anh/chị đợi một chút. Nghe điện thoại, tiếp khách.'],
+    ['n10', '我的电话号码是…', 'wǒ de diànhuà hàomǎ shì…', 'Số điện thoại của tôi là… Để lại liên lạc sau phỏng vấn.'],
+    ['n11', '很高兴认识您。', 'hěn gāoxìng rènshi nín.', 'Rất vui được gặp anh/chị. Câu chốt khi làm quen.'],
+    ['n12', '我在越南学习汉语。', 'wǒ zài Yuènán xuéxí Hànyǔ.', 'Tôi học tiếng Trung ở Việt Nam. Trả lời câu "em học ở đâu".'],
+    ['n13', '我不知道，我问一下。', 'wǒ bù zhīdào, wǒ wèn yíxià.', 'Tôi chưa biết, để tôi hỏi lại. Câu cứu nguy khi chưa rõ việc.'],
+    ['n14', '您要这个还是那个？', 'nín yào zhège háishi nàge?', 'Anh/chị lấy cái này hay cái kia? Hỏi ý khách.'],
+    ['n15', '我想在你们公司工作。', 'wǒ xiǎng zài nǐmen gōngsī gōngzuò.', 'Tôi muốn làm việc ở công ty anh/chị. Câu chốt của buổi phỏng vấn.']
+  ];
+  function jobCard() {
+    const home = document.querySelector('.pg[data-pg=home] .wrap'), tc = document.getElementById('tutCard'); if (!home || !tc) return;
+    if (!document.getElementById('homeMore')) {
+      const more = document.createElement('div'); more.id = 'homeMore'; more.hidden = true;
+      const cta = document.getElementById('cta'), cols = home.querySelector('.cols');
+      const L1 = '📋 Thêm bài luyện (thẻ từ, video, ghi âm, nhiệm vụ) ▾';
+      const tg = document.createElement('button'); tg.className = 'btn ghost moreTg'; tg.textContent = L1;
+      tg.onclick = () => { more.hidden = !more.hidden; tg.textContent = more.hidden ? L1 : 'Thu gọn ▴'; };
+      const after = document.createElement('div'); after.id = 'jobWords';
+      tc.after(after); after.after(tg); tg.after(more);
+      if (cta) more.appendChild(cta); if (cols) more.appendChild(cols);
+      [...home.children].filter(x => x !== tc && x !== after && x !== tg && x !== more && x.id !== 'jobCard' && (tc.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING)).forEach(x => more.appendChild(x));
+      const jc = document.createElement('div'); jc.id = 'jobCard'; jc.className = 'card job'; home.insertBefore(jc, home.firstChild);
+    }
+    const S = H.S, t = T(), ok = id => !!((t.passed || {})[id] || (S.course && S.course[id] && S.course[id].stars));
+    const n = JOB.filter(j => ok(j[0])).length, pct = Math.round(n / 15 * 100);
+    const steps = [['Sách Hán ngữ 1', n + '/15 bài · chào hỏi, tự giới thiệu', n >= 15 ? 2 : 1], ['Thi HSK1', 'chứng chỉ đầu tiên ghi vào CV', n >= 15 ? 1 : 0], ['Sách 2 · HSK2', 'nói chuyện công việc đơn giản', 0], ['HSK3', 'mức tin tuyển dụng tiếng Trung hay yêu cầu', 0]];
+    document.getElementById('jobCard').innerHTML = '<div class="qhead"><h2>🎯 Mục tiêu: xin việc dùng tiếng Trung</h2></div>' +
+      '<div class="job-bar"><i style="width:' + Math.max(4, pct) + '%"></i></div><p class="st">Bậc 1 đã đi được <b>' + pct + '%</b>. Mỗi bài xong là có thêm một câu dùng được khi phỏng vấn.</p>' +
+      '<ol class="job-steps">' + steps.map(x => '<li class="' + (x[2] === 2 ? 'done' : x[2] ? 'now' : '') + '"><b>' + x[0] + '</b><span>' + x[1] + '</span></li>').join('') + '</ol>';
+    const nx = JOB.find(j => !ok(j[0])), got = JOB.filter(j => ok(j[0]));
+    const row = (j, lock) => '<div class="jw' + (lock ? ' lock' : '') + '">' + (lock ? '<span class="jl">🔒</span>' : '<button class="say" aria-label="Nghe" data-say="' + esc(j[1].replace(/…/g, '')) + '"></button>') + '<div><b class="hzf">' + esc(j[1]) + '</b><i>' + esc(j[2]) + '</i><span>' + esc(lock ? 'Học xong bài ' + j[0].slice(1) + ' để mở câu này' : j[3]) + '</span></div></div>';
+    document.getElementById('jobWords').innerHTML = '<div class="card"><div class="qhead"><h2>💼 Câu đi làm của em</h2><span class="pill">' + got.length + '/15</span></div>' +
+      (got.length ? got.map(j => row(j)).join('') : '<p class="st">Chưa có câu nào. Học xong bài 1 là mở câu đầu tiên.</p>') + (nx ? row(nx, 1) : '<p class="st">Đủ 15 câu: em đã tự giới thiệu và xin việc được bằng tiếng Trung!</p>') + '</div>';
   }
   /* 13/12 nghe thụ động: một thanh phát nhỏ cố định dưới màn hình, dùng <audio> thật nên khoá màn hình iPhone vẫn phát. */
   async function listenPlay(q, name) {
