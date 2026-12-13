@@ -147,7 +147,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   function mkStage() {
     if (stage) return stage;
     stage = document.createElement('div'); stage.className = 'tu-stage';
-    stage.innerHTML = FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp" alt="" draggable="false">').join('') + '<span class="tu-name">王老师 · Cô Vương</span><span class="tu-mood" id="tuMood"></span>';
+    stage.innerHTML = FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp?v=real1" alt="" draggable="false">').join('') + '<span class="tu-name">王老师 · Cô Vương</span><span class="tu-mood" id="tuMood"></span>';
     show('base'); return stage;
   }
   function show(f) { if (!stage || stage.dataset.cur === f) return; stage.dataset.cur = f; stage.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.f === f)); }
