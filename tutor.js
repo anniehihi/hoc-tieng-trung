@@ -63,7 +63,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   function parse(t) { if (t && typeof t === 'object') return t; const s = String(t || '').replace(/```(?:json)?/gi, ''); const a = s.indexOf('{'), b = s.lastIndexOf('}'); return JSON.parse(s.slice(a, b + 1)); }
 
   async function teacherTurn(userText) {
-    const t = T(); if (busy) return; busy = true; draw();
+    const t = T(); if (busy) return; busy = true; draw(); face('think');
     if (userText != null) t.chat.push({ r: 'u', m: userText });
     try {
       const f = await getAI(); if (!f) throw new Error('offline');
@@ -75,12 +75,13 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
       if (v.mistake) { t.mis = (t.mis || []).concat(String(v.mistake).slice(0, 80)).slice(-30); }
       t.chat.push({ r: 't', m: String(v.msg), zh: Array.isArray(v.zh) ? v.zh.slice(0, 6) : [], ask: v.ask || 'text', lang: v.answer_lang === 'zh' || (v.ask === 'speak' && v.answer_lang !== 'vi') ? 'zh' : 'vi', target: v.target || '', choices: Array.isArray(v.choices) ? v.choices.slice(0, 4) : [] });
       const day = H.today; t.days[day] = (t.days[day] || 0) + 1; t.last = day;
+      if (PRAISE.test(String(v.msg).slice(0, 80))) happyUntil = Date.now() + 2200;
       if (v.step_done) advance(v);
       t.chat = t.chat.slice(-40); save();
     } catch (e) {
       t.chat.push({ r: 't', m: e.message === 'offline' ? 'Cô chưa kết nối được (máy tính ở nhà tắt hoặc trình duyệt chưa có khoá). Em mở link học trong Telegram rồi vào lại lớp nhé.' : 'Cô bị ngắt một chút, em bấm "Gửi lại" nhé.', ask: 'retry', err: 1 });
     }
-    busy = false; draw();
+    busy = false; draw(); face('idle');
     const lt = t.chat[t.chat.length - 1]; if (lt && lt.r === 't' && !lt.err) speakTurn(lt);
   }
   function advance(v) {
@@ -138,8 +139,39 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     if ((c.ask === 'speak' || c.ask === 'text') && !c.next && ansLang(c) === 'zh' && window.Speech && Speech.hasAny()) listen('zh');
   }
   function micLabel(lang) { return lang === 'vi' ? '🎙 Trả lời bằng giọng nói' : '🎙 Nói (tiếng Trung)'; }
+
+  /* 13/12 hình cô giáo: 7 khung ảnh trùng khớp (co/*.webp). Đang nói thì miệng mấp máy theo âm thanh thật đang phát,
+     đang nghe thì nghiêng tai, AI đang nghĩ thì tay chống cằm, khen thì giơ ngón cái, rảnh thì thỉnh thoảng chớp mắt. */
+  const FR = ['base', 'talk_a', 'talk_o', 'blink', 'listen', 'think', 'happy'];
+  let stage = null, faceMode = 'idle', happyUntil = 0, nextBlink = 0, blinkEnd = 0, faceTick = null, lastMouth = 'base';
+  function mkStage() {
+    if (stage) return stage;
+    stage = document.createElement('div'); stage.className = 'tu-stage';
+    stage.innerHTML = FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp" alt="" draggable="false">').join('') + '<span class="tu-name">王老师 · Cô Vương</span><span class="tu-mood" id="tuMood"></span>';
+    show('base'); return stage;
+  }
+  function show(f) { if (!stage || stage.dataset.cur === f) return; stage.dataset.cur = f; stage.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.f === f)); }
+  function face(m) { faceMode = m; const md = document.getElementById('tuMood'); if (md) { md.textContent = m === 'speak' ? '🔊 đang giảng' : m === 'listen' ? '👂 đang nghe em' : m === 'think' ? '💭 đang nghĩ…' : ''; md.hidden = !md.textContent; } if (!faceTick) faceTick = setInterval(tickFace, 110); }
+  function audioOn() { return (AU && !AU.paused && !AU.ended && AU.currentTime > 0.05) || (window.speechSynthesis && speechSynthesis.speaking); }
+  function tickFace() {
+    if (!stage || !el || el.hidden) return;
+    const now = Date.now();
+    if (faceMode === 'speak') {
+      stage.classList.add('quick');
+      if (audioOn()) { const opts = lastMouth === 'base' ? ['talk_a', 'talk_o', 'talk_a'] : ['base', 'talk_a', 'talk_o', 'base']; lastMouth = opts[Math.floor(Math.random() * opts.length)]; show(lastMouth); }
+      else { stage.classList.remove('quick'); show(now < happyUntil ? 'happy' : 'base'); }
+      return;
+    }
+    stage.classList.remove('quick');
+    if (faceMode === 'listen') return show('listen');
+    if (faceMode === 'think') return show('think');
+    if (now < happyUntil) return show('happy');
+    if (now > nextBlink) { stage.classList.add('quick'); show('blink'); blinkEnd = now + 160; nextBlink = now + 2500 + Math.random() * 3500; return; }
+    if (now > blinkEnd) show('base');
+  }
+  const PRAISE = /giỏi|tốt lắm|chính xác|đúng rồi|tuyệt|rất chuẩn|rất tốt|xuất sắc|hay lắm|chuẩn rồi|làm tốt/i;
   function setState(s, note) {
-    uiState = s || '';
+    uiState = s || ''; face(s === 'speak' ? 'speak' : (s === 'zh' || s === 'vi') ? 'listen' : busy ? 'think' : 'idle');
     const b = document.getElementById('tuSt');
     if (b) { b.textContent = note || (s === 'speak' ? '🔊 Cô đang nói… (chạm để bỏ qua)' : s === 'zh' ? '🎙 Cô đang nghe em nói tiếng Trung… (nói xong dừng 1 giây)' : s === 'vi' ? '🎙 Cô đang nghe em nói… (nói xong dừng 1 giây)' : ''); b.hidden = !(s || note); }
     const m = document.getElementById('tuMic'); if (m) { m.textContent = (s === 'zh' || s === 'vi') ? '⏹ Em nói xong rồi' : micLabel(m.dataset.lang); m.classList.toggle('on', s === 'zh' || s === 'vi'); }
@@ -177,7 +209,6 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const lg = ansLang(c);
     return (c.ask === 'speak' && c.target && (c.zh || []).some(z => z && z.hz && z.hz.includes(c.target)) ? '<p class="tu-tg">Nói: <b class="hzf">' + esc(c.target) + '</b></p>' : '') +
       (mic ? '<button class="btn" data-tu="mic" id="tuMic" data-lang="' + lg + '">' + micLabel(lg) + '</button>' : (c.ask === 'speak' ? '<p class="st">Trình duyệt này không có micro: gõ chữ Hán hoặc pinyin.</p>' : '')) +
-      (c.ask === 'speak' ? '<button class="btn ghost" data-tu="skip">⏭ Cho em sang phần tiếp</button>' : '') +
       '<div class="tu-row"><input id="tuIn" placeholder="' + (mic ? 'Hoặc gõ câu trả lời…' : 'Gõ câu trả lời / câu hỏi cho cô…') + '" autocomplete="off"><button class="go" data-tu="send">Gửi</button></div>';
   }
   function draw() {
@@ -189,7 +220,8 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const last = [...t.chat].reverse().find(c => c.r === 't');
     const lastIsU = t.chat.length && t.chat[t.chat.length - 1].r === 'u';
     el.innerHTML = head(title(u), pages(id) + ' · Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + stepsOf(id)[t.step].t) +
-      '<div class="tu-body" id="tuB">' + t.chat.map(bubble).join('') + '</div><div class="tu-foot"><p class="tu-st" id="tuSt" hidden></p>' + (lastIsU && !busy ? '<button class="btn" data-tu="retry">Gửi lại</button>' : inputFor(last)) + (busy || !last || last.ask === 'end' ? '' : '<div class="tu-row tu-tools">' + '<button class="btn ghost" data-tu="again">🔁 Cô nói lại</button></div>') + '</div>';
+      '<div class="tu-body" id="tuB">' + t.chat.map(bubble).join('') + '</div><div class="tu-foot"><p class="tu-st" id="tuSt" hidden></p>' + (lastIsU && !busy ? '<button class="btn" data-tu="retry">Gửi lại</button>' : inputFor(last)) + (busy || !last || last.ask === 'end' ? '' : '<div class="tu-row tu-tools">' + (last.ask === 'speak' ? '<button class="btn ghost" data-tu="skip">⏭ Sang phần tiếp</button>' : '') + '<button class="btn ghost" data-tu="again">🔁 Cô nói lại</button></div>') + '</div>';
+    { const b0 = document.getElementById('tuB'); if (b0) { el.insertBefore(mkStage(), b0); face(faceMode); } }
     const b = document.getElementById('tuB'); if (b) b.scrollTop = b.scrollHeight;
     const i = document.getElementById('tuIn'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
   }
