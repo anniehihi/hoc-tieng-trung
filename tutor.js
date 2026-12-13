@@ -188,7 +188,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     setState(lang);
     let partial = '';
     const r = Speech.listen({ lang: lang === 'vi' ? 'vi-VN' : 'zh-CN', force: true, noRec: true, max: 25000, continuous: true, silence: lang === 'zh' ? 2200 : 2500,
-      onPartial: p => { if (tok !== micTok) return; partial = p || partial; const b = document.getElementById('tuSt'); if (b && p) b.textContent = '🎙 ' + p; },
+      onPartial: p => { if (tok !== micTok) return; partial = p || partial; const b = document.getElementById('tuSt'); if (b && p) b.textContent = '🎙 ' + p; const sb = document.getElementById('tuB'); if (sb && p) { let lv = sb.querySelector('.vc-me.live'); if (!lv) { lv = document.createElement('div'); lv.className = 'vc-me live'; sb.insertBefore(lv, sb.firstChild); sb.querySelectorAll('.vc-me.dim').forEach(x => x.remove()); } lv.textContent = 'Em: ' + p; } },
       onDone: ({ alts }) => {
         if (tok !== micTok) return; listening = null;
         const heard = ((alts && alts[0]) || partial || '').trim();
