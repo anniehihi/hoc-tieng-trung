@@ -63,12 +63,12 @@ window.EnCall = (function () {
       'CORRECTION RULES: Fix at most ONE important mistake per turn (wrong word, wrong tense that changes meaning, very unnatural or missing words). Ignore tiny slips and accent. If they spoke Vietnamese or mixed languages, give the full English sentence in "fix". If the transcript is garbled/empty, kindly ask them to say it again (no fix).\n' +
       'Conversation so far:\n' + (c.log.filter(x => x.k === 'emma' || x.k === 'me').slice(-16).map(x => (x.k === 'me' ? 'LEARNER: ' : 'EMMA: ') + x.t).join('\n') || '(call just started)');
   }
-  const SHAPE = 'Return JSON: {"fix":null or {"said":"their words","better":"a natural correct English sentence they could say","vi":"giải thích rất ngắn bằng tiếng Việt vì sao"},"say":"Emma\'s reply in English","vi":"dịch câu say sang tiếng Việt","hints":[{"en":"short sample answer the learner could say next (max 10 words, A2)","vi":"nghĩa"},{"en":"a different sample answer","vi":"nghĩa"}],"phrase":null or {"en":"one useful reusable chunk from this turn (from fix or say)","vi":"nghĩa"}}';
-  async function turn(c, said) {
+  const SHAPE = 'Return JSON: {"fix":null or {"said":"their words","better":"a natural correct English sentence they could say","vi":"giải thích rất ngắn bằng tiếng Việt vì sao"},"say":"Emma\'s reply in English","vi":"dịch câu say sang tiếng Việt","idea_vi":"gợi Ý TƯỞNG để trả lời bằng tiếng Việt, KHÔNG dịch sẵn câu (vd: Kể quê ở đâu và ở đó nổi tiếng món gì)","keys":["2–4 English key words/short chunks they may need, NOT a full sentence"],"hints":[{"en":"short sample answer the learner could say next (max 10 words, A2)","vi":"nghĩa"},{"en":"a different sample answer","vi":"nghĩa"}],"phrase":null or {"en":"one useful reusable chunk from this turn (from fix or say)","vi":"nghĩa"}}';
+  async function turn(c, said, note) {
     const p = ctx(c) + '\n\n' + (said == null ? 'Start the call: greet them by saying hi warmly, say today we will talk about the topic (in very simple words), and ask the first easy question. fix must be null.' :
-      'The learner just said (speech-to-text, may contain recognition errors): "' + said + '"') + '\n\n' + SHAPE;
+      'The learner just said (speech-to-text, may contain recognition errors): "' + said + '"' + (note ? '\nNOTE: ' + note : '')) + '\n\n' + SHAPE;
     const v = await ai(p); if (!v || !v.say) throw new Error('bad');
-    v.hints = (v.hints || []).filter(h => h && h.en).slice(0, 2); return v;
+    v.hints = (v.hints || []).filter(h => h && h.en).slice(0, 2); v.keys = (v.keys || []).filter(k => typeof k === 'string' && k).slice(0, 4); return v;
   }
   async function summary(c) {
     const p = ctx(c) + '\n\nThe call has ended. Write feedback for the learner. Return JSON: {"praise_vi":"1–2 câu khen cụ thể bằng tiếng Việt","work_vi":"1 điều cần luyện thêm, tiếng Việt, cụ thể","phrases":[{"en":"useful sentence from today they should memorize (prefer corrected sentences)","vi":"nghĩa"}] (3 to 5 items),"next_vi":"1 câu gợi ý cho buổi sau"}';
@@ -126,7 +126,7 @@ window.EnCall = (function () {
   }
   function hud() {
     const e = E(), c = e.cur, s = todaySec(), pct = Math.min(100, Math.round(s / GOAL * 100));
-    return '<div class="gm-hud"><button class="gm-x" data-e="close" aria-label="Thoát">✕</button><div class="gm-stat"><b>📞 Emma</b><span>' + esc(c ? c.topic[0] : 'Nói tiếng Anh') + '</span></div>' +
+    return '<div class="gm-hud"><button class="gm-x" data-e="close" aria-label="Thoát">✕</button><div class="gm-stat"><b>📞 Emma</b><span>' + esc(c ? c.topic[0] : 'Nói tiếng Anh') + '</span>' + (c ? '<span title="câu tự nghĩ và nói">🗣 ' + (c.own || 0) + '</span>' : '') + '</div>' +
       '<div class="gm-rank"><span id="enClock">⏱ ' + mmss(s) + ' / 15:00</span><i><u id="enBar" style="width:' + pct + '%"></u></i><button class="en-slow' + (e.slow ? ' on' : '') + '" data-e="slow">🐢 ' + (e.slow ? 'Chậm' : 'Thường') + '</button></div></div>';
   }
   function draw() {
@@ -142,8 +142,14 @@ window.EnCall = (function () {
       body = c.log.map(bubble).join('') + (busy ? '<div class="gm-nar gm-dots">…</div>' : '');
       const last = [...c.log].reverse().find(x => x.k === 'emma');
       if (c.end) ctl = '<button class="btn gm-go" data-e="finish">Xong, cúp máy</button>';
-      else if (!busy) ctl = (last && last.hints && last.hints.length ? '<div class="gm-hints">' + last.hints.map(h => '<button data-esay="' + esc(h.en) + '"><span class="en-t">' + esc(h.en) + '</span><em>' + esc(h.vi) + '</em></button>').join('') + '</div>' : '') +
-        '<p class="st" id="enSt">Bấm 🎙 rồi nói tiếng Anh (bí thì nói tiếng Việt cũng được)</p><div class="gm-btns"><button class="vc-rb" data-e="type"><b>⌨️</b><small>Gõ</small></button><button class="vc-mic" id="enMic" data-e="mic"><b>🎙</b><small>Nói</small></button><button class="vc-rb" data-e="again"><b>🔁</b><small>Nghe lại</small></button><button class="vc-rb" data-e="end"><b>📴</b><small>' + (curSec() >= GOAL ? 'Kết thúc' : 'Dừng') + '</small></button></div><div class="tu-row gm-type" hidden><input id="enIn" placeholder="Gõ tiếng Anh (hoặc tiếng Việt)…" autocomplete="off"><button class="go" data-e="send">Gửi</button></div>';
+      else if (!busy && c.rep) ctl = '<div class="en-rep">🔁 Nói to theo: <b>' + esc(c.rep.t) + '</b>' + (c.rep.typed ? '<small>Câu vừa gõ, đọc to lên mới tính</small>' : '') + '</div>' +
+        '<p class="st" id="enSt">Bấm 🎙 rồi đọc to câu trên</p><div class="gm-btns"><button class="vc-rb" data-esay="' + esc(c.rep.t) + '"><b>🔊</b><small>Nghe</small></button><button class="vc-mic" id="enMic" data-e="mic"><b>🎙</b><small>Đọc</small></button><button class="vc-rb" data-e="repskip"><b>⏭</b><small>Bỏ qua</small></button></div>';
+      else if (!busy) { const hl = (last && last.hl) || 0;
+        ctl = (last && last.idea ? '<div class="en-idea">💭 ' + esc(last.idea) + '</div>' : '') +
+        (hl >= 1 && last.keys && last.keys.length ? '<div class="en-keys">' + last.keys.map(k => '<button data-esay="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' : '') +
+        (hl >= 2 && last.hints && last.hints.length ? '<div class="gm-hints">' + last.hints.map(h => '<button data-esay="' + esc(h.en) + '"><span class="en-t">' + esc(h.en) + '</span><em>' + esc(h.vi) + '</em></button>').join('') + '</div><p class="en-warn">📋 Câu mẫu chỉ để tham khảo: đổi ít nhất 1 chi tiết cho đúng với sếp rồi mới nói.</p>' : '') +
+        (last && hl < 2 && ((last.keys && last.keys.length) || (last.hints && last.hints.length)) ? '<button class="en-more" data-e="hint">' + (hl === 0 && last.keys && last.keys.length ? '💡 Gợi ý vài từ' : '📋 Xem câu mẫu (bí lắm mới bấm)') + '</button>' : '') +
+        '<p class="st" id="enSt">Tự nghĩ rồi bấm 🎙 nói tiếng Anh (bí thì nói tiếng Việt cũng được)</p><div class="gm-btns"><button class="vc-mic" id="enMic" data-e="mic"><b>🎙</b><small>Nói</small></button><button class="vc-rb" data-e="again"><b>🔁</b><small>Nghe lại</small></button><button class="vc-rb" data-e="end"><b>📴</b><small>' + (curSec() >= GOAL ? 'Kết thúc' : 'Dừng') + '</small></button></div><button class="en-tlink" data-e="type">⌨️ Đang ở chỗ đông người, không nói được?</button><div class="tu-row gm-type" hidden><input id="enIn" placeholder="Gõ câu của sếp (gõ xong phải đọc to)…" autocomplete="off"><button class="go" data-e="send">Gửi</button></div>'; }
       else ctl = '<p class="st">Emma đang nghĩ…</p>';
     }
     el.innerHTML = '<div class="gm en">' + hud() + '<div class="gm-feed" id="enFeed">' + body + '</div><div class="gm-ctl">' + ctl + '</div></div>';
@@ -161,12 +167,13 @@ window.EnCall = (function () {
   function emma(v) {
     const c = E().cur; if (!c) return;
     if (v.fix && v.fix.better) c.log.push({ k: 'fix', said: v.fix.said, better: v.fix.better, vi: v.fix.vi });
-    c.log.push({ k: 'emma', t: v.say, vi: v.vi, hints: v.hints });
+    c.log.push({ k: 'emma', t: v.say, vi: v.vi, hints: v.hints, keys: v.keys, idea: v.idea_vi, hl: 0 });
     if (v.phrase && v.phrase.en) addPhrase(v.phrase.en, v.phrase.vi, 0);
     if (v.fix && v.fix.better) addPhrase(v.fix.better, v.fix.vi || '', 0);
     H.save(); draw();
-    (v.hints || []).forEach(h => prefetch(h.en));
-    sayAll([v.fix && v.fix.better ? 'You can say: ' + v.fix.better : '', v.say], () => { if (E().cur === c && !busy && !c.end) mic(); });
+    // 14/12 sếp "toàn nhìn câu mẫu và gõ lại": câu sửa phải NÓI LẠI to 1 lần rồi cô mới hỏi tiếp
+    if (v.fix && v.fix.better) { c.rep = { t: v.fix.better, then: v.say, tries: 0 }; draw(); prefetch(v.say); sayAll(['You can say: ' + v.fix.better, 'Say it with me.'], () => { if (E().cur === c && c.rep) mic(); }); return; }
+    sayAll([v.say], () => { if (E().cur === c && !busy && !c.end) mic(); });
   }
   function addPhrase(en, vi, star) {
     const e = E(), k = String(en).trim(); if (!k || k.length > 120) return;
@@ -179,10 +186,26 @@ window.EnCall = (function () {
     if (listening) { try { listening.stop(); } catch (e) { } return; }
     hear(answer);
   }
+  const words = t => String(t || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  function sim(a, b) { const A = words(a), B = words(b); if (!A.length || !B.length) return 0; const S = new Set(A); return B.filter(w => S.has(w)).length / Math.max(A.length, B.length); }
+  function repDone(c, ok) {
+    const r = c.rep; c.rep = null; if (ok) { try { H.sfx && H.sfx('ok'); } catch (x) { } }
+    if (r.typed) { if (ok) { c.log.push({ k: 'nar', t: '✅ Đã đọc to câu vừa gõ' }); } return send(r.t, ok ? 'typed then read aloud' : 'typed, could not read aloud', 1); }
+    c.log.push({ k: 'nar', t: ok ? '✅ Good! Nói lại đúng rồi' : '⏭ Lần sau nói lại câu đúng nhé' }); H.save(); draw();
+    sayAll([ok ? 'Great!' : '', r.then], () => { if (E().cur === c && !busy && !c.end) mic(); });
+  }
   async function answer(said) {
     const e = E(), c = e.cur; if (!c || busy) return;
+    if (c.rep) { const ok = sim(c.rep.t, said) >= 0.6; if (!c.rep.typed) c.log.push({ k: 'me', t: said }); if (ok || ++c.rep.tries >= 2) return repDone(c, ok); H.save(); draw(); setMic(false, 'Chưa khớp lắm, nghe 🔊 rồi đọc lại nhé'); return; }
+    const last = [...c.log].reverse().find(x => x.k === 'emma');
+    const copied = last && last.hl >= 2 && (last.hints || []).some(h => sim(h.en, said) >= 0.8);
+    return send(said, copied ? 'the learner just READ the sample answer word for word. Accept it, but ask them to say it again with a detail that is TRUE about themselves (in their own words).' : '', 0);
+  }
+  async function send(said, note, typed) {
+    const c = E().cur; if (!c) return;
+    if (!note && !typed) c.own = (c.own || 0) + 1;
     c.log.push({ k: 'me', t: said }); c.turns = (c.turns || 0) + 1; busy = true; draw();
-    let v = null; try { v = await turn(c, said); } catch (x) { }
+    let v = null; try { v = await turn(c, said, note); } catch (x) { }
     busy = false;
     if (!v) { draw(); setMic(false, '⚠️ Mạng chậm, sếp nói lại nhé.'); return; }
     emma(v);
@@ -196,12 +219,15 @@ window.EnCall = (function () {
     busy = false;
     const min = Math.max(1, Math.round((e.days[H.today] || 0) / 60));
     (v && v.phrases || []).slice(0, 5).forEach(p => p && p.en && addPhrase(p.en, p.vi, 1));
+    c.log.push({ k: 'nar', t: '🗣 Câu tự nghĩ và nói: ' + (c.own || 0) + ' / ' + c.turns + ' lượt' });
     c.log.push(Object.assign({ k: 'sum', min }, v || { praise_vi: 'Buổi hôm nay sếp đã nói ' + c.turns + ' lượt. Tốt lắm!' }));
-    e.sess = (e.sess || 0) + 1; e.ti = (e.ti || 0) + 1; e.last = c.topic[0] + ' (' + c.turns + ' lượt nói)';
+    e.sess = (e.sess || 0) + 1; e.ti = (e.ti || 0) + 1; e.last = c.topic[0] + ' (' + (c.own || 0) + ' câu tự nói / ' + c.turns + ' lượt)';
     try { H.addXP && H.addXP(5 + Math.min(15, c.turns)); if (todaySec() >= GOAL) H.cheer && H.cheer(); } catch (x) { }
     H.save(); draw();
     if (v && v.praise_vi) { /* đọc to câu hay cuối buổi để nhớ */ sayAll((v.phrases || []).slice(0, 3).map(p => p.en)); }
   }
+  // gõ: tiếng Anh thì phải đọc to câu vừa gõ; tiếng Việt thì gửi luôn (cô sẽ chỉ câu tiếng Anh rồi bắt nói lại)
+  function typedIn(v) { const c = E().cur; if (!c || busy) return; if (/[ăâđêôơưáàảãạéèẻẽẹíìỉĩịóòỏõọúùủũụýỳỷỹỵ]/i.test(v)) return send(v, 'typed in Vietnamese', 1); c.rep = { t: v, typed: 1, tries: 0 }; draw(); mic(); }
   function finish() { const e = E(); e.cur = null; H.save(); draw(); card(); }
   function toast(m) { try { H.toast(m); } catch (e) { alert(m); } }
   function onClick(ev) {
@@ -215,13 +241,15 @@ window.EnCall = (function () {
     if (k === 'slow') { const e = E(); e.slow = !e.slow; H.save(); b.classList.toggle('on', e.slow); b.textContent = '🐢 ' + (e.slow ? 'Chậm' : 'Thường'); return; }
     if (k === 'again') { const c = E().cur, last = c && [...c.log].reverse().find(x => x.k === 'emma'); if (last) { stopAll(); say(last.t, () => mic()); } return; }
     if (k === 'type') { const r = el.querySelector('.gm-type'); if (r) { r.hidden = !r.hidden; const i = r.querySelector('input'); if (!r.hidden) i.focus(); } return; }
-    if (k === 'send') { const i = el.querySelector('#enIn'); const v = (i && i.value || '').trim(); if (v) { stopAll(); answer(v); } }
+    if (k === 'send') { const i = el.querySelector('#enIn'); const v = (i && i.value || '').trim(); if (v) { stopAll(); typedIn(v); } }
+    if (k === 'hint') { const c = E().cur, last = c && [...c.log].reverse().find(x => x.k === 'emma'); if (last) { last.hl = (last.hl || 0) + (last.hl === 0 && !(last.keys && last.keys.length) ? 2 : 1); H.save(); draw(); } return; }
+    if (k === 'repskip') { const c = E().cur; if (c && c.rep) { stopAll(); repDone(c, false); } return; }
   }
   function open() {
     H = window.HOCX; if (!H) return;
     el = document.getElementById('encall'); if (!el) { el = document.createElement('div'); el.id = 'encall'; el.className = 'game-like'; document.body.appendChild(el); }
     el.hidden = false; document.body.style.overflow = 'hidden';
-    if (!el.dataset.on) { el.addEventListener('click', onClick); el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'enIn') { const v = ev.target.value.trim(); if (v) { stopAll(); answer(v); } } }); el.dataset.on = 1; }
+    if (!el.dataset.on) { el.addEventListener('click', onClick); el.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'enIn') { const v = ev.target.value.trim(); if (v) { stopAll(); typedIn(v); } } }); el.dataset.on = 1; }
     try { AU = AU || new Audio(); AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => { }); } catch (e) { }
     try { IOS() && Speech.unlockAC && Speech.unlockAC(); } catch (e) { }
     const e = E();
