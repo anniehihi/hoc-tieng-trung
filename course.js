@@ -313,7 +313,7 @@ window.LessonPlayer = (function(){
  function hwReady(){
   if(HWP)return HWP;
   const p=new Promise((res,rej)=>{if(window.HanziWriter)return res();const s=document.createElement('script');s.src='hw/hanzi-writer.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})
-   .then(()=>fetch('hw/chars.json')).then(r=>{if(!r.ok)throw new Error('data');return r.json()});
+   .then(()=>fetch('hw/chars.json?v=1213')).then(r=>{if(!r.ok)throw new Error('data');return r.json()});
   HWP=p;p.catch(()=>{HWP=null});return p;
  }
  const wst=t=>{const e=document.getElementById('lpws');if(e)e.textContent=t};
