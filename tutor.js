@@ -98,7 +98,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   const voiceOn = () => T().voice !== false;
   let AU = null, playTok = 0, listening = null, viBad = 0;
   let micTok = 0, uiState = '';
-  function stopAll() { playTok++; micTok++; try { if (AU) AU.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } try { window.stopSay && stopSay(); } catch (e) { } if (listening) { try { listening.abort ? listening.abort() : listening.stop(); } catch (e) { } listening = null; } }
+  function stopAll() { playTok++; micTok++; try { vids().forEach(v => v.pause()); vidShow(false); } catch (e) { } try { if (AU) AU.pause(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } try { window.stopSay && stopSay(); } catch (e) { } if (listening) { try { listening.abort ? listening.abort() : listening.stop(); } catch (e) { } listening = null; } }
   function partsOf(c) {
     const P = []; String(c.m || '').split(/([\u3400-\u9fff，。？！、]+)/).forEach((s, i) => { s = s.trim(); if (!s || /^[，。？！、]+$/.test(s)) return; P.push(/[\u3400-\u9fff]/.test(s) ? { zh: s } : { vi: s }); });
     (c.zh || []).forEach(z => { if (z && z.hz && !String(c.m).includes(z.hz)) P.push({ zh: z.hz }); });
@@ -126,12 +126,35 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     AU = AU || new Audio(); AU.onplaying = null; AU.onended = () => tok === playTok && setTimeout(done, 200); AU.onerror = () => { if (tok === playTok) local(); };
     AU.src = src; AU.playbackRate = 1; AU.play().catch(e => { if (tok === playTok && e && e.name !== 'AbortError') local(); });
   }
+  /* 13/12 "làm video thật đi": mỗi đoạn cô nói → video khớp khẩu hình dựng trên máy nhà (api/lip). Video dựng từ đúng ảnh
+     tư thế đang hiện nên lúc chuyển ảnh ↔ video không giật. Chưa kịp dựng (9 s) hoặc lỗi → nói bằng âm thanh + ảnh như cũ. */
+  let vidBad = 0;
+  const POSE_IMG = { neutral: 'base', explain: 'explain', praise: 'praise', encourage: 'encourage' };
+  const vids = () => stage ? [...stage.querySelectorAll('video')] : [];
+  const vidEl = () => vids()[0];
+  const useVid = () => !!window.HOC_API && vidBad < 3 && T().video !== false && !!vidEl();
+  function lipUrl(p) { return window.HOC_API + 'lip?p=' + (POSE_IMG[pose] || 'base') + (p.vi ? '&v=vi&t=' + encodeURIComponent(p.vi.slice(0, 300)) : '&v=zh' + (H.S.slow ? '&r=s' : '') + '&t=' + encodeURIComponent(p.zh)); }
+  function vidShow(on, v) { vids().forEach(x => x.classList.toggle('on', !!on && x === v)); if (stage) stage.classList.toggle('vidon', !!on); }
+  function vidPlaying() { return vids().some(v => !v.paused && !v.ended && v.currentTime > 0.05); }
+  function pickVid(url) { const vs = vids(); return vs.find(x => x.dataset.u === url) || vs.find(x => !x.classList.contains('on')) || vs[0]; }
+  function preloadVid(url) { const vs = vids(); if (vs.some(x => x.dataset.u === url)) return; const v = vs.find(x => !x.classList.contains('on') && (x.paused || x.ended)); if (!v) return; v.dataset.u = url; v.src = url; try { v.load(); } catch (e) { } }
+  function playVid(p, tok, done0) {
+    const url = lipUrl(p), v = pickVid(url); let fired = false, to = null, wd = null, lastT = -1, still = 0;
+    const done = () => { if (!fired) { fired = true; clearTimeout(to); clearInterval(wd); done0(); } };
+    const fb = () => { if (fired) return; fired = true; clearTimeout(to); clearInterval(wd); vidShow(false); try { v.pause(); } catch (e) { } v.dataset.u = ''; if (p.vi) playVi(p.vi, tok, done0); else playZh(p.zh, tok, done0); };
+    v.onplaying = () => { if (tok !== playTok) return; clearTimeout(to); vidBad = 0; vidShow(true, v); vids().forEach(x => { if (x !== v) { try { x.pause(); } catch (e) { } } });
+      clearInterval(wd); wd = setInterval(() => { if (tok !== playTok || fired) return clearInterval(wd); if (v.duration && v.currentTime >= v.duration - 0.1) return done(); if (!v.paused && v.currentTime === lastT) { if (++still >= 4) done(); } else still = 0; lastT = v.currentTime; }, 500); };
+    v.onended = () => { if (tok === playTok) setTimeout(done, 120); };
+    v.onerror = () => { if (tok === playTok) { vidBad++; fb(); } };
+    to = setTimeout(() => { if (tok === playTok && !vidPlaying()) { vidBad++; fb(); } }, 9000);
+    v.muted = false; if (v.dataset.u !== url) { v.dataset.u = url; v.src = url; } v.play().catch(e => { if (tok === playTok && e && e.name !== 'AbortError') { vidBad++; fb(); } });
+  }
   function speakTurn(c) {
     pose = POSES[c.emo] ? c.emo : (PRAISE.test(String(c.m).slice(0, 80)) ? 'praise' : 'neutral'); poseUntil = Date.now() + 1e9;
     if (!voiceOn() || !el || el.hidden) return;
     stopAll(); const tok = playTok, P = partsOf(c);
     setState('speak'); let i = 0;
-    const next = () => { if (tok !== playTok) return; if (i >= P.length) return afterSpeak(c); const p = P[i++]; const nx = P.slice(i).find(q => q.vi); if (nx && window.HOC_API) { try { fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(nx.vi.slice(0, 300))); } catch (e) { } } if (p.vi) playVi(p.vi, tok, next); else playZh(p.zh, tok, next); };
+    const next = () => { if (tok !== playTok) return; if (i >= P.length) { vidShow(false); return afterSpeak(c); } const p = P[i++]; const nx = P[i]; const vid = useVid(); if (nx && window.HOC_API) { try { if (vid) setTimeout(() => preloadVid(lipUrl(nx)), 400); else fetch( (nx.vi ? window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(nx.vi.slice(0, 300)) : window.HOC_API + 'tts?r=n&t=' + encodeURIComponent(nx.zh))); } catch (e) { } } if (vid) playVid(p, tok, next); else if (p.vi) playVi(p.vi, tok, next); else playZh(p.zh, tok, next); };
     next();
   }
   function afterSpeak(c) {
@@ -149,7 +172,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   function mkStage() {
     if (stage) return stage;
     stage = document.createElement('div'); stage.className = 'tu-stage';
-    stage.innerHTML = '<div class="rig">' + FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp?v=lam1" alt="" draggable="false" loading="eager">').join('') + '</div><span class="tu-mood" id="tuMood" hidden></span>';
+    stage.innerHTML = '<div class="rig">' + FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp?v=lam1" alt="" draggable="false" loading="eager">').join('') + '<video playsinline webkit-playsinline preload="auto"></video><video playsinline webkit-playsinline preload="auto"></video></div><span class="tu-mood" id="tuMood" hidden></span>';
     show('base'); return stage;
   }
   function show(f) { if (!stage || stage.dataset.cur === f) return; stage.dataset.cur = f; stage.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.f === f)); }
@@ -161,6 +184,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const tm = document.getElementById('vcTime'); if (tm && callStart) { const s2 = Math.floor((now - callStart) / 1000); tm.textContent = String(Math.floor(s2 / 60)).padStart(2, '0') + ':' + String(s2 % 60).padStart(2, '0'); }
     const P = POSES[pose] || POSES.neutral;
     if (faceMode === 'speak') {
+      if (stage.classList.contains('vidon')) { stage.classList.add('quick'); return show((POSES[pose] || POSES.neutral)[0]); }
       if (now < happyUntil && !audioOn()) { stage.classList.remove('quick'); return show('happy'); }
       stage.classList.add('quick');
       if (audioOn()) { mouth = mouth === 0 ? (Math.random() < .6 ? 1 : 2) : (Math.random() < .45 ? 0 : (mouth === 1 ? 2 : 1)); show(P[mouth]); }
@@ -279,8 +303,9 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     el = document.getElementById('tut'); el.hidden = false; document.body.style.overflow = 'hidden';
     if (!el.dataset.on) { el.addEventListener('click', onClick); el.dataset.on = 1; }
     callStart = Date.now(); cur(); draw();
-    try { if (window.HOC_API) fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent('Chào em.')); } catch (e) { }
+    try { if (window.HOC_API) (async () => { for (const p of ['base', 'explain', 'praise', 'encourage']) { try { await fetch(window.HOC_API + 'lip?p=' + p + '&v=vi&t=' + encodeURIComponent('Chào em.')); } catch (e) { } } })(); } catch (e) { }
     const t = T(); try { AU = AU || new Audio(); AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => { }); } catch (e) { }
+    try { if (window.HOC_API) vids().forEach(v => { v.muted = true; v.src = 'co/unlock.mp4'; v.dataset.u = ''; v.play().then(() => { v.pause(); v.muted = false; }).catch(() => { }); }); } catch (e) { }
     if (!t.chat.length) teacherTurn(null); else { const last = [...t.chat].reverse().find(x => x.r === 't'); if (last && !last.err && voiceOn()) setTimeout(() => speakTurn(last), 300); }
   }
   function close() { stopAll(); if (el) { el.hidden = true; el.innerHTML = ''; } document.body.style.overflow = ''; try { window.stopSay && stopSay(); } catch (e) { } card(); }
