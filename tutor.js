@@ -107,13 +107,27 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const local = () => { try { const u = new SpeechSynthesisUtterance(s); u.lang = 'vi-VN'; u.rate = 1; const v = speechSynthesis.getVoices().find(x => /^vi/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => tok === playTok && done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(() => { if (tok === playTok && !speechSynthesis.speaking) done(); }, 1500 + s.length * 90); } catch (e) { done(); } };
     if (!api || viBad > 2) return local();
     let ok = false; AU = AU || new Audio(); AU.onplaying = () => { ok = true; viBad = 0; }; AU.onended = () => tok === playTok && done(); AU.onerror = () => { if (tok !== playTok) return; viBad++; local(); };
-    AU.src = api + 'tts?v=vi&t=' + encodeURIComponent(s.slice(0, 300)); AU.play().catch(() => { if (tok === playTok && !ok) local(); });
+    AU.src = api + 'tts?v=vi&t=' + encodeURIComponent(s.slice(0, 300)); AU.playbackRate = 1; AU.play().catch(e => { if (tok === playTok && !ok && e && e.name !== 'AbortError') local(); });
+  }
+  /* 13/12 hai giọng chồng nhau: giọng Trung trước đây đi qua sayThen (Audio riêng + hẹn giờ đoán độ dài) nên câu Việt sau bắt đầu
+     khi câu Trung còn đang tải/đang đọc. Giờ mọi đoạn đi qua MỘT Audio AU, xong đoạn này mới sang đoạn kia. */
+  function playZh(s, tok, done0) {
+    let fired = false; const done = () => { if (!fired) { fired = true; done0(); } };
+    const local = () => { try { const u = new SpeechSynthesisUtterance(s); u.lang = 'zh-CN'; u.rate = .85; const v = speechSynthesis.getVoices().find(x => /^zh(-|_)CN/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => tok === playTok && done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(() => { if (tok === playTok && !speechSynthesis.speaking) done(); }, 2000 + s.length * 500); } catch (e) { done(); } };
+    const api = window.HOC_API, k = H.hsh ? H.hsh(s) : null, slow = !!H.S.slow;
+    let src = null;
+    if (k && window.AUDIO_KEYS && AUDIO_KEYS.has(k) && !(slow && api)) src = 'audio/' + k + '.mp3';
+    else if (api) src = api + 'tts?r=' + (slow ? 's' : 'n') + '&t=' + encodeURIComponent(s);
+    if (!src) return local();
+    try { window.stopSay && stopSay(); } catch (e) { }
+    AU = AU || new Audio(); AU.onplaying = null; AU.onended = () => tok === playTok && setTimeout(done, 200); AU.onerror = () => { if (tok === playTok) local(); };
+    AU.src = src; AU.playbackRate = 1; AU.play().catch(e => { if (tok === playTok && e && e.name !== 'AbortError') local(); });
   }
   function speakTurn(c) {
     if (!voiceOn() || !el || el.hidden) return;
     stopAll(); const tok = playTok, P = partsOf(c);
     setState('speak'); let i = 0;
-    const next = () => { if (tok !== playTok) return; if (i >= P.length) return afterSpeak(c); const p = P[i++]; const nx = P.slice(i).find(q => q.vi); if (nx && window.HOC_API) { try { fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(nx.vi.slice(0, 300))); } catch (e) { } } if (p.vi) playVi(p.vi, tok, next); else H.sayThen(p.zh, () => setTimeout(next, 250)); };
+    const next = () => { if (tok !== playTok) return; if (i >= P.length) return afterSpeak(c); const p = P[i++]; const nx = P.slice(i).find(q => q.vi); if (nx && window.HOC_API) { try { fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(nx.vi.slice(0, 300))); } catch (e) { } } if (p.vi) playVi(p.vi, tok, next); else playZh(p.zh, tok, next); };
     next();
   }
   function afterSpeak(c) {
@@ -133,7 +147,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     if (!window.Speech || !Speech.hasAny()) return;
     setState(lang);
     let partial = '';
-    const r = Speech.listen({ lang: lang === 'vi' ? 'vi-VN' : 'zh-CN', force: true, noRec: true, max: 20000,
+    const r = Speech.listen({ lang: lang === 'vi' ? 'vi-VN' : 'zh-CN', force: true, noRec: true, max: 25000, continuous: true, silence: lang === 'zh' ? 2200 : 2500,
       onPartial: p => { if (tok !== micTok) return; partial = p || partial; const b = document.getElementById('tuSt'); if (b && p) b.textContent = '🎙 ' + p; },
       onDone: ({ alts }) => {
         if (tok !== micTok) return; listening = null;
@@ -147,7 +161,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   }
   function bubble(c) {
     if (c.r === 'u') return '<div class="tu-u">' + esc(c.m) + '</div>';
-    const zh = (c.zh || []).filter(z => z && z.hz).map(z => '<button class="tu-zh" data-say="' + esc(z.hz) + '"><b class="hzf">' + esc(z.hz) + '</b><i>' + esc(z.py) + '</i><em>' + esc(z.vi) + '</em></button>').join('');
+    const zh = (c.zh || []).filter(z => z && z.hz).map(z => '<button class="tu-zh" data-tsay="' + esc(z.hz) + '"><b class="hzf">' + esc(z.hz) + '</b><i>' + esc(z.py) + '</i><em>' + esc(z.vi) + '</em></button>').join('');
     return '<div class="tu-t' + (c.sys ? ' sys' : '') + '"><p>' + esc(c.m) + '</p>' + zh + '</div>';
   }
   function inputFor(c) {
@@ -190,7 +204,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   }
   function onClick(e) {
     if (e.target.closest('#tuSt') && uiState === 'speak') { const last = [...T().chat].reverse().find(x => x.r === 't'); stopAll(); setState(''); if (last) afterSpeak(last); return; }
-    const z = e.target.closest('[data-say]'); if (z && el.contains(z)) { H.say(z.getAttribute('data-say')); return; }
+    const z = e.target.closest('[data-tsay]'); if (z && el.contains(z)) { stopAll(); setState(''); const tk = playTok; playZh(z.getAttribute('data-tsay'), tk, () => { }); return; }
     const c = e.target.closest('[data-tc]'); if (c) { const last = [...T().chat].reverse().find(x => x.r === 't'); teacherTurn(last.choices[+c.getAttribute('data-tc')]); return; }
     const a = e.target.closest('[data-tu]'); if (!a) return; const k = a.getAttribute('data-tu');
     if (k === 'close') return close();
