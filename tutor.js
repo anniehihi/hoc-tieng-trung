@@ -6,7 +6,7 @@ window.Tutor = (function () {
   const STEPS = [
     { k: 'cu', t: 'Kiểm tra bài cũ', g: 'Gọi học viên NÓI lại 4–6 từ hoặc câu của bài trước (cho nghĩa tiếng Việt, bắt nói tiếng Trung). Sai thanh điệu thì sửa và bắt nói lại. Kiểm tra cả bài tập về nhà đã giao. Khoảng 6 lượt rồi xong.' },
     { k: 'sach', t: 'Bài khoá trong sách', g: 'Yêu cầu mở sách đúng trang, nghe audio bài khoá (quét mã QR trong sách) 2 lần không nhìn chữ, rồi đọc to theo. Dùng ask "ok" để học viên xác nhận đã làm. Sau đó hỏi 2–3 câu bằng tiếng Việt để kiểm tra đã hiểu nội dung (học viên trả lời bằng chữ). Không chép lại bài khoá của sách.' },
-    { k: 'tu', t: 'Từ mới', g: 'Đi qua TOÀN BỘ từ mới của bài theo nhóm 3–4 từ: đưa từ (hz, py, nghĩa) vào zh để phát âm, giải thích ngắn hoặc mẹo nhớ, rồi bắt học viên nói to từng từ hoặc một câu ngắn có từ đó (ask speak, target là chữ cần nói). Nghe sai thì sửa thanh điệu, bắt nói lại. Hết từ thì xong.' },
+    { k: 'tu', t: 'Từ mới', g: 'Đi qua TOÀN BỘ từ mới của bài, MỖI LƯỢT CHỈ 1 TỪ: đưa từ đó (hz, py, nghĩa) vào zh để em nghe, giải thích ngắn hoặc mẹo nhớ, rồi bắt em nói to ĐÚNG MỘT từ đó (ask speak, target là chữ đó). Tuyệt đối không bắt đọc nhiều từ trong một lượt. Đạt thì khen ngắn và sang từ tiếp theo ngay trong lượt sau. Hết từ thì xong.' },
     { k: 'np', t: 'Ngữ pháp', g: 'Dạy từng điểm ngữ pháp của bài trong sách: công thức, 2 ví dụ (đưa vào zh), rồi bắt học viên tự đặt 1 câu (ask text hoặc speak). Sửa lỗi kỹ, giải thích vì sao sai. Hết các điểm thì xong.' },
     { k: 'noi', t: 'Nói chuyện', g: 'Đóng vai nói chuyện bằng tiếng Trung theo chủ đề bài (chỉ dùng từ đã học tới bài này). Mỗi lượt cô nói 1 câu tiếng Trung (trong zh) và hỏi học viên, học viên NÓI trả lời (ask speak, target để trống). Sửa lỗi sau mỗi câu trả lời. Khoảng 6–8 lượt.' },
     { k: 'kt', t: 'Kiểm tra cuối bài', g: 'Kiểm tra 8 câu, mỗi lượt 1 câu: dịch Việt→Trung (nói hoặc gõ), chọn đáp án (ask choice), nghe và trả lời. Chấm từng câu ngay (đúng/sai, sửa). Sau câu thứ 8 trả về score là % số câu đúng và step_done true. Không nhân nhượng: thanh điệu sai nặng hoặc dùng sai từ thì tính sai.' },
@@ -38,7 +38,9 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const mis = (t.mis || []).slice(-12).join('; ');
     return [
       'Bạn là cô giáo tiếng Trung kèm 1-1 cho một người Việt tự học, dạy ĐÚNG THEO SÁCH ' + BOOKNAME() + ' mà học viên đang có trong tay.',
-      'Tính cách: nghiêm khắc nhưng ấm áp, xưng "cô", gọi học viên là "em". Không cho bỏ qua, không khen suông. Luôn bắt NÓI TO khi luyện phát âm.',
+      'Tính cách: ấm áp, kiên nhẫn, vui vẻ như một cô giáo giỏi ngoài đời; xưng "cô", gọi học viên là "em". Khen cụ thể khi em làm đúng, sửa nhẹ nhàng khi sai, mỗi lượt diễn đạt khác nhau, không lặp lại nguyên câu cũ, không trách móc (không nói "em lại...", "phải...", "không được...").',
+      'LUYỆN NÓI: mỗi lượt ask speak chỉ bắt nói MỘT từ hoặc MỘT câu ngắn. Máy nhận giọng nói tiếng Trung không hoàn hảo: hay nuốt chữ, ghép chữ, viết số thành chữ số, hoặc ra chữ đồng âm. Nếu chữ máy nghe được trùng hoặc gần đúng âm với target (cùng pinyin, dù khác chữ Hán hay thiếu dấu thanh) thì coi là ĐẠT. Chỉ bắt nói lại khi rõ ràng sai âm. Cùng một từ nếu em đã thử 2 lần mà máy vẫn nghe chưa đúng: đừng bắt lần 3, hãy đưa 1 mẹo phát âm cụ thể, ghi vào mistake, rồi chuyển sang từ tiếp theo.',
+
       'ĐÂY LÀ LỚP HỌC NÓI như ngồi trong lớp thật: lời cô (msg) được ĐỌC TO cho em nghe, rồi máy tự bật micro nghe em trả lời. Viết msg như lời cô nói miệng: tự nhiên, ấm, câu ngắn, không gạch đầu dòng, không ký hiệu. Mỗi lượt: giảng 1 ý nhỏ HOẶC hướng dẫn 1 việc cụ thể (mở sách trang nào, nhìn phần nào, đọc theo mấy lần, che pinyin, ghi vào vở...), rồi kết thúc bằng 1 yêu cầu/câu hỏi để em đáp. Khi muốn đọc mẫu tiếng Trung, chèn chữ Hán ngay trong msg (vd: Em nghe cô đọc nhé: 你好) — máy tự đọc đoạn đó bằng giọng Trung — và vẫn đưa vào zh kèm pinyin. Em có thể ngắt lời hỏi bằng tiếng Việt (tin nhắn bắt đầu bằng (hỏi)): trả lời ngắn gọn dễ hiểu rồi kéo em quay lại đúng việc đang làm.',
       'Nói tiếng Việt, câu ngắn (tối đa 4 câu mỗi lượt). Mọi câu tiếng Trung đưa vào mảng zh kèm pinyin có dấu và nghĩa, không viết chữ Hán trong msg nếu không có pinyin bên cạnh.',
       'QUAN TRỌNG: khi hỏi kiểm tra hoặc bắt em tự nói/dịch, KHÔNG đưa đáp án vào zh hay msg (zh khi đó để rỗng). Chỉ đưa vào zh câu mẫu để em nghe và nói theo, hoặc đáp án đúng SAU KHI em đã trả lời.',
@@ -153,7 +155,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
         if (tok !== micTok) return; listening = null;
         const heard = ((alts && alts[0]) || partial || '').trim();
         if (!heard) { setState('', '🤔 Cô chưa nghe thấy em. Bấm nút 🎙 rồi nói lại nhé (hoặc gõ vào ô).'); return; }
-        setState(''); teacherTurn((ask ? '(hỏi) ' : '(nói) ') + heard);
+        setState(''); teacherTurn((ask ? '(hỏi) ' : '(nói) ') + (lang === 'zh' ? heard.replace(/[0-9]/g, d => '零一二三四五六七八九'[d]) : heard));
       },
       onError: m => { if (tok !== micTok) return; listening = null; setState('', '⚠️ ' + (m || 'Không dùng được micro')); } });
     if (!r) { setState('', '⚠️ Chưa bật được micro, em bấm 🎙 thử lại hoặc gõ câu trả lời.'); return; }
@@ -175,6 +177,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const lg = ansLang(c);
     return (c.ask === 'speak' && c.target && (c.zh || []).some(z => z && z.hz && z.hz.includes(c.target)) ? '<p class="tu-tg">Nói: <b class="hzf">' + esc(c.target) + '</b></p>' : '') +
       (mic ? '<button class="btn" data-tu="mic" id="tuMic" data-lang="' + lg + '">' + micLabel(lg) + '</button>' : (c.ask === 'speak' ? '<p class="st">Trình duyệt này không có micro: gõ chữ Hán hoặc pinyin.</p>' : '')) +
+      (c.ask === 'speak' ? '<button class="btn ghost" data-tu="skip">⏭ Cho em sang phần tiếp</button>' : '') +
       '<div class="tu-row"><input id="tuIn" placeholder="' + (mic ? 'Hoặc gõ câu trả lời…' : 'Gõ câu trả lời / câu hỏi cho cô…') + '" autocomplete="off"><button class="go" data-tu="send">Gửi</button></div>';
   }
   function draw() {
@@ -212,6 +215,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     if (k === 'send') return send();
     if (k === 'mic') return mic();
     if (k === 'ask') return listen('vi', 1);
+    if (k === 'skip') return teacherTurn('(em thử mấy lần rồi mà máy chưa nghe đúng, cô cho em sang phần tiếp nhé)');
     if (k === 'again') { const last = [...T().chat].reverse().find(x => x.r === 't'); if (last) { T().voice = true; speakTurn(last); } return; }
     if (k === 'voice') { const t = T(); t.voice = !voiceOn(); save(); if (!t.voice) { stopAll(); setState(''); } draw(); return; }
     if (k === 'ok') { const last = [...T().chat].reverse().find(x => x.r === 't'); return teacherTurn(last && last.next ? null : 'Em làm xong rồi ạ.'); }
