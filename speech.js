@@ -157,7 +157,7 @@ window.Speech = (function () {
       p.then(() => o.onDone && o.onDone({ alts, blob: rec.blob, via }));
     };
     if (canNative()) {
-      const r = new SR(); r.lang = o.lang || 'zh-CN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+      const r = new SR(); r.lang = o.lang || 'zh-CN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = !!o.continuous; let sil = null; const bump = () => { if (!o.continuous) return; clearTimeout(sil); sil = setTimeout(() => { try { r.stop(); } catch (e) {} }, o.silence || 2000); };
       const finals = [];
       let errored = false;
       r.onresult = e => {
@@ -167,6 +167,7 @@ window.Speech = (function () {
           if (res.isFinal) finals[i] = Array.from(res).map(a => a.transcript); else interim += res[0].transcript;
         }
         o.onPartial && o.onPartial(finals.map(f => f && f[0]).join('') + interim);
+        bump();
       };
       r.onerror = e => {
         errored = true;
@@ -179,6 +180,7 @@ window.Speech = (function () {
         if (e.error === 'no-speech') { finish([], 'native'); }
       };
       r.onend = () => {
+        clearTimeout(sil);
         if (finished) return;
         const fs = finals.filter(Boolean);
         const alts = [];
