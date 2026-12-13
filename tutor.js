@@ -347,7 +347,34 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const attended = t.days && t.days[today];
     box.innerHTML = u ? '<div class="qhead"><h2>Lớp 1-1 với cô</h2><span class="pill">' + (attended ? 'Hôm nay đã học' : 'Chưa vào lớp') + '</span></div><p class="goal">' + esc(title(u)) + ' · ' + pages(id) + '</p><p class="st">Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + stepsOf(id)[t.step].t +(t.hw ? '<br>Bài tập về nhà: ' + esc(t.hw) : '') + '</p><button class="btn" id="tutGo">' + (t.chat.length ? 'Vào lớp học tiếp' : 'Vào lớp') + '</button>'
       : '<div class="qhead"><h2>Lớp 1-1 với cô</h2></div><p class="goal">Đã học xong phần phát âm và 15 bài sách 1.</p>';
-    const g = document.getElementById('tutGo'); if (g) g.onclick = open;
+    if (u && /^n\d+$/.test(id) && window.HOC_API) {
+      const done = Object.keys(t.passed || {}).filter(x => /^n\d+$/.test(x));
+      box.insertAdjacentHTML('beforeend', '<div class="ls-box"><p class="st">🎧 <b>Nghe thụ động</b>: lúc rảnh, tắt màn hình vẫn nghe được. Cô đọc từ và câu của bài, kèm nghĩa tiếng Việt, chừa chỗ để em nhẩm theo.</p><div class="ls-row"><button class="btn ghost" id="lsOne">🎧 Nghe bài ' + (u.b || '') + '</button>' + (done.length ? '<button class="btn ghost" id="lsAll">🔁 Ôn mọi bài đã học</button>' : '') + '</div></div>');
+      document.getElementById('lsOne').onclick = () => listenPlay('u=' + id, title(u));
+      const la = document.getElementById('lsAll'); if (la) la.onclick = () => listenPlay('m=all&u=' + done.concat(id).join(','), 'Ôn mọi bài đã học');
+    }
+  }
+  /* 13/12 nghe thụ động: một thanh phát nhỏ cố định dưới màn hình, dùng <audio> thật nên khoá màn hình iPhone vẫn phát. */
+  async function listenPlay(q, name) {
+    let bar = document.getElementById('lsBar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'lsBar'; bar.innerHTML = '<div class="ls-top"><b id="lsName"></b><button id="lsX" aria-label="Tắt">✕</button></div><p id="lsMsg" class="st"></p><audio id="lsAu" controls preload="auto" playsinline></audio>'; document.body.appendChild(bar);
+      bar.querySelector('#lsX').onclick = () => { const a = bar.querySelector('#lsAu'); a.pause(); bar.remove(); }; }
+    const au = bar.querySelector('#lsAu'), msg = bar.querySelector('#lsMsg'); bar.querySelector('#lsName').textContent = '🎧 ' + name;
+    const url = window.HOC_API + 'listen?' + q;
+    try { Speech.sessionType && Speech.sessionType('playback'); } catch (e) { }
+    // mở khoá phát trong lúc còn "chạm tay" (iPhone)
+    try { au.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; au.play().catch(() => { }); } catch (e) { }
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      try { const r = await fetch(url + '&prep=1'); if (r.status === 200) { ready = true; break; } } catch (e) { }
+      if (!document.body.contains(bar)) return;
+      msg.textContent = '⏳ Cô đang thu âm bài nghe (lần đầu mất 2–3 phút, lần sau mở ngay)…';
+      await new Promise(r => setTimeout(r, 6000));
+    }
+    if (!ready) { msg.textContent = '⚠️ Chưa tạo được bài nghe (máy nhà đang tắt?). Thử lại sau nhé.'; return; }
+    msg.textContent = 'Bấm ▶ nếu chưa tự phát. Khoá màn hình vẫn nghe được.';
+    au.src = url; au.play().then(() => { msg.textContent = 'Đang phát. Khoá màn hình vẫn nghe được.'; }).catch(() => { });
+    try { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: 'Cô Lâm · Học tiếng Trung', album: 'Nghe thụ động' }); } catch (e) { }
   }
   return { open, close, card };
 })();
