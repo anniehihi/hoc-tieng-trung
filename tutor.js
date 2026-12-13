@@ -149,7 +149,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   function mkStage() {
     if (stage) return stage;
     stage = document.createElement('div'); stage.className = 'tu-stage';
-    stage.innerHTML = '<div class="rig">' + FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp?v=real2" alt="" draggable="false" loading="eager">').join('') + '</div><span class="tu-mood" id="tuMood" hidden></span>';
+    stage.innerHTML = '<div class="rig">' + FR.map(f => '<img data-f="' + f + '" src="co/' + f + '.webp?v=lam1" alt="" draggable="false" loading="eager">').join('') + '</div><span class="tu-mood" id="tuMood" hidden></span>';
     show('base'); return stage;
   }
   function show(f) { if (!stage || stage.dataset.cur === f) return; stage.dataset.cur = f; stage.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.dataset.f === f)); }
@@ -235,7 +235,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const last = [...t.chat].reverse().find(c => c.r === 't');
     const lastIsU = t.chat.length && t.chat[t.chat.length - 1].r === 'u';
     const histOpen = !!(document.getElementById('vcHist') && !document.getElementById('vcHist').hidden);
-    el.innerHTML = '<div class="vc" id="vc"><div class="vc-top"><button class="vc-x" data-tu="close" aria-label="Kết thúc">✕</button><div class="vc-tt"><b>王老师 · Cô Vương</b><small>' + esc(title(u)) + ' · Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + esc(stepsOf(id)[t.step].t) + '</small></div><span class="vc-time" id="vcTime">00:00</span><button class="vc-vo" data-tu="voice" aria-label="Bật/tắt tiếng cô">' + (voiceOn() ? '🔊' : '🔇') + '</button></div>' +
+    el.innerHTML = '<div class="vc" id="vc"><div class="vc-top"><button class="vc-x" data-tu="close" aria-label="Kết thúc">✕</button><div class="vc-tt"><b>林老师 · Cô Lâm</b><small>' + esc(title(u)) + ' · Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + esc(stepsOf(id)[t.step].t) + '</small></div><span class="vc-time" id="vcTime">00:00</span><button class="vc-vo" data-tu="voice" aria-label="Bật/tắt tiếng cô">' + (voiceOn() ? '🔊' : '🔇') + '</button></div>' +
       '<div class="vc-sub" id="tuB">' + subtitle(t, last) + '</div></div>' +
       '<div class="vc-ctl"><p class="tu-st" id="tuSt" hidden></p>' + (lastIsU && !busy ? '<button class="btn" data-tu="retry">Gửi lại</button>' : inputFor(last)) + '</div>' +
       '<div class="vc-hist" id="vcHist"' + (histOpen ? '' : ' hidden') + '><div class="vc-hh"><b>Lịch sử buổi học</b><button class="btn ghost" data-tu="hist">Đóng</button></div><div class="vc-hb">' + t.chat.map(bubble).join('') + '</div></div>';
