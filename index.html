@@ -198,7 +198,7 @@ textarea{display:block;width:100%;font:16px/1.45 "Be Vietnam Pro","Noto Serif SC
 /* lesson player */
 #lp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
 #lp[hidden]{display:none}
-#tut{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}#tut[hidden]{display:none}
+#tut{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}.tu-stage{position:relative;flex:none;width:calc(100% - 24px);max-width:616px;height:min(30vh,270px);margin:8px auto 0;border-radius:18px;overflow:hidden;background:#e9dcc6;box-shadow:0 4px 14px rgba(0,0,0,.12)}.tu-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;opacity:0;transition:opacity .22s;user-select:none;pointer-events:none}.tu-stage img.on{opacity:1}.tu-stage.quick img{transition:none}.tu-name{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}.tu-mood{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.88);color:#6b3d00;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}.tu-mood[hidden]{display:none}#tut:has(#tuIn:focus) .tu-stage{height:16vh}#tut[hidden]{display:none}
 .tu-h{display:flex;gap:10px;align-items:center;padding:10px max(4vw,12px);border-bottom:2px solid var(--line);max-width:760px;width:100%;margin:0 auto}.tu-h b{display:block;font:800 18px "Baloo 2","Be Vietnam Pro",sans-serif}.tu-h small{color:var(--soft);font-size:13px}
 .tu-body{flex:1;overflow:auto;width:100%;max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .tu-t{align-self:flex-start;max-width:88%;background:var(--tint);border-radius:18px 18px 18px 4px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px}.tu-t p{margin:0}.tu-t.sys{align-self:center;background:none;color:var(--soft);font-weight:700;font-size:14px;text-align:center}
@@ -207,7 +207,7 @@ textarea{display:block;width:100%;font:16px/1.45 "Be Vietnam Pro","Noto Serif SC
 .tu-foot{border-top:2px solid var(--line);padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-width:640px;width:100%;margin:0 auto}
 .tu-row{display:flex;gap:8px}.tu-row input{flex:1;min-width:0;font:16px "Be Vietnam Pro",sans-serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .tu-row .go{min-height:48px;padding:0 18px}.tu-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tu-tg{margin:0;font-size:15px}.tu-tg b{font-size:24px}
-.tu-st{margin:0;padding:10px 12px;border-radius:12px;background:#fff4e0;color:#8a5200;font-weight:600;font-size:15px;cursor:pointer;animation:tuP 1.4s ease-in-out infinite}@keyframes tuP{50%{opacity:.6}}#tuMic.on{background:#d33;animation:tuP 1.4s ease-in-out infinite}.tu-tools{flex-wrap:wrap}.tu-tools .btn{flex:1;min-height:44px;font-size:14px}.tu-vo{margin-left:auto;order:3;background:none;border:0;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}
+.tu-st{margin:0;padding:10px 12px;border-radius:12px;background:#fff4e0;color:#8a5200;font-weight:600;font-size:15px;cursor:pointer;animation:tuP 1.4s ease-in-out infinite}@keyframes tuP{50%{opacity:.6}}#tuMic.on{background:#d33;animation:tuP 1.4s ease-in-out infinite}.tu-tools{flex-wrap:wrap}.tu-tools .btn{flex:1;min-height:40px;font-size:14px;padding:6px 8px}.tu-vo{margin-left:auto;order:3;background:none;border:0;font-size:24px;min-width:44px;min-height:44px;cursor:pointer}
 .lp-top{display:flex;gap:12px;align-items:center;padding:14px max(4vw,16px);max-width:760px;width:100%;margin:0 auto}
 .lp-x{background:none;border:0;color:var(--soft);width:40px;height:40px;cursor:pointer;display:grid;place-items:center;border-radius:12px}
 .lp-x svg{width:26px;height:26px}
@@ -935,7 +935,7 @@ window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,es
 }
 </script>
 <script src="play.js?v=12121301"></script>
-<script src="tutor.js?v=12121309"></script>
+<script src="tutor.js?v=12121311"></script>
 <script>Tutor.card();setTimeout(Tutor.card,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)Tutor.card()});</script>
 </body>
 </html>
