@@ -208,6 +208,51 @@ window.Speech = (function () {
     return null;
   }
 
+  /* 13/12 iPhone: bộ nhận giọng của Safari hay tự tắt giữa chừng và không bật được khi không bấm tay. Ở đây tự ghi âm
+     (MediaRecorder) và tự phát hiện lúc người nói dừng (đo độ to), rồi trang gửi bản ghi về máy nhà cho AI nghe. */
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let AC = null;
+  function unlockAC() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) { } return AC; }
+  function sessionType(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) { } }
+  const canRec = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  function listenRec(o) {
+    if (active) { try { active.abort ? active.abort() : active.stop(); } catch (e) { } active = null; }
+    const self = {}; let dead = false, mr = null, stream = null, chunks = [], iv = null, src = null, spoke = false;
+    const clean = () => { clearInterval(iv); try { src && src.disconnect(); } catch (e) { } if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; sessionType('playback'); if (active === self) active = null; };
+    sessionType('play-and-record');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(s => {
+      if (dead) { s.getTracks().forEach(t => t.stop()); sessionType('playback'); return; }
+      stream = s;
+      try { mr = new MediaRecorder(s); } catch (e) { clean(); return o.onError && o.onError('Máy chưa ghi âm được.'); }
+      mr.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
+      mr.onstop = () => { const type = mr.mimeType || 'audio/mp4'; clean(); if (dead) return; dead = true; o.onDone && o.onDone({ blob: chunks.length ? new Blob(chunks, { type }) : null, spoke }); };
+      mr.start(200);
+      let an = null, buf = null; const ac = unlockAC();
+      try { src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(an.fftSize); src.connect(an); } catch (e) { an = null; }
+      const t0 = Date.now(); let floor = 0, nf = 0, last = 0, zeros = 0;
+      const max = o.max || 15000, sil = o.silence || 1500;
+      iv = setInterval(() => {
+        const now = Date.now(), el = now - t0;
+        let rms = 0;
+        if (an) { an.getFloatTimeDomainData(buf); let e = 0; for (let i = 0; i < buf.length; i++) e += buf[i] * buf[i]; rms = Math.sqrt(e / buf.length); }
+        if (rms === 0) zeros++; else zeros = 0;
+        if (el < 300) { floor += rms; nf++; }
+        else {
+          const thr = Math.max(0.015, (floor / Math.max(1, nf)) * 3);
+          if (rms > thr) { if (!spoke) spoke = true; last = now; }
+          o.onLevel && o.onLevel(Math.min(1, rms / (thr * 4)), spoke);
+          // không đo được độ to (AudioContext bị khoá): coi như có nói, dừng sau 6 s
+          if (zeros > 20) { spoke = true; if (el > 6000) self.stop(); }
+          else if (spoke && now - last > sil) self.stop();
+          else if (!spoke && el > 8000) self.stop();
+        }
+        if (el > max) self.stop();
+      }, 60);
+    }).catch(() => { dead = true; sessionType('playback'); if (active === self) active = null; o.onError && o.onError('Micro đang bị chặn. Vào Cài đặt → Safari → Micrô → Cho phép, rồi tải lại trang.'); });
+    active = Object.assign(self, { via: 'rec', stop() { try { if (mr && mr.state !== 'inactive') mr.stop(); else if (!mr) { dead = true; clean(); } } catch (e) { } }, abort() { dead = true; try { if (mr && mr.state !== 'inactive') mr.stop(); } catch (e) { } clean(); } });
+    return active;
+  }
+
   /* ---------- tone contour ---------- */
   async function decode(buf) { const ac = new OfflineAudioContext(1, 1, 16000); return await ac.decodeAudioData(buf); }
   function pitch(ab) {
@@ -366,5 +411,5 @@ window.Speech = (function () {
     d.onFinal(({ text }) => dsink && dsink.final(text || ''));
     d.onState(({ state }) => dsink && dsink.state(state));
   }
-  return { setDict, stop() { if (active) active.stop(); }, abort() { if (active) { if (active.abort) active.abort(); else active.stop(); } }, hasAny: () => !!SR || !!dict, listen, score, render, attempt, toneCompare, expected, mark, modelUrl, serverJudge, scoreHeard, busy: () => !!active };
+  return { isIOS, canRec, listenRec, unlockAC, sessionType, setDict, stop() { if (active) active.stop(); }, abort() { if (active) { if (active.abort) active.abort(); else active.stop(); } }, hasAny: () => !!SR || !!dict, listen, score, render, attempt, toneCompare, expected, mark, modelUrl, serverJudge, scoreHeard, busy: () => !!active };
 })();
