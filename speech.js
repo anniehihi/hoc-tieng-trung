@@ -147,11 +147,11 @@ window.Speech = (function () {
 
   /* listen({onPartial, onDone({alts, blob, via}), onError(msg)}). Call straight from a click. */
   function listen(o) {
-    if (active) { active.stop(); return null; }
-    const rec = recorder();
-    let finished = false, timer = null;
+    if (active) { if (!o.force) { active.stop(); return null; } try { active.abort ? active.abort() : active.stop(); } catch (e) {} active = null; dsink = null; }
+    const rec = o.noRec ? { blob: null, done: null, stop() {} } : recorder();
+    let finished = false, timer = null; const self = {};
     const finish = (alts, via) => {
-      if (finished) return; finished = true; clearTimeout(timer); active = null;
+      if (finished) return; finished = true; clearTimeout(timer); if (active === self) active = null;
       rec.stop();
       const p = rec.done ? Promise.race([rec.done, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve(null);
       p.then(() => o.onDone && o.onDone({ alts, blob: rec.blob, via }));
@@ -186,8 +186,8 @@ window.Speech = (function () {
         finish(alts, 'native');
       };
       try { r.start(); } catch (e) { o.onError && o.onError('Chưa bật được nhận giọng.'); rec.stop(); return null; }
-      timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, 15000);
-      active = { stop() { try { r.stop(); } catch (e) {} }, via: 'native' };
+      timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, o.max || 15000);
+      active = Object.assign(self, { stop() { try { r.stop(); } catch (e) {} }, abort() { finished = true; clearTimeout(timer); rec.stop(); if (active === self) active = null; try { r.abort(); } catch (e) {} }, via: 'native' });
       return active;
     }
     if (dict) {
@@ -199,7 +199,7 @@ window.Speech = (function () {
       };
       dict.start().catch(e => { dsink = null; finished = true; active = null; rec.stop(); o.onError && o.onError(e && e.code === 'not_granted' ? 'Chưa được phép dùng micro.' : 'Mic chưa bật được, thử lại.'); });
       timer = setTimeout(() => { try { dict.stop(); } catch (e) {} }, 15000);
-      active = { stop() { try { dict.stop(); } catch (e) {} }, via: 'dictation' };
+      active = Object.assign(self, { stop() { try { dict.stop(); } catch (e) {} }, abort() { finished = true; clearTimeout(timer); dsink = null; if (active === self) active = null; try { dict.stop(); } catch (e) {} }, via: 'dictation' });
       return active;
     }
     o.onError && o.onError('Trình duyệt này không nhận giọng nói. Dùng Chrome hoặc tự chấm.');
@@ -364,5 +364,5 @@ window.Speech = (function () {
     d.onFinal(({ text }) => dsink && dsink.final(text || ''));
     d.onState(({ state }) => dsink && dsink.state(state));
   }
-  return { setDict, stop() { if (active) active.stop(); }, hasAny: () => !!SR || !!dict, listen, score, render, attempt, toneCompare, expected, mark, modelUrl, serverJudge, scoreHeard, busy: () => !!active };
+  return { setDict, stop() { if (active) active.stop(); }, abort() { if (active) { if (active.abort) active.abort(); else active.stop(); } }, hasAny: () => !!SR || !!dict, listen, score, render, attempt, toneCompare, expected, mark, modelUrl, serverJudge, scoreHeard, busy: () => !!active };
 })();
