@@ -110,7 +110,8 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const local = () => { try { const u = new SpeechSynthesisUtterance(s); u.lang = 'vi-VN'; u.rate = 1; const v = speechSynthesis.getVoices().find(x => /^vi/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => tok === playTok && done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(() => { if (tok === playTok && !speechSynthesis.speaking) done(); }, 1500 + s.length * 90); } catch (e) { done(); } };
     if (!api || viBad > 2) return local();
     let ok = false; AU = AU || new Audio(); AU.onplaying = () => { ok = true; viBad = 0; }; AU.onended = () => tok === playTok && done(); AU.onerror = () => { if (tok !== playTok) return; viBad++; local(); };
-    AU.src = api + 'tts?v=vi&t=' + encodeURIComponent(s.slice(0, 300)); AU.playbackRate = 1; AU.play().catch(e => { if (tok === playTok && !ok && e && e.name !== 'AbortError') local(); });
+    try { Speech.sessionType && Speech.sessionType('playback'); } catch (e) { }
+    AU.src = api + 'tts?v=vi' + (IOS() ? '&pad=1' : '') + '&t=' + encodeURIComponent(s.slice(0, 300)); AU.playbackRate = 1; AU.play().catch(e => { if (tok === playTok && !ok && e && e.name !== 'AbortError') local(); });
   }
   /* 13/12 hai giọng chồng nhau: giọng Trung trước đây đi qua sayThen (Audio riêng + hẹn giờ đoán độ dài) nên câu Việt sau bắt đầu
      khi câu Trung còn đang tải/đang đọc. Giờ mọi đoạn đi qua MỘT Audio AU, xong đoạn này mới sang đoạn kia. */
@@ -119,8 +120,9 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const local = () => { try { const u = new SpeechSynthesisUtterance(s); u.lang = 'zh-CN'; u.rate = .85; const v = speechSynthesis.getVoices().find(x => /^zh(-|_)CN/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => tok === playTok && done(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(() => { if (tok === playTok && !speechSynthesis.speaking) done(); }, 2000 + s.length * 500); } catch (e) { done(); } };
     const api = window.HOC_API, k = H.hsh ? H.hsh(s) : null, slow = !!H.S.slow;
     let src = null;
-    if (k && window.AUDIO_KEYS && AUDIO_KEYS.has(k) && !(slow && api)) src = 'audio/' + k + '.mp3';
-    else if (api) src = api + 'tts?r=' + (slow ? 's' : 'n') + '&t=' + encodeURIComponent(s);
+    if (k && window.AUDIO_KEYS && AUDIO_KEYS.has(k) && !(slow && api) && !(IOS() && api)) src = 'audio/' + k + '.mp3';
+    else if (api) src = api + 'tts?r=' + (slow ? 's' : 'n') + (IOS() ? '&pad=1' : '') + '&t=' + encodeURIComponent(s);
+    try { Speech.sessionType && Speech.sessionType('playback'); } catch (e) { }
     if (!src) return local();
     try { window.stopSay && stopSay(); } catch (e) { }
     AU = AU || new Audio(); AU.onplaying = null; AU.onended = () => tok === playTok && setTimeout(done, 200); AU.onerror = () => { if (tok === playTok) local(); };
@@ -154,7 +156,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     if (!voiceOn() || !el || el.hidden) return;
     stopAll(); const tok = playTok, P = partsOf(c);
     setState('speak'); let i = 0;
-    const next = () => { if (tok !== playTok) return; if (i >= P.length) { vidShow(false); return afterSpeak(c); } const p = P[i++]; const nx = P[i]; const vid = useVid(); if (nx && window.HOC_API) { try { if (vid) setTimeout(() => preloadVid(lipUrl(nx)), 400); else fetch( (nx.vi ? window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent(nx.vi.slice(0, 300)) : window.HOC_API + 'tts?r=n&t=' + encodeURIComponent(nx.zh))); } catch (e) { } } if (vid) playVid(p, tok, next); else if (p.vi) playVi(p.vi, tok, next); else playZh(p.zh, tok, next); };
+    const next = () => { if (tok !== playTok) return; if (i >= P.length) { vidShow(false); return afterSpeak(c); } const p = P[i++]; const nx = P[i]; const vid = useVid(); if (nx && window.HOC_API) { try { if (vid) setTimeout(() => preloadVid(lipUrl(nx)), 400); else fetch( (nx.vi ? window.HOC_API + 'tts?v=vi' + (IOS() ? '&pad=1' : '') + '&t=' + encodeURIComponent(nx.vi.slice(0, 300)) : window.HOC_API + 'tts?r=' + (H.S.slow ? 's' : 'n') + (IOS() ? '&pad=1' : '') + '&t=' + encodeURIComponent(nx.zh))); } catch (e) { } } if (vid) playVid(p, tok, next); else if (p.vi) playVi(p.vi, tok, next); else playZh(p.zh, tok, next); };
     next();
   }
   function afterSpeak(c) {
@@ -212,6 +214,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   function listen(lang, ask) {
     stopAll(); const tok = micTok;
     if (!window.Speech || !Speech.hasAny()) return;
+    if (lang === 'zh' && useRec()) return recListen(ask);
     setState(lang);
     let partial = '';
     const r = Speech.listen({ lang: lang === 'vi' ? 'vi-VN' : 'zh-CN', force: true, noRec: true, max: 25000, continuous: true, silence: lang === 'zh' ? 2200 : 2500,
@@ -224,6 +227,30 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
       },
       onError: m => { if (tok !== micTok) return; listening = null; setState('', '⚠️ ' + (m || 'Không dùng được micro')); } });
     if (!r) { setState('', '⚠️ Chưa bật được micro, em bấm 🎙 thử lại hoặc gõ câu trả lời.'); return; }
+    listening = r;
+  }
+  /* 13/12 iPhone: tự ghi âm + tự biết lúc em ngừng nói, gửi về máy nhà cho AI nghe (Safari hay tự tắt bộ nhận giọng). */
+  const IOS = () => !!(window.Speech && Speech.isIOS);
+  const useRec = () => IOS() && !!window.HOC_API && Speech.canRec && Speech.canRec() && T().rec !== false;
+  function recListen(ask) {
+    const tok = micTok; setState('zh');
+    const last = [...T().chat].reverse().find(x => x.r === 't'), target = (last && last.target) || '';
+    const st = t => { const b = document.getElementById('tuSt'); if (b) b.textContent = t; };
+    st('🎙 Cô đang nghe… em nói đi, nói xong dừng 1 giây');
+    const r = Speech.listenRec({ max: 15000, silence: 1300,
+      onLevel: (v, spoke) => { if (tok !== micTok) return; const w = stage && stage.querySelectorAll('.cl-wave i'); if (w) w.forEach((x, i) => { x.style.height = Math.round(5 + v * 26 * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + Date.now() / 140)))) + 'px'; }); if (spoke) st('🎙 Cô đang nghe em… (nói xong dừng 1 giây)'); },
+      onDone: async ({ blob, spoke }) => {
+        if (tok !== micTok) return; listening = null;
+        if (stage) stage.querySelectorAll('.cl-wave i').forEach(x => x.style.height = '');
+        if (!blob || !spoke || blob.size < 1500) { setState('', '🤔 Cô chưa nghe thấy em. Bấm nút 🎙 rồi nói to hơn nhé (hoặc gõ vào ô).'); return; }
+        setState('think'); st('👂 Cô đang nghe lại em nói…');
+        let text = '';
+        try { const j = await fetch(window.HOC_API + 'stt?t=' + encodeURIComponent(target), { method: 'POST', body: blob, signal: AbortSignal.timeout(25000) }).then(x => x.json()); if (tok !== micTok) return; text = (j && j.text) || ''; if (!j || !j.ok) throw 0; }
+        catch (e) { if (tok !== micTok) return; setState('', '⚠️ Cô chưa nghe rõ (mạng chậm). Em bấm 🎙 nói lại nhé.'); return; }
+        if (!text) { setState('', '🤔 Cô chưa nghe ra tiếng Trung. Em bấm 🎙 rồi nói lại rõ hơn nhé.'); return; }
+        setState(''); teacherTurn((ask ? '(hỏi) ' : '(nói) ') + text);
+      },
+      onError: m => { if (tok !== micTok) return; listening = null; setState('', '⚠️ ' + m); } });
     listening = r;
   }
   function bubble(c) {
@@ -308,6 +335,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     callStart = Date.now(); cur(); draw();
     try { if (window.HOC_API) fetch(window.HOC_API + 'tts?v=vi&t=' + encodeURIComponent('Chào em.')); } catch (e) { }
     const t = T(); try { AU = AU || new Audio(); AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => { }); } catch (e) { }
+    try { window.Speech && Speech.unlockAC && IOS() && Speech.unlockAC(); } catch (e) { }
     try { if (window.HOC_API) vids().forEach(v => { v.muted = true; v.src = 'co/unlock.mp4'; v.dataset.u = ''; v.play().then(() => { v.pause(); v.muted = false; }).catch(() => { }); }); } catch (e) { }
     if (!t.chat.length) teacherTurn(null); else { const last = [...t.chat].reverse().find(x => x.r === 't'); if (last && !last.err && voiceOn()) setTimeout(() => speakTurn(last), 300); }
   }
