@@ -131,8 +131,8 @@ window.Game = (function () {
       body = c.log.map(bubble).join('') + (busy ? '<div class="gm-nar gm-dots">…</div>' : '');
       const b = c.scene && c.scene.beats[c.i];
       if (c.end) ctl = '<div class="gm-end"><h3>🏁 Hết ca ngày ' + c.d + '</h3><p>Hôm nay: <b>+¥' + c.earn + '</b> · <b>+' + c.repGain + '⭐</b></p>' + (c.promo ? '<p class="gm-promo">🎉 THĂNG CHỨC: ' + esc(c.promo) + '!</p>' : '') + '<p class="gm-hook">🔔 ' + esc(c.scene.hook_vi || '') + '</p><button class="btn gm-go" data-g="finish">Tan ca</button></div>';
-      else if (b && !busy) ctl = '<div class="gm-goal">🎯 ' + esc(b.goal_vi || 'Đáp lại') + '</div><div class="gm-hints">' + (b.hints || []).map(h => '<button data-gsay="' + esc(h.zh) + '" data-vo=""><span class="hzf">' + esc(h.zh) + '</span><i>' + esc(h.py) + '</i><em>' + esc(h.vi) + '</em></button>').join('') + '</div>' +
-        '<p class="st" id="gmSt">Bấm 🎙 rồi nói tiếng Trung (có thể nói câu mẫu hoặc câu của em)</p><div class="gm-btns"><button class="vc-rb" data-g="type"><b>⌨️</b><small>Gõ</small></button><button class="vc-mic" id="gmMic" data-g="mic"><b>🎙</b><small>Nói</small></button><button class="vc-rb" data-g="skip"><b>⏭</b><small>Bỏ qua</small></button></div><div class="tu-row gm-type" hidden><input id="gmIn" placeholder="Gõ chữ Hán hoặc pinyin…" autocomplete="off"><button class="go" data-g="send">Gửi</button></div>';
+      else if (b && !busy) ctl = '<div class="gm-goal">🎯 ' + esc(b.goal_vi || 'Đáp lại') + '</div>' + (c.hint !== c.i ? '<button class="en-more" data-g="hint">💡 Bí quá? Xem câu mẫu</button>' : '<div class="gm-hints">' + (b.hints || []).map(h => '<button data-gsay="' + esc(h.zh) + '" data-vo=""><span class="hzf">' + esc(h.zh) + '</span><i>' + esc(h.py) + '</i><em>' + esc(h.vi) + '</em></button>').join('') + '</div>') +
+        '<p class="st" id="gmSt">Tự nghĩ rồi bấm 🎙 nói (tự nói được thưởng gấp 2,5 lần nhìn mẫu)</p><div class="gm-btns"><button class="vc-mic" id="gmMic" data-g="mic"><b>🎙</b><small>Nói</small></button><button class="vc-rb" data-g="skip"><b>⏭</b><small>Bỏ qua</small></button></div><button class="en-tlink" data-g="type">⌨️ Không nói được lúc này?</button><div class="tu-row gm-type" hidden><input id="gmIn" placeholder="Gõ chữ Hán hoặc pinyin…" autocomplete="off"><button class="go" data-g="send">Gửi</button></div>';
       else if (busy) ctl = '<p class="st">…</p>';
     }
     el.innerHTML = '<div class="gm">' + hud() + '<div class="gm-feed" id="gmFeed">' + body + '</div><div class="gm-ctl">' + ctl + '</div></div>';
@@ -169,7 +169,7 @@ window.Game = (function () {
     busy = false;
     if (!v) { c.log.pop(); draw(); setMic(false, '⚠️ Mạng chậm, em nói lại nhé.'); return; }
     me.s = v.score; c.tries = (c.tries || 0) + 1;
-    if (v.score) { const money = v.score === 2 ? 40 + c.d * 5 : 15, rp = v.score === 2 ? 6 : 2; c.earn += money; c.repGain += rp; me.gain = '+¥' + money + ' +' + rp + '⭐'; try { H.sfx && H.sfx(v.score === 2 ? 'ok' : 'tap'); } catch (e) { } }
+    if (v.score) { const pk = c.hint === c.i, money = Math.round((v.score === 2 ? 40 + c.d * 5 : 15) * (pk ? 0.4 : 1)), rp = pk ? 1 : v.score === 2 ? 6 : 2; c.earn += money; c.repGain += rp; me.gain = '+¥' + money + ' +' + rp + '⭐' + (pk ? ' (nhìn mẫu)' : ''); try { H.sfx && H.sfx(v.score === 2 ? 'ok' : 'tap'); } catch (e) { } }
     if (v.npc_zh) c.log.push({ k: 'npc', who: b.who, zh: v.npc_zh, py: v.npc_py, vi: v.npc_vi });
     if (v.tip_vi) c.log.push({ k: 'tip', t: v.tip_vi });
     const next = v.score > 0 || c.tries >= 2;
@@ -199,6 +199,7 @@ window.Game = (function () {
     if (k === 'start') return start();
     if (k === 'mic') return mic();
     if (k === 'skip') return skip();
+    if (k === 'hint') { const c = G().cur; if (c) { c.hint = c.i; H.save(); draw(); } return; }
     if (k === 'finish') return finish();
     if (k === 'type') { const r = el.querySelector('.gm-type'); if (r) { r.hidden = !r.hidden; const i = r.querySelector('input'); if (!r.hidden) i.focus(); } return; }
     if (k === 'send') { const i = el.querySelector('#gmIn'); const v = (i && i.value || '').trim(); if (v) { stopAll(); answer(v); } }
