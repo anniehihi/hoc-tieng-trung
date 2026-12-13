@@ -51,7 +51,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
       t.hw ? 'Bài tập về nhà đã giao lần trước: ' + t.hw : '',
       mis ? 'Lỗi hay mắc của học viên: ' + mis : '',
       'BƯỚC HIỆN TẠI (' + (t.step + 1) + '/' + SS.length + '): ' + step.t + '. Cách làm: ' + step.g,
-      'Học viên trả lời bằng giọng nói: máy chỉ nghe được MỘT ngôn ngữ mỗi lần (answer_lang). answer_lang zh: máy chép thành chữ Hán, chữ sai có thể do phát âm sai, hãy suy ra lỗi phát âm. answer_lang vi: máy chép tiếng Việt, nếu em có nói vài chữ tiếng Trung thì máy sẽ chép thành âm Việt gần giống (vd 你好 thành "ni hao", "nỉ hảo", "ni hào"), hãy hiểu theo ý, đừng bắt lỗi chính tả.',
+      'Câu trả lời tiếng Việt (answer_lang vi) học viên GÕ CHAT, không nói. Chỉ phần luyện nói tiếng Trung (answer_lang zh) mới dùng micro. Máy chỉ nghe được MỘT ngôn ngữ mỗi lần (answer_lang). answer_lang zh: máy chép thành chữ Hán, chữ sai có thể do phát âm sai, hãy suy ra lỗi phát âm. answer_lang vi: máy chép tiếng Việt, nếu em có nói vài chữ tiếng Trung thì máy sẽ chép thành âm Việt gần giống (vd 你好 thành "ni hao", "nỉ hảo", "ni hào"), hãy hiểu theo ý, đừng bắt lỗi chính tả.',
       'Vì vậy MỖI câu hỏi chỉ đòi trả lời bằng MỘT ngôn ngữ: muốn em nói câu tiếng Trung thì hỏi riêng (answer_lang zh, ask speak), muốn em giải thích nghĩa thì hỏi riêng (answer_lang vi). Không hỏi gộp kiểu "câu tiếng Trung nào và nghĩa là gì".',
       'Tin nhắn "(nói) ..." là em trả lời qua micro, "(hỏi) ..." là em ngắt lời hỏi cô, tin không có tiền tố là em gõ. Nếu câu trả lời lạc đề hoặc máy nghe lộn xộn, đừng chấm sai ngay: bảo em nói lại chậm và rõ hơn.',
       'Trả về DUY NHẤT JSON: {"msg":"lời cô nói (tiếng Việt)","zh":[{"hz":"","py":"","vi":""}],"ask":"speak|text|choice|ok","answer_lang":"zh nếu em phải trả lời bằng tiếng Trung, vi nếu trả lời bằng tiếng Việt","target":"chữ Hán học viên phải nói nếu ask=speak, để trống nếu nói tự do","choices":["..."],"mistake":"ghi lỗi học viên vừa mắc (ngắn) hoặc rỗng","step_done":false,"score":null,"homework":""}'
@@ -119,7 +119,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
   function afterSpeak(c) {
     setState('');
     const last = [...T().chat].reverse().find(x => x.r === 't'); if (last !== c || busy) return;
-    if ((c.ask === 'speak' || c.ask === 'text') && !c.next && window.Speech && Speech.hasAny()) listen(ansLang(c));
+    if ((c.ask === 'speak' || c.ask === 'text') && !c.next && ansLang(c) === 'zh' && window.Speech && Speech.hasAny()) listen('zh');
   }
   function micLabel(lang) { return lang === 'vi' ? '🎙 Trả lời bằng giọng nói' : '🎙 Nói (tiếng Trung)'; }
   function setState(s, note) {
@@ -157,11 +157,11 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     if (c.ask === 'retry') return '<button class="btn" data-tu="retry">Gửi lại</button>';
     if (c.next || c.ask === 'ok') return '<button class="btn" data-tu="ok">' + (c.next ? 'Tiếp tục' : 'Em làm xong rồi ạ') + '</button>' + (c.next ? '' : '<div class="tu-row"><input id="tuIn" placeholder="Hoặc gõ câu hỏi cho cô…"><button class="go" data-tu="send">Gửi</button></div>');
     if (c.ask === 'choice' && c.choices.length) return '<div class="tu-ch">' + c.choices.map((x, i) => '<button class="lp-o" data-tc="' + i + '">' + esc(x) + '</button>').join('') + '</div>';
-    const mic = window.Speech && Speech.hasAny && Speech.hasAny();
+    const mic = window.Speech && Speech.hasAny && Speech.hasAny() && ansLang(c) === 'zh';
     const lg = ansLang(c);
     return (c.ask === 'speak' && c.target && (c.zh || []).some(z => z && z.hz && z.hz.includes(c.target)) ? '<p class="tu-tg">Nói: <b class="hzf">' + esc(c.target) + '</b></p>' : '') +
       (mic ? '<button class="btn" data-tu="mic" id="tuMic" data-lang="' + lg + '">' + micLabel(lg) + '</button>' : (c.ask === 'speak' ? '<p class="st">Trình duyệt này không có micro: gõ chữ Hán hoặc pinyin.</p>' : '')) +
-      '<div class="tu-row"><input id="tuIn" placeholder="' + (mic ? 'Hoặc gõ câu trả lời…' : 'Câu trả lời của em…') + '" autocomplete="off"><button class="go" data-tu="send">Gửi</button></div>';
+      '<div class="tu-row"><input id="tuIn" placeholder="' + (mic ? 'Hoặc gõ câu trả lời…' : 'Gõ câu trả lời / câu hỏi cho cô…') + '" autocomplete="off"><button class="go" data-tu="send">Gửi</button></div>';
   }
   function draw() {
     if (!el || el.hidden) return;
@@ -172,7 +172,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const last = [...t.chat].reverse().find(c => c.r === 't');
     const lastIsU = t.chat.length && t.chat[t.chat.length - 1].r === 'u';
     el.innerHTML = head(title(u), pages(id) + ' · Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + stepsOf(id)[t.step].t) +
-      '<div class="tu-body" id="tuB">' + t.chat.map(bubble).join('') + '</div><div class="tu-foot"><p class="tu-st" id="tuSt" hidden></p>' + (lastIsU && !busy ? '<button class="btn" data-tu="retry">Gửi lại</button>' : inputFor(last)) + (busy || !last || last.ask === 'end' ? '' : '<div class="tu-row tu-tools">' + (window.Speech && Speech.hasAny() ? '<button class="btn ghost" data-tu="ask">🙋 Hỏi cô (nói tiếng Việt)</button>' : '') + '<button class="btn ghost" data-tu="again">🔁 Cô nói lại</button></div>') + '</div>';
+      '<div class="tu-body" id="tuB">' + t.chat.map(bubble).join('') + '</div><div class="tu-foot"><p class="tu-st" id="tuSt" hidden></p>' + (lastIsU && !busy ? '<button class="btn" data-tu="retry">Gửi lại</button>' : inputFor(last)) + (busy || !last || last.ask === 'end' ? '' : '<div class="tu-row tu-tools">' + '<button class="btn ghost" data-tu="again">🔁 Cô nói lại</button></div>') + '</div>';
     const b = document.getElementById('tuB'); if (b) b.scrollTop = b.scrollHeight;
     const i = document.getElementById('tuIn'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
   }
