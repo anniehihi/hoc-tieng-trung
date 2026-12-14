@@ -47,8 +47,8 @@ window.EnCall = (function () {
     return e;
   }
   const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-  const todaySec = () => { const e = E(); return (e.days[H.today] || 0) + (e.cur ? curSec() : 0); };
-  function curSec() { const c = E().cur; return c ? (c.sec || 0) + (c.t0 ? (Date.now() - c.t0) / 1000 : 0) : 0; }
+  const todaySec = () => { const e = E(); return (e.days[H.today] || 0) + (e.cur && e.cur.day === H.today ? curSec() : 0); };
+  function curSec() { const c = E().cur; return c ? (c.sec || 0) : 0; } // 14/12: chỉ đếm lúc màn gọi đang mở (clock), không dùng t0 nữa
 
   /* ---------- AI ---------- */
   async function ai(prompt) {
@@ -68,10 +68,10 @@ window.EnCall = (function () {
       'STYLE RULES: Talk like a real friendly person on a call, not a textbook. Each reply: react naturally to what they said (1 short sentence), then ask exactly ONE simple question. Max 2 sentences, max ~22 words total, common A2 words, no idioms. Ask follow-up questions about THEIR answers so it feels like a real chat; move gently through the topic.\n' +
       'BABY SENTENCES (very important): the learner must NOT translate long Vietnamese sentences in their head. Encourage 2–3 tiny sentences (3–6 words each) instead of one long one, e.g. "I went to a cafe. With my friends. It was nice." Short correct-enough answers are GOOD: never ask for longer or fancier. If they answer short, just react and ask the next question.\n' +
       'STUCK RULES: if they get stuck on ONE word (say it in Vietnamese or stop), teach them to describe it instead ("It\'s the thing you use to...", "It\'s like a..., but...") and praise it when they do. Praise stalling phrases like "Let me think" or "How do I say this?". If they say "Sorry?" or ask you to repeat, say it again more simply and praise them for asking. Judge by "did I understand them?", not perfection.\n' +
-      'CORRECTION RULES: "better must be SHORT and simple (A2), split into tiny sentences if long; never upgrade to fancy wording. Fix at most ONE important mistake per turn (wrong word, wrong tense that changes meaning, very unnatural or missing words). Ignore tiny slips and accent. If they spoke Vietnamese or mixed languages, give the full English sentence in "fix". If the transcript is garbled/empty, kindly ask them to say it again (no fix).\n' +
+      'CORRECTION RULES: "better must be SHORT and simple (A2), split into tiny sentences if long; never upgrade to fancy wording. Ignore capital letters, punctuation and obvious typing typos (i → I, learing). Fix at most ONE important mistake per turn (wrong word, wrong tense that changes meaning, very unnatural or missing words). Ignore tiny slips and accent. If they spoke Vietnamese or mixed languages, give the full English sentence in "fix". If the transcript is garbled/empty, kindly ask them to say it again (no fix).\n' +
       'Conversation so far:\n' + (c.log.filter(x => x.k === 'emma' || x.k === 'me').slice(-16).map(x => (x.k === 'me' ? 'LEARNER: ' : 'EMMA: ') + x.t).join('\n') || '(call just started)');
   }
-  const SHAPE = 'Return JSON: {"fix":null or {"said":"their words","better":"a natural correct English sentence they could say","vi":"giải thích rất ngắn bằng tiếng Việt vì sao"},"say":"Emma\'s reply in English","vi":"dịch câu say sang tiếng Việt","idea_vi":"gợi Ý TƯỞNG bằng tiếng Việt cho 2–3 câu ngắn xíu, KHÔNG dịch sẵn câu (vd: Nói quê ở đâu. Rồi 1 món ngon ở đó.)","keys":["2–4 English key words/short chunks they may need, NOT a full sentence"],"hints":[{"en":"short sample answer the learner could say next (max 10 words, A2)","vi":"nghĩa"},{"en":"a different sample answer","vi":"nghĩa"}],"phrase":null or {"en":"one useful reusable chunk from this turn (from fix or say)","vi":"nghĩa"}}';
+  const SHAPE = 'Return JSON: {"fix":null or {"said":"their words","better":"a natural correct English sentence they could say","vi":"giải thích rất ngắn bằng tiếng Việt vì sao"},"say":"Emma\'s reply in English","vi":"dịch câu say sang tiếng Việt","idea_vi":"gợi Ý TƯỞNG bằng tiếng Việt cho 2–3 câu ngắn xíu, KHÔNG dịch sẵn câu, KHÔNG đoán sẵn chuyện riêng của người học (vd ĐÚNG: Nói nhà có mấy người, là ai. SAI: Sống với vợ và con)","keys":["2–4 English key words/short chunks they may need, NOT a full sentence"],"hints":[{"en":"short sample answer the learner could say next (max 10 words, A2)","vi":"nghĩa"},{"en":"a different sample answer","vi":"nghĩa"}],"phrase":null or {"en":"one useful reusable chunk from this turn (from fix or say)","vi":"nghĩa"}}';
   async function turn(c, said, note) {
     const p = ctx(c) + '\n\n' + (said == null ? 'Start the call: greet them by saying hi warmly, say today we will talk about the topic (in very simple words), and ask the first easy question. fix must be null.' :
       'The learner just said (speech-to-text, may contain recognition errors): "' + said + '"' + (note ? '\nNOTE: ' + note : '')) + '\n\n' + SHAPE;
@@ -157,18 +157,19 @@ window.EnCall = (function () {
         (hl >= 1 && last.keys && last.keys.length ? '<div class="en-keys">' + last.keys.map(k => '<button data-esay="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' : '') +
         (hl >= 2 && last.hints && last.hints.length ? '<div class="gm-hints">' + last.hints.map(h => '<button data-esay="' + esc(h.en) + '"><span class="en-t">' + esc(h.en) + '</span><em>' + esc(h.vi) + '</em></button>').join('') + '</div><p class="en-warn">📋 Câu mẫu chỉ để tham khảo: đổi ít nhất 1 chi tiết cho đúng với sếp rồi mới nói.</p>' : '') +
         (last && hl < 2 && ((last.keys && last.keys.length) || (last.hints && last.hints.length)) ? '<button class="en-more" data-e="hint">' + (hl === 0 && last.keys && last.keys.length ? '💡 Gợi ý vài từ' : '📋 Xem câu mẫu (bí lắm mới bấm)') + '</button>' : '') +
-        '<p class="st" id="enSt">🍼 Đừng dịch câu dài: nói 2–3 câu ngắn xíu thôi. Bấm 🎙</p><div class="gm-btns"><button class="vc-mic" id="enMic" data-e="mic"><b>🎙</b><small>Nói</small></button><button class="vc-rb" data-e="again"><b>🔁</b><small>Nghe lại</small></button><button class="vc-rb" data-e="end"><b>📴</b><small>' + (curSec() >= GOAL ? 'Kết thúc' : 'Dừng') + '</small></button></div><button class="en-tlink" data-e="type">⌨️ Đang ở chỗ đông người, không nói được?</button><div class="tu-row gm-type" hidden><input id="enIn" placeholder="Gõ câu của sếp (gõ xong phải đọc to)…" autocomplete="off"><button class="go" data-e="send">Gửi</button></div>'; }
+        '<p class="st en-st" id="enSt">🍼 Nói 2–3 câu ngắn thôi, đừng dịch câu dài</p><div class="gm-btns"><button class="vc-mic" id="enMic" data-e="mic"><b>🎙</b><small>Nói</small></button><button class="vc-rb" data-e="again"><b>🔁</b><small>Nghe lại</small></button><button class="vc-rb" data-e="end"><b>📴</b><small>' + (curSec() >= GOAL ? 'Kết thúc' : 'Dừng') + '</small></button></div><button class="en-tlink" data-e="type">⌨️ Đang ở chỗ đông người, không nói được?</button><div class="tu-row gm-type" hidden><input id="enIn" placeholder="Gõ câu của sếp (gõ xong phải đọc to)…" autocomplete="off"><button class="go" data-e="send">Gửi</button></div>'; }
       else ctl = '<p class="st">Emma đang nghĩ…</p>';
     }
     el.innerHTML = '<div class="gm en">' + hud() + '<div class="gm-feed" id="enFeed">' + body + '</div><div class="gm-ctl">' + ctl + '</div></div>';
     const f = el.querySelector('#enFeed'); if (f) f.scrollTop = f.scrollHeight;
   }
-  function clock() { const s = todaySec(); const a = el && el.querySelector('#enClock'), b = el && el.querySelector('#enBar'); if (a) a.textContent = '⏱ ' + mmss(s) + ' / 15:00'; if (b) b.style.width = Math.min(100, s / GOAL * 100) + '%'; }
+  let lastTick = 0, ticks = 0;
+  function clock() { const c = E().cur, now = Date.now(); if (c && !c.end && el && !el.hidden && !document.hidden) { if (c.day !== H.today) { c.day = H.today; c.sec = 0; } c.sec = (c.sec || 0) + Math.min(3, lastTick ? (now - lastTick) / 1000 : 1); if (++ticks % 20 === 0) H.save(); } lastTick = now; const s = todaySec(); const a = el && el.querySelector('#enClock'), b = el && el.querySelector('#enBar'); if (a) a.textContent = '⏱ ' + mmss(s) + ' / 15:00'; if (b) b.style.width = Math.min(100, s / GOAL * 100) + '%'; }
 
   /* ---------- flow ---------- */
   async function start() {
     const e = E(); if (busy) return;
-    e.cur = { topic: TOPICS[e.ti % TOPICS.length], log: [], sec: 0, t0: Date.now() }; busy = true; draw();
+    e.cur = { topic: TOPICS[e.ti % TOPICS.length], log: [], sec: 0, day: H.today }; busy = true; draw();
     try { const v = await turn(e.cur, null); busy = false; emma(v); }
     catch (x) { busy = false; e.cur = null; draw(); toast('Chưa kết nối được máy nhà, thử lại sau nhé.'); }
   }
@@ -220,7 +221,7 @@ window.EnCall = (function () {
   }
   async function end() {
     const e = E(), c = e.cur; if (!c || busy) return; stopAll();
-    c.sec = curSec(); c.t0 = 0; e.days[H.today] = (e.days[H.today] || 0) + Math.round(c.sec); c.sec = 0;
+    c.t0 = 0; e.days[H.today] = (e.days[H.today] || 0) + Math.round(c.sec); c.sec = 0;
     if (!c.turns) { e.cur = null; H.save(); draw(); return; }
     c.end = true; busy = true; draw();
     let v = null; try { v = await summary(c); } catch (x) { }
@@ -261,12 +262,12 @@ window.EnCall = (function () {
     try { AU = AU || new Audio(); AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => { }); } catch (e) { }
     try { IOS() && Speech.unlockAC && Speech.unlockAC(); } catch (e) { }
     const e = E();
-    if (e.cur && !e.cur.end) { if (!e.cur.log.length) e.cur = null; else { e.cur.t0 = Date.now(); const last = [...e.cur.log].reverse().find(x => x.k === 'emma'); draw(); if (last) setTimeout(() => say(last.t, () => mic()), 400); } }
+    if (e.cur && !e.cur.end) { if (!e.cur.log.length) e.cur = null; else { e.cur.t0 = 0; const last = [...e.cur.log].reverse().find(x => x.k === 'emma'); draw(); if (last) setTimeout(() => say(last.t, () => mic()), 400); } }
     draw(); clearInterval(tick); tick = setInterval(clock, 1000);
   }
   function close() {
     stopAll(); clearInterval(tick); const e = E();
-    if (e.cur && !e.cur.end && e.cur.t0) { e.cur.sec = curSec(); e.cur.t0 = 0; } H.save();
+    if (e.cur) e.cur.t0 = 0; H.save();
     if (el) { el.hidden = true; el.innerHTML = ''; } document.body.style.overflow = ''; card();
   }
   function card() {
@@ -292,12 +293,16 @@ window.MeCard = (function () {
     if (!box) { box = document.createElement('div'); box.id = 'meCard'; box.className = 'card mec'; }
     if (home.firstChild !== box) home.insertBefore(box, home.firstChild);
     const m = H.S.me || {}, empty = !(m.who || m.anti || m.vision);
+    if (empty && !editing) {
+      box.innerHTML = '<h2>🪞 Tôi là người…</h2><p class="st">Viết 3 dòng bằng lời của sếp: mình muốn thành người thế nào, 1 năm nữa sẽ ra sao nếu không đổi, và một ngày khi đã giỏi. Mỗi lần mở trang sẽ thấy.</p><button class="btn" id="meOpen" style="width:100%">✍️ Viết ngay (5 phút)</button>';
+      box.querySelector('#meOpen').onclick = () => { editing = true; card(); }; return;
+    }
     if (empty || editing) {
       box.innerHTML = '<h2>🪞 Tôi là người…</h2><p class="st">Sếp tự viết bằng lời của mình, viết thật, không cần hay. Mỗi lần mở trang sẽ thấy trước khi học.</p>' +
         '<label>Tôi là người…<textarea id="meWho" rows="2" placeholder="vd: nói tiếng Trung mỗi ngày, đang chuẩn bị đi làm ở công ty Trung Quốc">' + esc(m.who) + '</textarea></label>' +
         '<label class="bad">😨 Nếu tôi không thay đổi, 1 năm nữa…<textarea id="meAnti" rows="4" placeholder="Viết cảnh tệ nhất, càng cụ thể càng tốt: phỏng vấn thì sao, thu nhập thì sao, cảm giác thế nào…">' + esc(m.anti) + '</textarea></label>' +
         '<label class="good">🌅 Một ngày của tôi khi đã nói giỏi…<textarea id="meVis" rows="4" placeholder="Sáng làm gì, đi làm ở đâu, nói chuyện với ai bằng tiếng Trung / tiếng Anh, cảm giác thế nào…">' + esc(m.vision) + '</textarea></label>' +
-        '<div class="me-row"><button class="btn" id="meSave">Lưu</button>' + (empty ? '' : '<button class="btn ghost" id="meCancel">Huỷ</button>') + '</div>';
+        '<div class="me-row"><button class="btn" id="meSave">Lưu</button>' + '<button class="btn ghost" id="meCancel">Huỷ</button>' + '</div>';
       box.querySelector('#meSave').onclick = () => {
         const v = id => box.querySelector(id).value.trim();
         H.S.me = { who: v('#meWho'), anti: v('#meAnti'), vision: v('#meVis'), at: Date.now() }; editing = false; H.save(); card();
