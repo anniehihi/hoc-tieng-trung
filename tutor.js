@@ -345,7 +345,7 @@ const BOOKNAME = () => window.BOOK === 'hn' ? '《汉语教程》 (Giáo trình 
     const t = T(), id = cur(), u = id && COURSE.find(x => x.id === id), today = H.today;
     if (id && !t.chat.length && t.step === 0) t.step = firstStep(id);
     const attended = t.days && t.days[today];
-    box.innerHTML = u ? '<div class="qhead"><h2>Lớp 1-1 với cô</h2><span class="pill">' + (attended ? 'Hôm nay đã học' : 'Chưa vào lớp') + '</span></div><p class="goal">' + esc(title(u)) + ' · ' + pages(id) + '</p><p class="st">Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + stepsOf(id)[t.step].t +(t.hw ? '<br>Bài tập về nhà: ' + esc(t.hw) : '') + '</p><button class="btn" id="tutGo">' + (t.chat.length ? 'Vào lớp học tiếp' : 'Vào lớp') + '</button>'
+    box.innerHTML = u ? '<div class="qhead"><h2>Lớp 1-1 với cô</h2><span class="pill">' + (attended ? '✓ Hôm nay đã học' : 'Hôm nay chưa học') + '</span></div><p class="goal">' + esc(title(u)) + ' · ' + pages(id) + '</p><p class="st">Bước ' + (t.step + 1) + '/' + stepsOf(id).length + ': ' + stepsOf(id)[t.step].t +(t.hw ? '<br>Bài tập về nhà: ' + esc(t.hw) : '') + '</p><button class="btn" id="tutGo">' + (t.chat.length ? 'Vào lớp học tiếp' : 'Vào lớp') + '</button>'
       : '<div class="qhead"><h2>Lớp 1-1 với cô</h2></div><p class="goal">Đã học xong phần phát âm và 15 bài sách 1.</p>';
     const g = document.getElementById('tutGo'); if (g) g.onclick = open;
     try { jobCard(); } catch (e) { }
