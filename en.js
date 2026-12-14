@@ -272,3 +272,36 @@ window.EnCall = (function () {
   }
   return { open, close, card };
 })();
+
+/* 14/12 sếp đồng ý ý tưởng từ bài Dan Koe: ô "Tôi là người…" trên đầu trang. Sếp TỰ viết (em không viết hộ):
+   câu nhân dạng, anti-vision (1 năm nữa nếu không đổi), vision (một ngày khi đã giỏi). Thấy mỗi lần mở trang. Lưu S.me. */
+window.MeCard = (function () {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let editing = false;
+  function card() {
+    const H = window.HOCX, home = document.querySelector('.pg[data-pg=home] .wrap'); if (!H || !home) return;
+    let box = document.getElementById('meCard');
+    if (!box) { box = document.createElement('div'); box.id = 'meCard'; box.className = 'card mec'; }
+    if (home.firstChild !== box) home.insertBefore(box, home.firstChild);
+    const m = H.S.me || {}, empty = !(m.who || m.anti || m.vision);
+    if (empty || editing) {
+      box.innerHTML = '<h2>🪞 Tôi là người…</h2><p class="st">Sếp tự viết bằng lời của mình, viết thật, không cần hay. Mỗi lần mở trang sẽ thấy trước khi học.</p>' +
+        '<label>Tôi là người…<textarea id="meWho" rows="2" placeholder="vd: nói tiếng Trung mỗi ngày, đang chuẩn bị đi làm ở công ty Trung Quốc">' + esc(m.who) + '</textarea></label>' +
+        '<label class="bad">😨 Nếu tôi không thay đổi, 1 năm nữa…<textarea id="meAnti" rows="4" placeholder="Viết cảnh tệ nhất, càng cụ thể càng tốt: phỏng vấn thì sao, thu nhập thì sao, cảm giác thế nào…">' + esc(m.anti) + '</textarea></label>' +
+        '<label class="good">🌅 Một ngày của tôi khi đã nói giỏi…<textarea id="meVis" rows="4" placeholder="Sáng làm gì, đi làm ở đâu, nói chuyện với ai bằng tiếng Trung / tiếng Anh, cảm giác thế nào…">' + esc(m.vision) + '</textarea></label>' +
+        '<div class="me-row"><button class="btn" id="meSave">Lưu</button>' + (empty ? '' : '<button class="btn ghost" id="meCancel">Huỷ</button>') + '</div>';
+      box.querySelector('#meSave').onclick = () => {
+        const v = id => box.querySelector(id).value.trim();
+        H.S.me = { who: v('#meWho'), anti: v('#meAnti'), vision: v('#meVis'), at: Date.now() }; editing = false; H.save(); card();
+      };
+      const c = box.querySelector('#meCancel'); if (c) c.onclick = () => { editing = false; card(); };
+      return;
+    }
+    box.innerHTML = '<div class="me-who">🪞 Tôi là người ' + esc(m.who || '…') + '</div>' +
+      (m.anti ? '<div class="me-anti"><b>😨 Nếu không thay đổi, 1 năm nữa:</b> ' + esc(m.anti) + '</div>' : '') +
+      (m.vision ? '<div class="me-vis"><b>🌅 Khi đã giỏi:</b> ' + esc(m.vision) + '</div>' : '') +
+      '<button class="me-edit" id="meEdit">✏️ Sửa</button>';
+    box.querySelector('#meEdit').onclick = () => { editing = true; card(); };
+  }
+  return { card };
+})();
