@@ -33,11 +33,17 @@ window.EnCall = (function () {
     ['I am looking for a new job.', 'Tôi đang tìm một công việc mới.'], ['That sounds great!', 'Nghe hay quá!']
   ];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 14/12 từ page Prime English (Catty): câu "câu giờ" khi bí, hỏi lại thay vì gật đầu, tả vòng khi quên từ
+  const SEED2 = [
+    ['Good question! Let me think.', 'Câu hỏi hay! Để tôi nghĩ đã.'], ['Wait, give me a second.', 'Đợi tôi một giây.'], ['How do I say this?', 'Nói cái này thế nào nhỉ?'],
+    ['Sorry? Wait, do you mean…?', 'Xin lỗi? Khoan, ý bạn là…?'], ["It's the thing you use to…", 'Là cái thứ mà bạn dùng để… (khi quên từ)'], ["It's like a…, but…", 'Nó giống như…, nhưng mà… (khi quên từ)']
+  ];
   const IOS = () => !!(window.Speech && Speech.isIOS);
   function E() {
     const S = H.S; S.eng = S.eng || { lv: 'A2', sess: 0, ti: 0, days: {}, phrases: [], cur: null };
     const e = S.eng; e.days = e.days || {}; e.phrases = e.phrases || [];
     if (!e.seeded) { SEED.forEach(([en, vi]) => e.phrases.push({ en, vi, d: H.today, s: 1 })); e.seeded = 1; }
+    if ((e.seeded || 0) < 2) { SEED2.forEach(([en, vi]) => e.phrases.push({ en, vi, d: H.today, s: 1 })); e.seeded = 2; }
     return e;
   }
   const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -61,7 +67,8 @@ window.EnCall = (function () {
       'TODAY\'S TOPIC: ' + c.topic[1] + '.\n' +
       'STYLE RULES: Talk like a real friendly person on a call, not a textbook. Each reply: react naturally to what they said (1 short sentence), then ask exactly ONE simple question. Max 2 sentences, max ~22 words total, common A2 words, no idioms. Ask follow-up questions about THEIR answers so it feels like a real chat; move gently through the topic.\n' +
       'BABY SENTENCES (very important): the learner must NOT translate long Vietnamese sentences in their head. Encourage 2–3 tiny sentences (3–6 words each) instead of one long one, e.g. "I went to a cafe. With my friends. It was nice." Short correct-enough answers are GOOD: never ask for longer or fancier. If they answer short, just react and ask the next question.\n' +
-      'CORRECTION RULES: "better" must be SHORT and simple (A2), split into tiny sentences if long; never upgrade to fancy wording. Fix at most ONE important mistake per turn (wrong word, wrong tense that changes meaning, very unnatural or missing words). Ignore tiny slips and accent. If they spoke Vietnamese or mixed languages, give the full English sentence in "fix". If the transcript is garbled/empty, kindly ask them to say it again (no fix).\n' +
+      'STUCK RULES: if they get stuck on ONE word (say it in Vietnamese or stop), teach them to describe it instead ("It\'s the thing you use to...", "It\'s like a..., but...") and praise it when they do. Praise stalling phrases like "Let me think" or "How do I say this?". If they say "Sorry?" or ask you to repeat, say it again more simply and praise them for asking. Judge by "did I understand them?", not perfection.\n' +
+      'CORRECTION RULES: "better must be SHORT and simple (A2), split into tiny sentences if long; never upgrade to fancy wording. Fix at most ONE important mistake per turn (wrong word, wrong tense that changes meaning, very unnatural or missing words). Ignore tiny slips and accent. If they spoke Vietnamese or mixed languages, give the full English sentence in "fix". If the transcript is garbled/empty, kindly ask them to say it again (no fix).\n' +
       'Conversation so far:\n' + (c.log.filter(x => x.k === 'emma' || x.k === 'me').slice(-16).map(x => (x.k === 'me' ? 'LEARNER: ' : 'EMMA: ') + x.t).join('\n') || '(call just started)');
   }
   const SHAPE = 'Return JSON: {"fix":null or {"said":"their words","better":"a natural correct English sentence they could say","vi":"giải thích rất ngắn bằng tiếng Việt vì sao"},"say":"Emma\'s reply in English","vi":"dịch câu say sang tiếng Việt","idea_vi":"gợi Ý TƯỞNG bằng tiếng Việt cho 2–3 câu ngắn xíu, KHÔNG dịch sẵn câu (vd: Nói quê ở đâu. Rồi 1 món ngon ở đó.)","keys":["2–4 English key words/short chunks they may need, NOT a full sentence"],"hints":[{"en":"short sample answer the learner could say next (max 10 words, A2)","vi":"nghĩa"},{"en":"a different sample answer","vi":"nghĩa"}],"phrase":null or {"en":"one useful reusable chunk from this turn (from fix or say)","vi":"nghĩa"}}';
