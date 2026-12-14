@@ -343,6 +343,11 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 .en-rep{background:rgba(159,240,192,.12);border:1px solid #9ff0c0;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:6px}.en-rep b{display:block;font-size:18px;color:#9ff0c0;margin-top:4px}.en-rep small{display:block;opacity:.75;margin-top:3px}
 .en-tlink{display:block;margin:8px auto 0;background:none;border:0;color:rgba(255,255,255,.55);font-size:12.5px;text-decoration:underline}
 #encall .gm-type[hidden],#game .gm-type[hidden]{display:none}
+.mec{border:2px solid #2a1f18;background:#fffaf2}.mec h2{margin:0 0 4px}.mec label{display:block;font-weight:600;font-size:14.5px;margin-top:10px}.mec label.bad{color:#b3261e}.mec label.good{color:#1f7a4d}
+.mec textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #d9cfc2;border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;font-weight:400;color:#2a1f18;resize:vertical}
+.me-row{display:flex;gap:8px;margin-top:10px}.me-row .btn{flex:1}.me-row .ghost{background:#eee;color:#333}
+.me-who{font-size:19px;font-weight:700;line-height:1.35}.me-anti,.me-vis{margin-top:8px;font-size:14.5px;line-height:1.5;padding:8px 10px;border-radius:10px;white-space:pre-wrap}
+.me-anti{background:#fdecea;color:#7a1d16}.me-vis{background:#e8f6ee;color:#174d33}.me-edit{margin-top:8px;background:none;border:0;color:#8a7a6a;font-size:13px;text-decoration:underline;padding:0}
 .enc{background:linear-gradient(135deg,#14283a,#21507a)}.enc .gmc-logo{background:#2f7fc1;font-weight:700}.enc .gmc-go{background:#8fd3ff;color:#0f2233}
 .gm{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
 .gm-hud{padding:calc(10px + env(safe-area-inset-top)) 12px 8px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:rgba(0,0,0,.25)}
@@ -956,7 +961,7 @@ $('ask').addEventListener('click',async()=>{
  let id=null;try{id=await user.id()}catch(e){}if(!id)return;
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
- const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null,game:S.game||null,eng:S.eng?Object.assign({},S.eng,{cur:S.eng.cur?Object.assign({},S.eng.cur,{log:(S.eng.cur.log||[]).slice(-30)}):null}):null}};
+ const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null,game:S.game||null,me:S.me||null,eng:S.eng?Object.assign({},S.eng,{cur:S.eng.cur?Object.assign({},S.eng.cur,{log:(S.eng.cur.log||[]).slice(-30)}):null}):null}};
  const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
@@ -977,7 +982,7 @@ $('ask').addEventListener('click',async()=>{
   S.media=S.media||{};for(const[k,v]of Object.entries(R.media||{})){const m=S.media[k]||(S.media[k]={s:-1});m.s=Math.max(m.s??-1,v.s??-1);if(v.d)m.d=1;if(v.sh)m.sh=Object.assign({},v.sh,m.sh||{});if(m.pe==null&&v.pe!=null)m.pe=v.pe}
   for(const f of ['nopy','hidevi','wslow'])if(R[f]!=null&&S[f]==null)S[f]=R[f];
   S.tests=S.tests||{};for(const[k,v]of Object.entries(R.tests||{}))if(!S.tests[k]||v.length>S.tests[k].length)S.tests[k]=JSON.parse(JSON.stringify(v));
-  if(R.exam&&(!S.exam||(R.exam.at||0)>(S.exam.at||0)))S.exam=Object.assign({},R.exam);if(R.game&&(!S.game||(R.game.day||0)>(S.game.day||0)||((R.game.day||0)===(S.game.day||0)&&(R.game.rep||0)>(S.game.rep||0))))S.game=JSON.parse(JSON.stringify(R.game));if(R.eng&&(!S.eng||(R.eng.sess||0)>(S.eng.sess||0)||((R.eng.sess||0)===(S.eng.sess||0)&&JSON.stringify(R.eng.days||{}).length>JSON.stringify(S.eng.days||{}).length)))S.eng=JSON.parse(JSON.stringify(R.eng));
+  if(R.exam&&(!S.exam||(R.exam.at||0)>(S.exam.at||0)))S.exam=Object.assign({},R.exam);if(R.game&&(!S.game||(R.game.day||0)>(S.game.day||0)||((R.game.day||0)===(S.game.day||0)&&(R.game.rep||0)>(S.game.rep||0))))S.game=JSON.parse(JSON.stringify(R.game));if(R.me&&(!S.me||(R.me.at||0)>(S.me.at||0)))S.me=Object.assign({},R.me);if(R.eng&&(!S.eng||(R.eng.sess||0)>(S.eng.sess||0)||((R.eng.sess||0)===(S.eng.sess||0)&&JSON.stringify(R.eng.days||{}).length>JSON.stringify(S.eng.days||{}).length)))S.eng=JSON.parse(JSON.stringify(R.eng));
   {const np=t=>Object.keys((t&&t.passed)||{}).length;if(R.tutor&&(!S.tutor||np(R.tutor)>np(S.tutor)||(np(R.tutor)===np(S.tutor)&&(R.tutor.last||'')>(S.tutor.last||'')&&(R.tutor.chat||[]).length>=(S.tutor.chat||[]).length)))S.tutor=JSON.parse(JSON.stringify(R.tutor));}
   if(R.slow!=null&&S.slow==null)S.slow=R.slow;if(R.mute!=null&&S.mute==null)S.mute=R.mute;}
  ready=true;save();P=render();try{renderPath()}catch(e){}
@@ -989,7 +994,7 @@ window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,es
 <script src="play.js?v=12121301"></script>
 <script src="tutor.js?v=12131801"></script>
 <script src="game.js?v=12141300"></script>
-<script src="en.js?v=12141300"></script>
-<script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}};cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
+<script src="en.js?v=12141400"></script>
+<script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}try{MeCard.card()}catch(e){}};cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
 </body>
 </html>
