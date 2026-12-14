@@ -123,7 +123,7 @@ window.Game = (function () {
     if (!c) {
       const left = shiftsLeft(), { r } = rank(g.rep);
       body = '<div class="gm-lobby"><div class="gm-logo hzf">华龙公司</div><p>Em là <b>小越</b>, nhân viên mới người Việt. Mỗi ngày một ca làm: sếp giao việc, đồng nghiệp bắt chuyện, khách gọi tới. <b>Nói tiếng Trung</b> để xử lý, làm tốt thì <b>tăng lương, thăng chức</b>.</p>' +
-        (g.story.length ? '<div class="gm-prev"><b>Lần trước:</b> ' + esc(g.story[g.story.length - 1]) + '</div>' : '') +
+        (g.story.length ? '<div class="gm-prev"><b>Lần trước:</b> ' + esc(g.story[g.story.length - 1].replace(/^(Ngày \d+:\s*)+/, '')) + '</div>' : '') +
         (g.hook ? '<div class="gm-hook">🔔 ' + esc(g.hook) + '</div>' : '') + '</div>';
       ctl = left ? '<button class="btn gm-go" data-g="start">' + (g.day ? '▶ Vào ca ngày ' + (g.day + 1) : '▶ Ngày đầu đi làm') + '</button>' :
         '<p class="gm-wait">Hết ca hôm nay. ' + ((H.S.tutor && H.S.tutor.days && H.S.tutor.days[H.today]) ? 'Mai quay lại làm tiếp nhé!' : 'Học xong buổi với cô hôm nay để được <b>làm thêm 1 ca</b>.') + '</p>';
@@ -187,7 +187,7 @@ window.Game = (function () {
   }
   function finish() {
     const g = G(), c = g.cur; if (!c) return;
-    g.day = c.d; g.hook = c.scene.hook_vi || ''; g.story = (g.story || []).concat('Ngày ' + c.d + ': ' + (c.scene.title_vi || '') + ' (' + (c.repGain >= 12 ? 'làm tốt' : 'còn vấp') + ')').slice(-20);
+    g.day = c.d; g.hook = c.scene.hook_vi || ''; g.story = (g.story || []).concat('Ngày ' + c.d + ': ' + String(c.scene.title_vi || '').replace(/^(Ngày \d+:\s*)+/, '') + ' (' + (c.repGain >= 12 ? 'làm tốt' : 'còn vấp') + ')').slice(-20);
     g.cur = null; H.save(); draw(); card(); prefetch();
   }
   function skip() { const c = G().cur; if (!c || busy) return; stopAll(); c.log.push({ k: 'me', t: '(bỏ qua)', s: 0 }); advance(); }
