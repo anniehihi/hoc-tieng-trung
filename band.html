@@ -1,0 +1,58 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thẻ từ</title><link rel="manifest" href="band.webmanifest"><link rel="apple-touch-icon" href="band-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Thẻ từ"><meta name="theme-color" content="#111827">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111827;color:#f3f4f6;font:17px -apple-system,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+h1{font-size:18px;margin:14px 0 0;color:#9ca3af;font-weight:600}
+.card{background:#1f2937;border-radius:20px;padding:28px 20px;text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:12px;white-space:pre-line}
+.q{font-size:30px;font-weight:700}.a{font-size:22px;color:#fbbf24}
+button{font:inherit;border:0;border-radius:16px;padding:16px 10px;color:#fff;background:#374151;min-height:56px}
+button.main{background:#2563eb;font-weight:700}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g0{background:#b91c1c}.g1{background:#b45309}.g2{background:#15803d}.g3{background:#0e7490}
+input{font:inherit;width:100%;padding:14px;border-radius:12px;border:0;background:#1f2937;color:#fff}
+.s{color:#9ca3af;font-size:14px;text-align:center}.hide{display:none}
+</style></head><body>
+<h1>🀄🇬🇧 Thẻ từ cho Mi Band</h1>
+<div id="setup" class="card hide" style="min-height:0;gap:10px;white-space:normal"></div>
+<div id="card" class="card"><div class="s">Đang tải…</div></div>
+<div id="btns" class="row hide"></div>
+<button id="reload">Tải lại thẻ</button>
+<div id="st" class="s"></div>
+<script>
+const $=id=>document.getElementById(id),st=t=>$('st').textContent=t||'';
+let TOK=null,B=null,CUR=null;
+try{const m=location.hash.match(/[#&]t=([\w-]{16,})/);if(m){localStorage.setItem('hoc_tok',m[1]);history.replaceState(null,'',location.pathname)}TOK=localStorage.getItem('hoc_tok')}catch(e){}
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+async function base(){if(B)return B;const j=await (await fetch('api.json',{cache:'no-store'})).json();B=String(j.base||'').replace(/\/$/,'')+'/hoc/'+TOK+'/api/';return B}
+const api=async(p,o)=>{const r=await fetch((await base())+p,Object.assign({cache:'no-store',signal:AbortSignal.timeout(15000)},o||{}));if(!r.ok)throw new Error(r.status);return r.json()};
+function setup(){const el=$('setup');el.classList.remove('hide');
+ if(!TOK){el.innerHTML='<div>Dán mã truy cập (lấy từ link trang học, phần sau <b>#t=</b>)</div><input id="tk" placeholder="mã…"><button class="main" id="sv">Lưu</button>';
+  $('sv').onclick=()=>{const v=$('tk').value.trim();if(v.length>=16){localStorage.setItem('hoc_tok',v);location.reload()}};return}
+ if(!standalone){el.innerHTML='<div>1) Bấm nút Chia sẻ → <b>Thêm vào Màn hình chính</b>.<br>2) Mở app từ Màn hình chính rồi bật thông báo.</div><button id="cp">Sao chép mã truy cập (để dán vào app)</button>';
+  $('cp').onclick=()=>navigator.clipboard.writeText(TOK).then(()=>st('Đã sao chép mã'));return}
+ if(!('PushManager' in window)){el.textContent='Thiết bị chưa hỗ trợ thông báo web.';return}
+ if(Notification.permission==='granted'){el.classList.add('hide');subscribe(false);return}
+ el.innerHTML='<div>Bật thông báo để thẻ từ hiện trên vòng.</div><button class="main" id="en">Bật thông báo</button>';$('en').onclick=()=>subscribe(true)}
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function subscribe(ask){try{
+ if(ask&&await Notification.requestPermission()!=='granted'){st('Chưa cấp quyền thông báo');return}
+ const reg=await navigator.serviceWorker.register('band-sw.js');await navigator.serviceWorker.ready;
+ const key=(await api('band-key')).key;
+ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+ await api('band-sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(sub)});
+ $('setup').classList.add('hide');st('✅ Đã đăng ký thông báo')}catch(e){st('Lỗi đăng ký: '+e.message)}}
+let shown=false;
+function render(c){CUR=c;const card=$('card'),bt=$('btns');
+ if(!c||!c.hz){card.innerHTML='<div class="s">Chưa có thẻ. Đợi thông báo kế tiếp.</div>';bt.classList.add('hide');return}
+ const parts=(c.q||'').split('\n');
+ card.innerHTML='<div class="q"></div>'+(shown?'<div class="a"></div>':'<button class="main" id="sh">Hiện đáp án</button>');
+ card.firstChild.textContent=parts.join('\n');
+ if(shown)card.lastChild.textContent=c.a||'';else $('sh').onclick=()=>{shown=true;render(c)};
+ bt.innerHTML='';bt.classList.toggle('hide',!shown||!!c.done);
+ (c.btn||[]).forEach((t,g)=>{const b=document.createElement('button');b.className='g'+g;b.textContent=t;b.onclick=()=>grade(g);bt.appendChild(b)});
+async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">✔</div><div class="s">Gặp lại sau '+(r.again||'')+'</div>'}catch(e){st('Lỗi gửi: '+e.message)}}
+async function load(){if(!TOK)return;try{const c=await api('band-card');if(!CUR||CUR.hz!==c.hz)shown=false;render(c);st('')}catch(e){st('Máy chủ đang tắt hoặc link tunnel đã đổi ('+e.message+')')}}
+$('reload').onclick=load;document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('band-sw.js').catch(()=>{});
+setup();load();
+</script></body></html>
