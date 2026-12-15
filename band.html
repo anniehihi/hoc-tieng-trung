@@ -59,7 +59,9 @@ async function bandPress(kind){if(!BM)return;try{if(AU&&AU.paused)AU.play().catc
 function bandOn(){if(BM)return;AU=new Audio(silent());AU.loop=true;AU.volume=0.05;
  AU.play().then(()=>{BM=true;PH='q';$('bm').textContent='🎧 Đang bật chế độ vòng (bấm để tắt)';
   const ms=navigator.mediaSession;const set=(n,f)=>{try{ms.setActionHandler(n,f)}catch(e){}};
-  set('play',()=>bandPress('mid'));set('pause',()=>bandPress('mid'));set('nexttrack',()=>bandPress('next'));set('previoustrack',()=>bandPress('prev'));
+  const L=(n,k)=>()=>{st('Lệnh từ vòng: '+n+' ('+new Date().toLocaleTimeString()+')');bandPress(k)};
+  set('play',L('play','mid'));set('pause',L('pause','mid'));set('nexttrack',L('nexttrack','next'));set('previoustrack',L('previoustrack','prev'));
+  set('seekforward',L('seekforward','next'));set('seekbackward',L('seekbackward','prev'));set('seekto',L('seekto','next'));set('stop',L('stop','mid'));
   bandShow();setInterval(()=>{if(BM)load()},20000);st('Chế độ vòng bật. Mở màn hình nhạc trên Mi Band.')}).catch(e=>st('Không bật được âm thanh: '+e.message))}
 function bandOff(){BM=false;try{AU.pause()}catch(e){}$('bm').textContent='🎧 Bật chế độ vòng (chấm thẻ bằng nút nhạc)';if('mediaSession' in navigator)navigator.mediaSession.metadata=null}
 $('bm').onclick=()=>BM?bandOff():bandOn();
