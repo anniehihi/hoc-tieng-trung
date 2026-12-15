@@ -47,10 +47,11 @@ async function subscribe(ask){try{
 let shown=false;
 // ---- Chế độ vòng: dùng nút nhạc của Mi Band làm nút chấm (Media Session + âm thanh im lặng lặp) ----
 let CTX=null;const PCM={};
-async function spk(hz){if(!hz||!/[㐀-鿿]/.test(hz))return;try{
+let SRC=null,QUIET=0,LASTSPK={h:'',t:0};
+async function spk(hz,force){if(!hz||!/[㐀-鿿]/.test(hz))return;if(!force&&LASTSPK.h===hz&&Date.now()-LASTSPK.t<4000)return;LASTSPK={h:hz,t:Date.now()};try{
  if(!CTX)CTX=new (window.AudioContext||window.webkitAudioContext)();if(CTX.state!=='running')await CTX.resume();
  let buf=PCM[hz];if(!buf){const r=await fetch((await base())+'tts?t='+encodeURIComponent(hz));if(!r.ok)return;buf=PCM[hz]=await CTX.decodeAudioData(await r.arrayBuffer())}
- const src=CTX.createBufferSource();src.buffer=buf;src.connect(CTX.destination);src.start()}catch(e){st('Không phát được tiếng: '+e.message)}}
+ try{SRC&&SRC.stop()}catch(e){}const src=CTX.createBufferSource();src.buffer=buf;src.connect(CTX.destination);SRC=src;QUIET=Date.now()+buf.duration*1000+1500;src.start()}catch(e){st('Không phát được tiếng: '+e.message)}}
 let NX=null,AU=null,BM=false,PH='q',LASTT=0;
 function silent(){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -58,7 +59,8 @@ function silent(){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(
 function meta(t,a){if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:a,album:'Thẻ từ',artwork:[{src:'band-icon.png',sizes:'512x512',type:'image/png'}]})}
 function bandShow(){if(!BM)return;const c=CUR;if(!c||!c.hz||c.done){meta('Chờ thẻ tiếp','Thẻ mới sẽ hiện ở đây');return}
  if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ xem');else meta(c.a.replace(/\n/g,' '),'⏮Quên ▶Khó ⏭Nhớ ⏭⏭Dễ')}
-async function bandPress(kind){if(!BM)return;try{if(AU&&AU.paused)AU.play().catch(()=>{})}catch(e){}
+let LASTP={k:'',t:0};
+async function bandPress(kind){if(!BM)return;const n=Date.now();if(kind==='mid'&&n<QUIET){st('(bỏ qua lệnh dội lại lúc đang đọc)');return}if(kind==='mid'&&LASTP.k==='mid'&&n-LASTP.t<800)return;LASTP={k:kind,t:n};try{if(AU&&AU.paused)AU.play().catch(()=>{})}catch(e){}
  const c=CUR;if(!c||!c.hz||c.done)return load();
  if(PH==='q'){if(kind==='mid'){PH='a';shown=true;render(c);bandShow();spk(c.hz)}return}
  if(kind==='next'){ // bấm đúp ⏭ = Dễ, bấm một lần = Nhớ (chờ 0,7 giây xem có lần hai không)
@@ -86,7 +88,7 @@ function render(c){if(c&&c.t!==LASTT){LASTT=c.t;PH='q';if(BM&&c.hz&&(c.q||'').in
 async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;PH='q';$('btns').classList.add('hide');await nextCard('✔ Gặp lại sau '+(r.again||''))}catch(e){st('Lỗi gửi: '+e.message)}}
 async function nextCard(msg){try{const c=await api('band-next');if(c.none){CUR=null;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">🎉</div><div class="s"></div>';$('card').lastChild.textContent=c.msg;st(msg||'');if(BM)meta('Hết thẻ',c.msg);return}shown=false;render(c);st(msg||'')}catch(e){st('Lỗi lấy thẻ: '+e.message)}}
 async function load(){if(!TOK)return;try{const c=await api('band-card');if(!c.hz||c.done){await nextCard();return}if(!CUR||CUR.hz!==c.hz)shown=false;render(c);st('')}catch(e){st('Máy chủ đang tắt hoặc link tunnel đã đổi ('+e.message+')')}}
-$('reload').onclick=()=>nextCard();$('pl').onclick=()=>CUR&&spk(CUR.hz);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+$('reload').onclick=()=>nextCard();$('pl').onclick=()=>CUR&&spk(CUR.hz,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('band-sw.js').catch(()=>{});
 setup();load();
 </script></body></html>
