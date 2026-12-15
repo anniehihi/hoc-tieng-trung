@@ -45,17 +45,19 @@ async function subscribe(ask){try{
  $('setup').classList.add('hide');st('✅ Đã đăng ký thông báo')}catch(e){st('Lỗi đăng ký: '+e.message)}}
 let shown=false;
 // ---- Chế độ vòng: dùng nút nhạc của Mi Band làm nút chấm (Media Session + âm thanh im lặng lặp) ----
-let AU=null,BM=false,PH='q',LASTT=0;
+let NX=null,AU=null,BM=false,PH='q',LASTT=0;
 function silent(){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++)v.setInt16(44+i*2,(i%2?1:-1),true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function meta(t,a){if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:a,album:'Thẻ từ',artwork:[{src:'band-icon.png',sizes:'512x512',type:'image/png'}]})}
 function bandShow(){if(!BM)return;const c=CUR;if(!c||!c.hz||c.done){meta('Chờ thẻ tiếp','Thẻ mới sẽ hiện ở đây');return}
- if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ xem');else meta(c.a.replace(/\n/g,' '),'⏮Quên ▶Khó ⏭Nhớ')}
+ if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ xem');else meta(c.a.replace(/\n/g,' '),'⏮Quên ▶Khó ⏭Nhớ ⏭⏭Dễ')}
 async function bandPress(kind){if(!BM)return;try{if(AU&&AU.paused)AU.play().catch(()=>{})}catch(e){}
  const c=CUR;if(!c||!c.hz||c.done)return load();
  if(PH==='q'){if(kind==='mid'){PH='a';shown=true;render(c);bandShow()}return}
- const g=kind==='next'?2:kind==='prev'?0:1;await grade(g);PH='q';bandShow()}
+ if(kind==='next'){ // bấm đúp ⏭ = Dễ, bấm một lần = Nhớ (chờ 0,7 giây xem có lần hai không)
+  if(NX){clearTimeout(NX);NX=null;await grade(3);PH='q';bandShow()}else NX=setTimeout(async()=>{NX=null;await grade(2);PH='q';bandShow()},700);return}
+ const g=kind==='prev'?0:1;await grade(g);PH='q';bandShow()}
 function bandOn(){if(BM)return;AU=new Audio(silent());AU.loop=true;AU.volume=0.05;
  AU.play().then(()=>{BM=true;PH='q';$('bm').textContent='🎧 Đang bật chế độ vòng (bấm để tắt)';
   const ms=navigator.mediaSession;const set=(n,f)=>{try{ms.setActionHandler(n,f)}catch(e){}};
