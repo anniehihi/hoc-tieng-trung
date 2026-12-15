@@ -16,7 +16,7 @@ input{font:inherit;width:100%;padding:14px;border-radius:12px;border:0;backgroun
 <div id="setup" class="card hide" style="min-height:0;gap:10px;white-space:normal"></div>
 <div id="card" class="card"><div class="s">Đang tải…</div></div>
 <div id="btns" class="row hide"></div>
-<button id="reload">Tải lại thẻ</button>
+<button id="reload">Thẻ tiếp / tải lại</button>
 <button id="bm" class="main">🎧 Bật chế độ vòng (chấm thẻ bằng nút nhạc)</button>
 <div class="s">Chế độ vòng: trên màn hình nhạc của Mi Band — ▶︎ = hiện đáp án rồi "Khó"; ⏭ = Nhớ; ⏮ = Quên.</div>
 <div id="st" class="s"></div>
@@ -77,9 +77,10 @@ function render(c){if(c&&c.t!==LASTT){LASTT=c.t;PH='q'}CUR=c;const card=$('card'
  bandShow();
  bt.innerHTML='';bt.classList.toggle('hide',!shown||!!c.done);
  (c.btn||[]).forEach((t,g)=>{const b=document.createElement('button');b.className='g'+g;b.textContent=t;b.onclick=()=>grade(g);bt.appendChild(b)})}
-async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">✔</div><div class="s">Gặp lại sau '+(r.again||'')+'</div>'}catch(e){st('Lỗi gửi: '+e.message)}}
-async function load(){if(!TOK)return;try{const c=await api('band-card');if(!CUR||CUR.hz!==c.hz)shown=false;render(c);st('')}catch(e){st('Máy chủ đang tắt hoặc link tunnel đã đổi ('+e.message+')')}}
-$('reload').onclick=load;document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;PH='q';$('btns').classList.add('hide');await nextCard('✔ Gặp lại sau '+(r.again||''))}catch(e){st('Lỗi gửi: '+e.message)}}
+async function nextCard(msg){try{const c=await api('band-next');if(c.none){CUR=null;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">🎉</div><div class="s"></div>';$('card').lastChild.textContent=c.msg;st(msg||'');if(BM)meta('Hết thẻ',c.msg);return}shown=false;render(c);st(msg||'')}catch(e){st('Lỗi lấy thẻ: '+e.message)}}
+async function load(){if(!TOK)return;try{const c=await api('band-card');if(!c.hz||c.done){await nextCard();return}if(!CUR||CUR.hz!==c.hz)shown=false;render(c);st('')}catch(e){st('Máy chủ đang tắt hoặc link tunnel đã đổi ('+e.message+')')}}
+$('reload').onclick=()=>nextCard();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('band-sw.js').catch(()=>{});
 setup();load();
 </script></body></html>
