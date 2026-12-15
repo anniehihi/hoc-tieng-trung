@@ -49,7 +49,7 @@ function render(c){CUR=c;const card=$('card'),bt=$('btns');
  card.firstChild.textContent=parts.join('\n');
  if(shown)card.lastChild.textContent=c.a||'';else $('sh').onclick=()=>{shown=true;render(c)};
  bt.innerHTML='';bt.classList.toggle('hide',!shown||!!c.done);
- (c.btn||[]).forEach((t,g)=>{const b=document.createElement('button');b.className='g'+g;b.textContent=t;b.onclick=()=>grade(g);bt.appendChild(b)});
+ (c.btn||[]).forEach((t,g)=>{const b=document.createElement('button');b.className='g'+g;b.textContent=t;b.onclick=()=>grade(g);bt.appendChild(b)})}
 async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">✔</div><div class="s">Gặp lại sau '+(r.again||'')+'</div>'}catch(e){st('Lỗi gửi: '+e.message)}}
 async function load(){if(!TOK)return;try{const c=await api('band-card');if(!CUR||CUR.hz!==c.hz)shown=false;render(c);st('')}catch(e){st('Máy chủ đang tắt hoặc link tunnel đã đổi ('+e.message+')')}}
 $('reload').onclick=load;document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
