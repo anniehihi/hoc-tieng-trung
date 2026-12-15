@@ -51,7 +51,7 @@ function silent(){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(
  for(let i=0;i<n;i++)v.setInt16(44+i*2,(i%2?1:-1),true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function meta(t,a){if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:a,album:'Thẻ từ',artwork:[{src:'band-icon.png',sizes:'512x512',type:'image/png'}]})}
 function bandShow(){if(!BM)return;const c=CUR;if(!c||!c.hz||c.done){meta('Chờ thẻ tiếp','Thẻ mới sẽ hiện ở đây');return}
- if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ = xem đáp án');else meta(c.a.replace(/\n/g,' '),'⏮ Quên · ▶ Khó · ⏭ Nhớ')}
+ if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ xem');else meta(c.a.replace(/\n/g,' '),'⏮Quên ▶Khó ⏭Nhớ')}
 async function bandPress(kind){if(!BM)return;try{if(AU&&AU.paused)AU.play().catch(()=>{})}catch(e){}
  const c=CUR;if(!c||!c.hz||c.done)return load();
  if(PH==='q'){if(kind==='mid'){PH='a';shown=true;render(c);bandShow()}return}
