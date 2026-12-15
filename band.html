@@ -17,6 +17,8 @@ input{font:inherit;width:100%;padding:14px;border-radius:12px;border:0;backgroun
 <div id="card" class="card"><div class="s">Đang tải…</div></div>
 <div id="btns" class="row hide"></div>
 <button id="reload">Tải lại thẻ</button>
+<button id="bm" class="main">🎧 Bật chế độ vòng (chấm thẻ bằng nút nhạc)</button>
+<div class="s">Chế độ vòng: trên màn hình nhạc của Mi Band — ▶︎ = hiện đáp án rồi "Khó"; ⏭ = Nhớ; ⏮ = Quên.</div>
 <div id="st" class="s"></div>
 <script>
 const $=id=>document.getElementById(id),st=t=>$('st').textContent=t||'';
@@ -42,12 +44,33 @@ async function subscribe(ask){try{
  await api('band-sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(sub)});
  $('setup').classList.add('hide');st('✅ Đã đăng ký thông báo')}catch(e){st('Lỗi đăng ký: '+e.message)}}
 let shown=false;
-function render(c){CUR=c;const card=$('card'),bt=$('btns');
+// ---- Chế độ vòng: dùng nút nhạc của Mi Band làm nút chấm (Media Session + âm thanh im lặng lặp) ----
+let AU=null,BM=false,PH='q',LASTT=0;
+function silent(){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)v.setInt16(44+i*2,(i%2?1:-1),true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function meta(t,a){if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:a,album:'Thẻ từ',artwork:[{src:'band-icon.png',sizes:'512x512',type:'image/png'}]})}
+function bandShow(){if(!BM)return;const c=CUR;if(!c||!c.hz||c.done){meta('Chờ thẻ tiếp','Thẻ mới sẽ hiện ở đây');return}
+ if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ = xem đáp án');else meta(c.a.replace(/\n/g,' '),'⏮ Quên · ▶ Khó · ⏭ Nhớ')}
+async function bandPress(kind){if(!BM)return;try{if(AU&&AU.paused)AU.play().catch(()=>{})}catch(e){}
+ const c=CUR;if(!c||!c.hz||c.done)return load();
+ if(PH==='q'){if(kind==='mid'){PH='a';shown=true;render(c);bandShow()}return}
+ const g=kind==='next'?2:kind==='prev'?0:1;await grade(g);PH='q';bandShow()}
+function bandOn(){if(BM)return;AU=new Audio(silent());AU.loop=true;AU.volume=0.05;
+ AU.play().then(()=>{BM=true;PH='q';$('bm').textContent='🎧 Đang bật chế độ vòng (bấm để tắt)';
+  const ms=navigator.mediaSession;const set=(n,f)=>{try{ms.setActionHandler(n,f)}catch(e){}};
+  set('play',()=>bandPress('mid'));set('pause',()=>bandPress('mid'));set('nexttrack',()=>bandPress('next'));set('previoustrack',()=>bandPress('prev'));
+  bandShow();setInterval(()=>{if(BM)load()},20000);st('Chế độ vòng bật. Mở màn hình nhạc trên Mi Band.')}).catch(e=>st('Không bật được âm thanh: '+e.message))}
+function bandOff(){BM=false;try{AU.pause()}catch(e){}$('bm').textContent='🎧 Bật chế độ vòng (chấm thẻ bằng nút nhạc)';if('mediaSession' in navigator)navigator.mediaSession.metadata=null}
+$('bm').onclick=()=>BM?bandOff():bandOn();
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',()=>load());
+function render(c){if(c&&c.t!==LASTT){LASTT=c.t;PH='q'}CUR=c;const card=$('card'),bt=$('btns');
  if(!c||!c.hz){card.innerHTML='<div class="s">Chưa có thẻ. Đợi thông báo kế tiếp.</div>';bt.classList.add('hide');return}
  const parts=(c.q||'').split('\n');
  card.innerHTML='<div class="q"></div>'+(shown?'<div class="a"></div>':'<button class="main" id="sh">Hiện đáp án</button>');
  card.firstChild.textContent=parts.join('\n');
  if(shown)card.lastChild.textContent=c.a||'';else $('sh').onclick=()=>{shown=true;render(c)};
+ bandShow();
  bt.innerHTML='';bt.classList.toggle('hide',!shown||!!c.done);
  (c.btn||[]).forEach((t,g)=>{const b=document.createElement('button');b.className='g'+g;b.textContent=t;b.onclick=()=>grade(g);bt.appendChild(b)})}
 async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">✔</div><div class="s">Gặp lại sau '+(r.again||'')+'</div>'}catch(e){st('Lỗi gửi: '+e.message)}}
