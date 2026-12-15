@@ -16,6 +16,7 @@ input{font:inherit;width:100%;padding:14px;border-radius:12px;border:0;backgroun
 <div id="setup" class="card hide" style="min-height:0;gap:10px;white-space:normal"></div>
 <div id="card" class="card"><div class="s">Đang tải…</div></div>
 <div id="btns" class="row hide"></div>
+<button id="pl">🔊 Nghe lại</button>
 <button id="reload">Thẻ tiếp / tải lại</button>
 <button id="bm" class="main">🎧 Bật chế độ vòng (chấm thẻ bằng nút nhạc)</button>
 <div class="s">Chế độ vòng: trên màn hình nhạc của Mi Band — ▶︎ = hiện đáp án rồi "Khó"; ⏭ = Nhớ; ⏮ = Quên.</div>
@@ -45,6 +46,11 @@ async function subscribe(ask){try{
  $('setup').classList.add('hide');st('✅ Đã đăng ký thông báo')}catch(e){st('Lỗi đăng ký: '+e.message)}}
 let shown=false;
 // ---- Chế độ vòng: dùng nút nhạc của Mi Band làm nút chấm (Media Session + âm thanh im lặng lặp) ----
+let CTX=null;const PCM={};
+async function spk(hz){if(!hz||!/[㐀-鿿]/.test(hz))return;try{
+ if(!CTX)CTX=new (window.AudioContext||window.webkitAudioContext)();if(CTX.state!=='running')await CTX.resume();
+ let buf=PCM[hz];if(!buf){const r=await fetch((await base())+'tts?t='+encodeURIComponent(hz));if(!r.ok)return;buf=PCM[hz]=await CTX.decodeAudioData(await r.arrayBuffer())}
+ const src=CTX.createBufferSource();src.buffer=buf;src.connect(CTX.destination);src.start()}catch(e){st('Không phát được tiếng: '+e.message)}}
 let NX=null,AU=null,BM=false,PH='q',LASTT=0;
 function silent(){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -54,11 +60,11 @@ function bandShow(){if(!BM)return;const c=CUR;if(!c||!c.hz||c.done){meta('Chờ 
  if(PH==='q')meta(c.q.replace(/\n/g,' '),'▶ xem');else meta(c.a.replace(/\n/g,' '),'⏮Quên ▶Khó ⏭Nhớ ⏭⏭Dễ')}
 async function bandPress(kind){if(!BM)return;try{if(AU&&AU.paused)AU.play().catch(()=>{})}catch(e){}
  const c=CUR;if(!c||!c.hz||c.done)return load();
- if(PH==='q'){if(kind==='mid'){PH='a';shown=true;render(c);bandShow()}return}
+ if(PH==='q'){if(kind==='mid'){PH='a';shown=true;render(c);bandShow();spk(c.hz)}return}
  if(kind==='next'){ // bấm đúp ⏭ = Dễ, bấm một lần = Nhớ (chờ 0,7 giây xem có lần hai không)
   if(NX){clearTimeout(NX);NX=null;await grade(3);PH='q';bandShow()}else NX=setTimeout(async()=>{NX=null;await grade(2);PH='q';bandShow()},700);return}
  const g=kind==='prev'?0:1;await grade(g);PH='q';bandShow()}
-function bandOn(){if(BM)return;AU=new Audio(silent());AU.loop=true;AU.volume=0.05;
+function bandOn(){if(BM)return;try{CTX=CTX||new (window.AudioContext||window.webkitAudioContext)();CTX.resume()}catch(e){}AU=new Audio(silent());AU.loop=true;AU.volume=0.05;
  AU.play().then(()=>{BM=true;PH='q';$('bm').textContent='🎧 Đang bật chế độ vòng (bấm để tắt)';
   const ms=navigator.mediaSession;const set=(n,f)=>{try{ms.setActionHandler(n,f)}catch(e){}};
   const L=(n,k)=>()=>{st('Lệnh từ vòng: '+n+' ('+new Date().toLocaleTimeString()+')');bandPress(k)};
@@ -68,19 +74,19 @@ function bandOn(){if(BM)return;AU=new Audio(silent());AU.loop=true;AU.volume=0.0
 function bandOff(){BM=false;try{AU.pause()}catch(e){}$('bm').textContent='🎧 Bật chế độ vòng (chấm thẻ bằng nút nhạc)';if('mediaSession' in navigator)navigator.mediaSession.metadata=null}
 $('bm').onclick=()=>BM?bandOff():bandOn();
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',()=>load());
-function render(c){if(c&&c.t!==LASTT){LASTT=c.t;PH='q'}CUR=c;const card=$('card'),bt=$('btns');
+function render(c){if(c&&c.t!==LASTT){LASTT=c.t;PH='q';if(BM&&c.hz&&(c.q||'').includes(c.hz))spk(c.hz)}CUR=c;const card=$('card'),bt=$('btns');
  if(!c||!c.hz){card.innerHTML='<div class="s">Chưa có thẻ. Đợi thông báo kế tiếp.</div>';bt.classList.add('hide');return}
  const parts=(c.q||'').split('\n');
  card.innerHTML='<div class="q"></div>'+(shown?'<div class="a"></div>':'<button class="main" id="sh">Hiện đáp án</button>');
  card.firstChild.textContent=parts.join('\n');
- if(shown)card.lastChild.textContent=c.a||'';else $('sh').onclick=()=>{shown=true;render(c)};
+ if(shown)card.lastChild.textContent=c.a||'';else $('sh').onclick=()=>{shown=true;render(c);spk(c.hz)};
  bandShow();
  bt.innerHTML='';bt.classList.toggle('hide',!shown||!!c.done);
  (c.btn||[]).forEach((t,g)=>{const b=document.createElement('button');b.className='g'+g;b.textContent=t;b.onclick=()=>grade(g);bt.appendChild(b)})}
 async function grade(g){try{const r=await api('band-grade',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hz:CUR.hz,g})});CUR.done=true;shown=false;PH='q';$('btns').classList.add('hide');await nextCard('✔ Gặp lại sau '+(r.again||''))}catch(e){st('Lỗi gửi: '+e.message)}}
 async function nextCard(msg){try{const c=await api('band-next');if(c.none){CUR=null;$('btns').classList.add('hide');$('card').innerHTML='<div class="q">🎉</div><div class="s"></div>';$('card').lastChild.textContent=c.msg;st(msg||'');if(BM)meta('Hết thẻ',c.msg);return}shown=false;render(c);st(msg||'')}catch(e){st('Lỗi lấy thẻ: '+e.message)}}
 async function load(){if(!TOK)return;try{const c=await api('band-card');if(!c.hz||c.done){await nextCard();return}if(!CUR||CUR.hz!==c.hz)shown=false;render(c);st('')}catch(e){st('Máy chủ đang tắt hoặc link tunnel đã đổi ('+e.message+')')}}
-$('reload').onclick=()=>nextCard();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+$('reload').onclick=()=>nextCard();$('pl').onclick=()=>CUR&&spk(CUR.hz);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('band-sw.js').catch(()=>{});
 setup();load();
 </script></body></html>
