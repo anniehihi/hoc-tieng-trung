@@ -79,7 +79,7 @@ window.Farm = (function () {
   const wilted = p => dd(p.due, H.today) >= 3;
   const chapterOf = k => CH.findIndex(c => c.who === k && !F().st.done[c.u]);
   const knows = k => CH.some(c => c.who === k && F().st.done[c.u]);
-  function xp(n) { const f = F(), t = H.today, room = XP_CAP - (f.xp[t] || 0), v = Math.min(n, Math.max(0, room)); if (v > 0) { f.xp[t] = (f.xp[t] || 0) + v; try { H.addXP(v, 'game'); } catch (e) { } } }
+  function xp(n) { const f = F(), t = H.today, room = XP_CAP - (f.xp[t] || 0), v = Math.min(n, Math.max(0, room)); if (v > 0) { f.xp[t] = (f.xp[t] || 0) + v; try { H.addXP(v, 'game'); } catch (e) { } } try { const tu = H.S.tutor = H.S.tutor || {}; tu.days = tu.days || {}; tu.days[t] = 1; } catch (e) { } } // chơi game = đã học hôm nay (hoc_remind đọc tutor.days)
   function sentences() { const out = []; CH.filter(c => F().st.done[c.u]).forEach(c => ((UNIT(c.u) || {}).s || []).forEach(s => { const [hz, py, vi] = s.split('|'); out.push({ hz: hz.replace(/\//g, ''), py, vi }); })); return out; }
   function tick() {
     const f = F(), t = H.today;
