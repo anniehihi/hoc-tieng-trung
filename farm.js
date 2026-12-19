@@ -11,6 +11,10 @@ window.Farm = (function () {
   const TS = 16, MW = 58, MH = 30, XP_CAP = 40, PART = 8, DAY0 = 360, DAYEND = 1560, EN_MAX = 120, CAN_MAX = 40, SEC10 = 6;
   const SEASONS = [['春', 'Xuân', 'chūn'], ['夏', 'Hạ', 'xià'], ['秋', 'Thu', 'qiū'], ['冬', 'Đông', 'dōng']];
   const WD = [['一', 'Thứ hai'], ['二', 'Thứ ba'], ['三', 'Thứ tư'], ['四', 'Thứ năm'], ['五', 'Thứ sáu'], ['六', 'Thứ bảy'], ['日', 'Chủ nhật']];
+  const XMAS = (() => { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); })(), XYEAR = (() => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); })();
+  const XDAY = (() => { const d = new Date(); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); })();
+  const WIN = [], LAN = [], EAVE = [], CHIM = [], FX = [], CRE = [], SNOWF = [];
+  let CUT = null, ARR = null, BUS = null, FADE = 0, smokeT = 0, stepT = 0;
   const NUM = [['零', 'líng'], ['一', 'yī'], ['两', 'liǎng'], ['三', 'sān'], ['四', 'sì'], ['五', 'wǔ']];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hn = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
@@ -53,7 +57,13 @@ window.Farm = (function () {
   [['mogu', '蘑菇', 'mógu', 'nấm', 40, 'mush', '#d62828', [0, 2]], ['yecai', '野菜', 'yěcài', 'rau dại', 30, 'leaf', '#55a630', [0, 1, 2]],
    ['yehua', '野花', 'yěhuā', 'hoa dại', 30, 'flower', '#ff6b9a', [0, 1]], ['songguo', '松果', 'sōngguǒ', 'quả thông', 25, 'cone', '#8d5524', [2, 3]]]
     .forEach(([id, hz, py, vi, sell, shape, col, se]) => def(id, hz, py, vi, { fg: 1, sell, shape, col, seasons: se, food: Math.round(sell * .5) }));
+  def('pingguo', '苹果', 'píngguǒ', 'quả táo', { sell: 40, food: 30, shape: 'round', col: '#d62828' });
+  def('tang', '糖', 'táng', 'kẹo', { sell: 20, food: 15, shape: 'candy', col: '#e53935' });
   const BAD = ['shitou', 'cao', 'mutou'];
+  const XLINES = [['圣诞节快到了！', 'Shèngdànjié kuài dào le', 'Sắp tới Giáng sinh rồi!'], ['你喜欢下雪吗？', 'nǐ xǐhuan xià xuě ma', 'Cháu có thích tuyết rơi không?'], ['外面很冷。', 'wàimiàn hěn lěng', 'Bên ngoài lạnh lắm.'],
+    ['你看，那是圣诞树！', 'nǐ kàn, nà shì Shèngdànshù', 'Nhìn kìa, đó là cây thông Noel!'], ['圣诞老人会来吗？', 'Shèngdàn lǎorén huì lái ma', 'Ông già Noel có tới không nhỉ?'], ['我们一起堆雪人吧！', 'wǒmen yìqǐ duī xuěrén ba', 'Mình cùng đắp người tuyết đi!']];
+  const XWORDS = [['圣诞节', 'Shèngdànjié', 'lễ Giáng sinh'], ['圣诞快乐', 'Shèngdàn kuàilè', 'Giáng sinh vui vẻ'], ['圣诞树', 'Shèngdànshù', 'cây thông Noel'], ['圣诞老人', 'Shèngdàn lǎorén', 'ông già Noel'],
+    ['礼物', 'lǐwù', 'quà'], ['雪', 'xuě', 'tuyết'], ['下雪', 'xià xuě', 'tuyết rơi'], ['雪人', 'xuěrén', 'người tuyết'], ['平安夜', "Píng'ānyè", 'đêm Giáng sinh 24/12'], ['平安果', "píng'ānguǒ", 'quả bình an (táo tặng đêm 24/12)'], ['新年快乐', 'xīnnián kuàilè', 'chúc mừng năm mới']];
 
   /* ---------- dân làng & bài học ---------- */
   const NPCS = {
@@ -174,6 +184,7 @@ window.Farm = (function () {
       case 'corn': ell(8, 8, 3, 6, col); p(3, 9, 3, 6, '#55a630'); p(10, 9, 3, 6, '#55a630'); p(7, 4, 1, 1, '#e0a800'); p(8, 7, 1, 1, '#e0a800'); break;
       case 'mush': p(6, 9, 4, 5, '#f1e4c8'); c.fillStyle = col; c.beginPath(); c.arc(8, 9, 6, Math.PI, 0); c.fill(); p(5, 6, 2, 1, '#fff'); p(9, 5, 2, 1, '#fff'); break;
       case 'flower': p(7, 9, 2, 6, '#3d8f2f'); [[5, 6], [11, 6], [8, 3], [8, 9]].forEach(([x, y]) => ell(x, y, 2.5, 2.5, col)); ell(8, 6, 2, 2, '#ffd23f'); break;
+      case 'candy': p(9, 5, 2, 10, '#fff'); p(5, 3, 5, 2, '#fff'); p(4, 4, 2, 3, '#fff'); [6, 9, 12].forEach(y => p(9, y, 2, 1, col)); p(6, 3, 1, 2, col); p(4, 5, 2, 1, col); break;
       case 'cone': ell(8, 9, 4, 6, col); for (let i = 5; i < 15; i += 3) p(5, i, 6, 1, '#5d3a1a'); break;
       default: ell(8, 8, 5, 5, col);
     }
@@ -193,6 +204,7 @@ window.Farm = (function () {
     rect(4, 14, 8, 18, 'w'); set(4, 14, 'g'); set(8, 18, 'g'); set(4, 18, 'g'); set(8, 14, 'g');
     rect(23, 3, 27, 7, 'B'); rect(29, 3, 33, 7, 'B'); rect(35, 3, 39, 7, 'B'); rect(41, 3, 47, 7, 'B');
     [23, 29, 35, 41, 47].forEach(x => rect(x, 15, x + 4, 18, 'B'));
+    if (XMAS) { set(34, 13, 'X'); set(3, 8, 'N'); }
     set(9, 6, 'S'); set(28, 8, 'Q'); set(40, 8, 'm'); set(53, 8, 'Z'); set(51, 7, 'b'); set(22, 13, 'b');
     [[21, 4], [21, 7], [52, 4], [54, 6], [22, 22], [30, 24], [40, 23], [50, 21], [33, 21], [17, 18], [3, 9], [3, 12], [28, 13], [46, 21], [53, 16], [55, 20]].forEach(([x, y]) => set(x, y, 't'));
     [[14, 22], [26, 21], [44, 22], [37, 20]].forEach(([x, y]) => set(x, y, 'r'));
@@ -201,7 +213,7 @@ window.Farm = (function () {
   }
   const tile = (x, y) => (MAP[y] && MAP[y][x]) || 't';
   const tillable = (x, y) => x >= 3 && x <= 19 && y >= 3 && y <= 19 && tile(x, y) === 'g';
-  const solid = (x, y) => { const t = tile(x, y); if (t === 'G') return !F().st.unlock.farm; if (F().obj && F().obj[K(x, y)]) return true; return /[tfhBwmbrZSQ]/.test(t); };
+  const solid = (x, y) => { const t = tile(x, y); if (t === 'G') return !F().st.unlock.farm; if (F().obj && F().obj[K(x, y)]) return true; return /[tfhBwmbrZSQXN]/.test(t); };
 
   function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   function genDebris(f, n, first) {
@@ -236,6 +248,11 @@ window.Farm = (function () {
       const X = x * TS, Y = y * TS, t = tile(x, y);
       px(X, Y, TS, TS, (x + y) % 2 ? '#78c257' : '#73bd52');
       for (let i = 0; i < 3; i++) px(X + Math.floor(R() * 15), Y + Math.floor(R() * 14), 1, 2, '#5fa743');
+      const sv = Math.sin(x * .33) + Math.sin(y * .41 + x * .13) + Math.sin((x - y) * .21 + 1), snowy = XMAS && t !== 'w' && t !== 'p' && sv > -.9;
+      if (snowy) { px(X, Y, TS, TS, '#edf3f8'); for (let i = 0; i < 4; i++) px(X + Math.floor(R() * 15), Y + Math.floor(R() * 15), 2, 1, '#d9e5ee'); if (R() < .5) px(X + Math.floor(R() * 13), Y + 6 + Math.floor(R() * 8), 1, 2, '#7fb36a'); }
+      else if (XMAS && t === 'g') for (let i = 0; i < 3; i++) px(X + Math.floor(R() * 15), Y + Math.floor(R() * 15), 1, 1, '#ffffff');
+      if (XMAS && t === 'p') for (let i = 0; i < 2; i++) px(X + Math.floor(R() * 14), Y + Math.floor(R() * 14), 2, 1, '#f3eee4');
+      if (t === 'N') { c.fillStyle = '#fbfdff'; c.beginPath(); c.arc(X + 8, Y + 11, 5.5, 0, 7); c.fill(); c.beginPath(); c.arc(X + 8, Y + 4, 4, 0, 7); c.fill(); px(X + 6, Y + 3, 1, 1, '#222'); px(X + 9, Y + 3, 1, 1, '#222'); px(X + 8, Y + 4, 3, 1, '#ff8a1f'); px(X + 4, Y + 7, 8, 2, '#e53935'); px(X + 10, Y + 8, 2, 4, '#e53935'); px(X + 5, Y - 1, 6, 2, '#222'); px(X + 6, Y - 4, 4, 3, '#222'); px(X + 8, Y + 10, 1, 1, '#222'); px(X + 8, Y + 13, 1, 1, '#222'); }
       if (t === 'p') { px(X, Y, TS, TS, '#d8b47a'); for (let i = 0; i < 3; i++) px(X + Math.floor(R() * 14), Y + Math.floor(R() * 14), 2, 1, '#c29b62'); }
       if (t === 'w') { px(X, Y, TS, TS, '#4c9fe0'); px(X + 2 + Math.floor(R() * 8), Y + 4 + Math.floor(R() * 8), 5, 1, '#8cc8f5'); }
       if (t === 'x') for (let i = 0; i < 4; i++) { const fx = X + 2 + Math.floor(R() * 11), fy = Y + 2 + Math.floor(R() * 11); px(fx, fy, 2, 2, ['#ff6b9a', '#ffd23f', '#ffffff', '#b388ff'][i]); px(fx, fy + 2, 1, 2, '#3d8f2f'); }
@@ -247,26 +264,31 @@ window.Farm = (function () {
       if (t === 'S') { px(X + 1, Y + 5, 14, 10, '#9c6b3c'); px(X + 1, Y + 3, 14, 3, '#b8834f'); px(X + 1, Y + 9, 14, 1, '#6e4422'); px(X + 6, Y + 4, 4, 1, '#ffd23f'); }
       if (t === 'Q') { px(X + 2, Y + 4, 2, 11, '#6e4422'); px(X + 12, Y + 4, 2, 11, '#6e4422'); px(X, Y + 1, 16, 10, '#a0663a'); px(X + 2, Y + 3, 5, 6, '#fff8e6'); px(X + 9, Y + 3, 5, 5, '#fff8e6'); px(X + 3, Y + 5, 3, 1, '#999'); px(X + 10, Y + 5, 3, 1, '#999'); }
     }
-    const house = (x0, y0, w, h, roof, wall, sign) => {
+    const house = (x0, y0, w, h, roof, wall, sign, chim) => {
       const X = x0 * TS, Y = y0 * TS, W = w * TS, Hh = h * TS;
       px(X + 2, Y + Hh * .42, W - 4, Hh * .58, wall);
       for (let i = 0; i < W - 4; i += 6) px(X + 2 + i, Y + Hh * .42, 1, Hh * .58, 'rgba(0,0,0,.06)');
+      if (chim) { px(X + W - 16, Y - 6, 6, 12, '#7a4a3a'); px(X + W - 17, Y - 7, 8, 2, '#5a3428'); CHIM.push([X + W - 13, Y - 8]); if (XMAS) px(X + W - 17, Y - 9, 8, 2, '#f4f8ff'); }
       c.fillStyle = roof; c.beginPath(); c.moveTo(X - 3, Y + Hh * .46); c.lineTo(X + 6, Y + 2); c.lineTo(X + W - 6, Y + 2); c.lineTo(X + W + 3, Y + Hh * .46); c.closePath(); c.fill();
       c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(X - 3, Y + Hh * .46 - 3, W + 6, 3);
       c.fillStyle = 'rgba(255,255,255,.16)'; for (let i = 8; i < W - 8; i += 7) c.fillRect(X + i, Y + 4, 2, Hh * .4);
+      if (XMAS) { c.fillStyle = '#f4f8ff'; c.beginPath(); c.moveTo(X + 3, Y + 9); c.lineTo(X + 6, Y + 1); c.lineTo(X + W - 6, Y + 1); c.lineTo(X + W - 3, Y + 9); c.closePath(); c.fill(); for (let i = 4; i < W - 4; i += 5) px(X + i, Y + 9, 3, 2 + (i % 3), '#f4f8ff'); }
+      for (let i = 0; i <= W + 2; i += 6) EAVE.push([X - 2 + i, Y + Hh * .46 - 1]);
+      WIN.push([X + 13, Y + Hh * .58 + 5], [X + W - 13, Y + Hh * .58 + 5]);
       const dx = X + W / 2 - 6; px(dx, Y + Hh - 18, 12, 18, '#6b3f1f'); px(dx + 9, Y + Hh - 10, 2, 2, '#ffd23f');
       px(X + 7, Y + Hh * .58, 12, 10, '#bfe6ff'); px(X + 12, Y + Hh * .58, 2, 10, '#7a5230'); px(X + W - 19, Y + Hh * .58, 12, 10, '#bfe6ff'); px(X + W - 14, Y + Hh * .58, 2, 10, '#7a5230');
       if (sign) { px(X + W / 2 - 15, Y + Hh * .26, 30, 12, '#7a1f1f'); px(X + W / 2 - 14, Y + Hh * .26 + 1, 28, 10, '#b3261e'); c.fillStyle = '#ffd23f'; c.font = 'bold 9px "Noto Serif SC",serif'; c.textAlign = 'center'; c.fillText(sign, X + W / 2, Y + Hh * .26 + 9); }
-      [[X + 4, Y + Hh * .5], [X + W - 8, Y + Hh * .5]].forEach(([a, b]) => { px(a + 1, b - 3, 1, 3, '#333'); c.fillStyle = '#e63946'; c.beginPath(); c.ellipse(a + 1.5, b + 2, 3, 3.5, 0, 0, 7); c.fill(); px(a, b + 5, 3, 1, '#ffd23f'); });
+      [[X + 4, Y + Hh * .5], [X + W - 8, Y + Hh * .5]].forEach(([a, b]) => { LAN.push([a + 1.5, b + 2]); px(a + 1, b - 3, 1, 3, '#333'); c.fillStyle = '#e63946'; c.beginPath(); c.ellipse(a + 1.5, b + 2, 3, 3.5, 0, 0, 7); c.fill(); px(a, b + 5, 3, 1, '#ffd23f'); });
     };
-    house(4, 3, 5, 4, '#7a3b2e', '#e9d8b4', '家');
-    house(23, 3, 5, 5, '#5c4033', '#efe2c6', '村长'); house(29, 3, 5, 5, '#3f8f5a', '#f6ead0', '商店'); house(35, 3, 5, 5, '#2f6db5', '#eef2f6', '邮局'); house(41, 3, 7, 5, '#b5483b', '#f4ecd8', '学校');
-    house(23, 15, 5, 4, '#2a9d8f', '#efe2c6', '茶馆'); house(29, 15, 5, 4, '#d17b2f', '#f6ead0', '包子'); house(35, 15, 5, 4, '#55a630', '#f6ead0', '水果'); house(41, 15, 5, 4, '#6c757d', '#eef2f6', '银行'); house(47, 15, 5, 4, '#8d6e63', '#f4ecd8', '药店');
+    house(4, 3, 5, 4, '#7a3b2e', '#e9d8b4', '家', 1);
+    house(23, 3, 5, 5, '#5c4033', '#efe2c6', '村长', 1); house(29, 3, 5, 5, '#3f8f5a', '#f6ead0', '商店'); house(35, 3, 5, 5, '#2f6db5', '#eef2f6', '邮局'); house(41, 3, 7, 5, '#b5483b', '#f4ecd8', '学校');
+    house(23, 15, 5, 4, '#2a9d8f', '#efe2c6', '茶馆', 1); house(29, 15, 5, 4, '#d17b2f', '#f6ead0', '包子', 1); house(35, 15, 5, 4, '#55a630', '#f6ead0', '水果'); house(41, 15, 5, 4, '#6c757d', '#eef2f6', '银行'); house(47, 15, 5, 4, '#8d6e63', '#f4ecd8', '药店');
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (tile(x, y) === 't') {
       const X = x * TS, Y = y * TS; px(X + 6, Y + 9, 4, 7, '#6e4422');
       c.fillStyle = '#2f7d32'; c.beginPath(); c.arc(X + 8, Y + 6, 8, 0, 7); c.fill();
       c.fillStyle = '#3d9a40'; c.beginPath(); c.arc(X + 6, Y + 4, 5, 0, 7); c.fill();
       c.fillStyle = '#57b65a'; c.fillRect(X + 4, Y + 1, 3, 2);
+      if (XMAS) { c.fillStyle = '#f4f8ff'; c.beginPath(); c.arc(X + 7, Y + 1, 5, Math.PI, 0); c.fill(); c.fillRect(X + 1, Y + 5, 3, 1); c.fillRect(X + 11, Y + 4, 3, 1); }
     }
   }
 
@@ -288,7 +310,9 @@ window.Farm = (function () {
       if (o.dir === 'l') { px(5, 4, 1, 2, '#2b1a0e'); px(10, 2, 3, 5, hair); }
       if (o.dir === 'r') { px(10, 4, 1, 2, '#2b1a0e'); px(3, 2, 3, 5, hair); }
     }
-    if (isP) { px(0, 6, 3, 6, '#3d6b3d'); px(2, -1, 12, 2, '#e8c66a'); px(4, -3, 8, 2, '#e8c66a'); px(4, -1, 8, 1, '#c0473a'); }
+    if (isP) px(0, 6, 3, 6, '#3d6b3d');
+    if (XMAS) { px(4, -3, 8, 3, '#d62828'); px(6, -5, 6, 2, '#d62828'); px(10, -6, 3, 2, '#d62828'); px(12, -6, 2, 2, '#fff'); px(3, -1, 10, 2, '#fff'); }
+    else if (isP) { px(2, -1, 12, 2, '#e8c66a'); px(4, -3, 8, 2, '#e8c66a'); px(4, -1, 8, 1, '#c0473a'); }
   }
   function drawCrop(c, k, cr) {
     const [x, y] = k.split(',').map(Number), X = x * TS, Y = y * TS, it = IT[cr.id], fr = cr.d / it.days;
@@ -315,6 +339,139 @@ window.Farm = (function () {
   }
   function pop(id, pre) { const it = IT[id]; if (!it) return; FLOATS.push({ t: (pre || '') + it.hz + ' ' + it.py, s: it.vi, x: P.x, y: P.y - 1.3, life: 2 }); say(it.hz); }
 
+  /* ---------- âm thanh (tự tổng hợp) ---------- */
+  const AU = { ctx: null, master: null, t: 0, i: 0, bar: 0, song: 'pe', timer: 0 };
+  function au() { if (AU.ctx) return AU.ctx; try { const C = window.AudioContext || window.webkitAudioContext; AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.gain.value = .55; AU.master.connect(AU.ctx.destination); } catch (e) { } return AU.ctx; }
+  function tone(fq, t, d, type, vol) { const c = AU.ctx, o = c.createOscillator(), gn = c.createGain(); o.type = type || 'triangle'; o.frequency.value = fq; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol, t + .015); gn.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(gn); gn.connect(AU.master); o.start(t); o.stop(t + d + .05); }
+  function noise(t, d, fq, vol) { const c = AU.ctx, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n); const sr = c.createBufferSource(), fl = c.createBiquadFilter(), gn = c.createGain(); sr.buffer = b; fl.type = 'bandpass'; fl.frequency.value = fq; gn.gain.value = vol; sr.connect(fl); fl.connect(gn); gn.connect(AU.master); sr.start(t); }
+  const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+  function snd(k) {
+    const c = au(); if (!c || F().snd === 0) return; if (c.state === 'suspended') c.resume(); const t = c.currentTime;
+    try {
+      if (k === 'till') { noise(t, .18, 420, .6); tone(95, t, .15, 'sine', .3); }
+      else if (k === 'water') { noise(t, .4, 1900, .3); tone(1200, t + .05, .08, 'sine', .04); }
+      else if (k === 'chop') { tone(170, t, .09, 'square', .1); noise(t, .1, 900, .5); }
+      else if (k === 'stone') { tone(880, t, .12, 'square', .06); tone(1320, t + .02, .12, 'triangle', .06); noise(t, .08, 2600, .35); }
+      else if (k === 'cut') { noise(t, .14, 3200, .35); }
+      else if (k === 'pop') { tone(660, t, .08, 'sine', .16); tone(990, t + .06, .14, 'sine', .16); }
+      else if (k === 'coin') { tone(1320, t, .08, 'square', .05); tone(1760, t + .07, .25, 'square', .05); }
+      else if (k === 'plant') { tone(520, t, .07, 'sine', .1); noise(t, .08, 600, .25); }
+      else if (k === 'bell') { [0, .12, .24].forEach((d, i) => bell(mf([79, 83, 86][i]), t + d, .6)); }
+    } catch (e) { }
+  }
+  function bell(fq, t, d) { tone(fq, t, Math.min(1.4, d + .5), 'sine', .07); tone(fq * 2.01, t, .45, 'sine', .022); tone(fq * 3, t, .2, 'sine', .01); }
+  // Jingle Bells (J. Pierpont 1857, phạm vi công cộng): [nốt MIDI, số phách]
+  const JB = [[64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, .5], [64, 4], [65, 1], [65, 1], [65, 1.5], [65, .5], [65, 1], [64, 1], [64, 1], [64, .5], [64, .5], [64, 1], [62, 1], [62, 1], [64, 1], [62, 2], [67, 2],
+    [64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, .5], [64, 4], [65, 1], [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 1], [64, .5], [64, .5], [67, 1], [67, 1], [65, 1], [62, 1], [60, 4]];
+  const PENTA = [0, 2, 4, 7, 9];
+  function musicStart() { const c = au(); if (!c) return; if (c.state === 'suspended') c.resume(); if (AU.timer) return; AU.t = c.currentTime + .3; AU.i = 0; AU.bar = 0; AU.song = XMAS ? 'jb' : 'pe'; AU.timer = setInterval(musicTick, 120); }
+  function musicStop() { clearInterval(AU.timer); AU.timer = 0; }
+  function musicTick() {
+    const c = AU.ctx; if (!c) return; if (F().music === 0 || document.hidden) { AU.t = c.currentTime + .2; return; }
+    let guard = 0;
+    while (AU.t < c.currentTime + .4 && guard++ < 40) {
+      if (AU.song === 'jb') {
+        const beat = 60 / 138, [m, d] = JB[AU.i]; bell(mf(m + 12), AU.t, d * beat);
+        if ([0, 3, 6, 11, 16, 21, 26, 29, 32, 37, 42, 47].includes(AU.i)) tone(mf([48, 48, 48, 53, 53, 55, 48, 48, 48, 53, 55, 48][[0, 3, 6, 11, 16, 21, 26, 29, 32, 37, 42, 47].indexOf(AU.i)]), AU.t, beat * 2.5, 'sine', .05);
+        AU.t += d * beat; AU.i++; if (AU.i >= JB.length) { AU.i = 0; AU.song = 'pe'; AU.bar = 0; AU.t += beat * 4; }
+      } else {
+        const beat = 60 / 80, ch = [0, 9, 5, 7][AU.bar % 4], root = 48 + ch, Rn = rnd(hn('b' + (AU.bar % 8)));
+        tone(mf(root), AU.t, beat * 3.6, 'sine', .055); tone(mf(root + 7), AU.t + beat * 2, beat * 1.8, 'sine', .03);
+        for (let i = 0; i < 8; i++) if (Rn() < .55) { const p = PENTA[Math.floor(Rn() * 5)] + 72 + (Rn() < .3 ? -12 : 0); (XMAS ? bell : (fq, t, d) => tone(fq, t, d, 'triangle', .04))(mf(p), AU.t + i * beat / 2, beat * (Rn() < .3 ? 1.2 : .6)); }
+        AU.t += beat * 4; AU.bar++; if (XMAS && AU.bar >= 16) { AU.song = 'jb'; AU.i = 0; AU.bar = 0; AU.t += beat; }
+      }
+    }
+  }
+
+  /* ---------- hạt bay, sinh vật ---------- */
+  function burst(x, y, col, n, o) { o = o || {}; for (let i = 0; i < n; i++) FX.push({ x: x * TS, y: y * TS, vx: (Math.random() - .5) * (o.sp || 70), vy: -Math.random() * (o.up || 70) - 10, g: o.g == null ? 230 : o.g, life: o.life || .6, max: o.life || .6, col: Array.isArray(col) ? col[i % col.length] : col, s: o.s || 2 }); }
+  function arcPop(id, x, y) { FX.push({ icon: id, x: x * TS, y: y * TS, vx: (P.x - x) * 30, vy: -110, g: 300, life: .75, max: .75 }); }
+  function initCre() {
+    CRE.length = 0;
+    for (let i = 0; i < 3; i++) CRE.push({ k: 'hen', x: 30 + i * 7, y: 13, vx: 0, vy: 0, t: 0, pen: [23.5, 12.2, 52.5, 14.4], col: i === 1 ? '#c98b4a' : '#fff' });
+    for (let i = 0; i < 6; i++) CRE.push({ k: 'bf', x: 5 + Math.random() * 45, y: 4 + Math.random() * 20, a: Math.random() * 7, col: ['#fff', '#ffd23f', '#ff9ad5', '#9ad0ff'][i % 4] });
+    for (let i = 0; i < 16; i++) CRE.push({ k: 'ff', x: 3 + Math.random() * 50, y: 12 + Math.random() * 12, a: Math.random() * 7 });
+    CRE.push({ k: 'bird', x: -9, y: 6, t: 6, n: 3 });
+  }
+  function stepCre(dt) {
+    CRE.forEach(c => {
+      if (c.k === 'hen') {
+        c.t -= dt; if (c.t < 0) { c.t = 1 + Math.random() * 3; const an = Math.random() * 7; c.vx = Math.cos(an) * .8; c.vy = Math.sin(an) * .5; if (Math.random() < .5) c.vx = c.vy = 0; }
+        if (Math.hypot(P.x - c.x, P.y - c.y) < 1.2) { const d = Math.hypot(c.x - P.x, c.y - P.y) || 1; c.vx = (c.x - P.x) / d * 3; c.vy = (c.y - P.y) / d * 2; c.t = .4; }
+        const nx = c.x + c.vx * dt, ny = c.y + c.vy * dt; if (nx > c.pen[0] && nx < c.pen[2] && ny > c.pen[1] && ny < c.pen[3] && !blocked(nx, ny)) { c.x = nx; c.y = ny; } else c.t = 0;
+      } else if (c.k === 'bf') { c.a += (Math.random() - .5) * 5 * dt; c.x += Math.cos(c.a) * 1.1 * dt; c.y += Math.sin(c.a) * .8 * dt; if (c.x < 3 || c.x > 54 || c.y < 3 || c.y > 26) c.a += Math.PI; }
+      else if (c.k === 'ff') { c.a += dt; c.x += Math.cos(c.a * .7) * .3 * dt; c.y += Math.sin(c.a) * .3 * dt; }
+      else if (c.k === 'bird') {
+        if (c.t > 0) { c.t -= dt; if (c.t <= 0) { c.x = camX / TS - 3; c.y = camY / TS + 1 + Math.random() * 4; c.n = 3 + Math.floor(Math.random() * 3); } }
+        else { c.x += 4.5 * dt; c.y -= .3 * dt; if (c.x > camX / TS + 45) c.t = 10 + Math.random() * 15; }
+      }
+    });
+    for (let i = FX.length - 1; i >= 0; i--) { const p = FX[i]; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) FX.splice(i, 1); }
+    smokeT -= dt; if (smokeT < 0) { smokeT = .5; CHIM.forEach(([x, y]) => FX.push({ x, y, vx: 3 + Math.random() * 4, vy: -10, g: -1.5, life: 2.8, max: 2.8, col: '#e4e4ea', s: 3, smoke: 1 })); }
+    SNOWF.forEach(p => { p.y += p.v * dt; p.x += Math.sin(p.y / 30 + p.p) * 12 * dt; if (p.y > innerHeight + 4) { p.y = -4; p.x = Math.random() * innerWidth; } });
+  }
+  const TREE_ORN = [[-9, -8], [6, -9], [-2, -12], [7, -17], [-6, -18], [1, -21], [-3, -27], [3, -28], [-11, -7], [10, -7], [0, -15]];
+  function drawTree(c, now) {
+    const X = 34 * TS + 8, Y = 13 * TS + 15, px = (a, b, w, h, cl) => { c.fillStyle = cl; c.fillRect(a, b, w, h); };
+    px(X - 3, Y - 7, 6, 7, '#6e4422');
+    [[Y - 6, 15, 13], [Y - 15, 12, 12], [Y - 24, 9, 11]].forEach(([b, w, h]) => { c.fillStyle = '#1f6f3a'; c.beginPath(); c.moveTo(X - w, b); c.lineTo(X, b - h); c.lineTo(X + w, b); c.closePath(); c.fill(); c.fillStyle = '#2f8f4a'; c.beginPath(); c.moveTo(X - 2, b - h + 3); c.lineTo(X - w + 4, b - 1); c.lineTo(X - 2, b - 1); c.fill(); px(X - w + 2, b - 2, w * 2 - 4, 2, '#f4f8ff'); });
+    TREE_ORN.forEach(([dx, dy], i) => px(X + dx - 1, Y + dy - 1, 2, 2, ['#ff3b30', '#ffd23f', '#4aa8ff', '#ff9ad5'][(i + Math.floor(now / 500)) % 4]));
+    star(c, X, Y - 37, 4.5, '#ffd23f');
+    [[X - 17, Y - 5, '#e53935', '#ffd23f'], [X + 9, Y - 4, '#2f80ed', '#fff'], [X - 7, Y - 2, '#2e9d4a', '#e53935']].forEach(([gx, gy, a, b]) => { px(gx, gy, 8, 6, a); px(gx + 3, gy, 2, 6, b); px(gx, gy + 2, 8, 1, b); px(gx + 2, gy - 2, 4, 2, b); });
+  }
+  function star(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
+  function drawBus(c) { const X = BUS.x * TS - 24, Y = 10.25 * TS - 18, px = (a, b, w, h, cl) => { c.fillStyle = cl; c.fillRect(X + a, Y + b, w, h); }; px(0, 2, 48, 16, '#1f8a70'); px(0, 2, 48, 3, '#26a383'); for (let i = 4; i < 42; i += 8) px(i, 6, 6, 5, '#bfe6ff'); px(42, 6, 5, 8, '#bfe6ff'); px(0, 14, 48, 2, '#14634f'); if (XMAS) px(2, 0, 44, 3, '#f4f8ff'); c.fillStyle = '#222'; [8, 38].forEach(a => { c.beginPath(); c.arc(X + a, Y + 18, 3.5, 0, 7); c.fill(); }); px(46, 12, 2, 2, '#ffd23f'); }
+
+  /* ---------- phim mở đầu ---------- */
+  const CUTS = ['Hà Nội, một tối tháng Mười Hai. Ngày nào cũng như ngày nào: deadline, kẹt xe, mưa phùn…',
+    'Rồi bạn thấy một tấm ảnh: ngôi làng nhỏ giữa núi tuyết ở Trung Quốc, tên là 青山村 (Thanh Sơn). Làng đang tìm người trông giúp một mảnh ruộng bỏ hoang. Chỉ có một vấn đề: bạn không biết một chữ tiếng Trung nào.',
+    'Vài hôm sau, bạn ngồi trên chuyến xe khách lắc lư qua những con đèo phủ tuyết. Một cuộc sống mới đang chờ ở cuối đường…'];
+  function playCut() {
+    const d = document.createElement('div'); d.className = 'fw-cut'; d.innerHTML = '<canvas></canvas><div class="cap"></div><div class="tap">chạm để tiếp ▸</div><button class="skip" data-k="cutskip">Bỏ qua ⏭</button>'; el.appendChild(d);
+    CUT = { d, c: d.querySelector('canvas'), cap: d.querySelector('.cap'), sc: 0, n: 0, t: 0 }; modalOpen = true;
+    d.addEventListener('pointerdown', e => { if (e.target.closest('.skip')) return; e.stopPropagation(); cutNext(); });
+    const r = CUT.c, dpr = Math.min(2, window.devicePixelRatio || 1); r.width = innerWidth * dpr; r.height = innerHeight * dpr;
+  }
+  function cutNext() { const t = CUTS[CUT.sc]; if (CUT.n < t.length) { CUT.n = t.length; CUT.cap.textContent = t; return; } CUT.sc++; CUT.n = 0; CUT.t = 0; if (CUT.sc >= CUTS.length) cutEnd(); }
+  function cutEnd() {
+    if (!CUT) return; CUT.d.remove(); CUT = null; modalOpen = false; const f = F(); f.cutSeen = 1; H.save();
+    FADE = 1; NPC.wang.x = 46.5; NPC.wang.y = 11.6; ARR = 1; BUS = { x: 51.5, t: 0 }; P.x = 53.5; P.y = 11.7; P.dir = 'l';
+  }
+  function drawCut(now, dt) {
+    const C = CUT, x = C.c.getContext('2d'), W = C.c.width, Hh = C.c.height, k = W / 480, h = Hh / k, t = (C.t += dt), txt = CUTS[C.sc];
+    if (C.n < txt.length) { C.n = Math.min(txt.length, C.n + dt * 34); C.cap.textContent = txt.slice(0, Math.floor(C.n)); }
+    const R = rnd(11 + C.sc), p = (a, b, w, hh, cl) => { x.fillStyle = cl; x.fillRect(a, b, w, hh); };
+    x.setTransform(k, 0, 0, k, 0, 0);
+    const grad = (a, b) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); x.fillStyle = gr; x.fillRect(0, 0, 480, h); };
+    if (C.sc === 0) {
+      grad('#0b1026', '#2b2f5a'); x.fillStyle = '#f5f1d6'; x.beginPath(); x.arc(400, 40, 14, 0, 7); x.fill();
+      for (let bx = -10, i = 0; bx < 490; i++) { const w = 30 + R() * 34, hh = 70 + R() * 150; p(bx, h - 40 - hh, w, hh, i % 2 ? '#141a30' : '#1a2140'); for (let wy = h - 36 - hh + 6; wy < h - 48; wy += 10) for (let wx = bx + 4; wx < bx + w - 6; wx += 8) if (R() < .4 && ((Math.floor(t * 1.5) + wx + wy) % 23)) p(wx, wy, 4, 5, '#ffd77a'); bx += w + 2; }
+      p(0, h - 40, 480, 40, '#1a1a22'); for (let i = 0; i < 480; i += 30) p((i - t * 60) % 480 + 480 * ((i - t * 60) % 480 < 0), h - 21, 14, 2, '#c9c9a0');
+      const cx = (t * 110) % 600 - 60; p(cx, h - 30, 34, 10, '#7a1f1f'); p(cx + 6, h - 36, 20, 7, '#7a1f1f'); p(cx + 32, h - 27, 3, 2, '#fff6b0'); x.globalAlpha = .25; x.fillStyle = '#fff6b0'; x.beginPath(); x.moveTo(cx + 35, h - 27); x.lineTo(cx + 95, h - 36); x.lineTo(cx + 95, h - 16); x.fill(); x.globalAlpha = 1;
+      x.strokeStyle = 'rgba(180,200,255,.35)'; x.lineWidth = 1; for (let i = 0; i < 90; i++) { const rx = (i * 37 + t * 40) % 480, ry = (i * 53 + t * 380) % h; x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx - 2, ry + 7); x.stroke(); }
+    } else if (C.sc === 1) {
+      p(0, 0, 480, h, '#2b2440'); p(40, 40, 120, 90, '#1a2a4a'); p(40, 40, 120, 4, '#4a3a2a'); p(98, 40, 4, 90, '#4a3a2a'); p(40, 84, 120, 4, '#4a3a2a');
+      x.strokeStyle = 'rgba(180,200,255,.4)'; for (let i = 0; i < 25; i++) { const rx = 42 + (i * 37) % 116, ry = 42 + (i * 29 + t * 120) % 86; x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx - 1, ry + 5); x.stroke(); }
+      const sx = 250, sy = h - 175; x.globalAlpha = .18 + Math.sin(t * 3) * .03; x.fillStyle = '#9fd3ff'; x.beginPath(); x.arc(sx + 55, sy + 35, 110, 0, 7); x.fill(); x.globalAlpha = 1;
+      p(sx - 4, sy - 4, 118, 78, '#333'); const gr = x.createLinearGradient(0, sy, 0, sy + 70); gr.addColorStop(0, '#bfe3ff'); gr.addColorStop(1, '#fff'); x.fillStyle = gr; x.fillRect(sx, sy, 110, 70);
+      [[sx + 10, 40], [sx + 45, 52], [sx + 85, 38]].forEach(([mx, mh]) => { x.fillStyle = '#7d8fb3'; x.beginPath(); x.moveTo(mx - 28, sy + 70); x.lineTo(mx, sy + 70 - mh); x.lineTo(mx + 28, sy + 70); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(mx - 9, sy + 70 - mh + 13); x.lineTo(mx, sy + 70 - mh); x.lineTo(mx + 9, sy + 70 - mh + 13); x.fill(); });
+      p(sx + 60, sy + 52, 22, 14, '#f4ecd8'); x.fillStyle = '#b5483b'; x.beginPath(); x.moveTo(sx + 56, sy + 53); x.lineTo(sx + 71, sy + 43); x.lineTo(sx + 86, sy + 53); x.fill(); p(sx + 68, sy + 58, 5, 8, '#6b3f1f');
+      p(sx - 20, sy + 74, 150, 6, '#555'); p(150, h - 100, 300, 12, '#5b3a22'); p(165, h - 88, 8, 88, '#4a2f1a'); p(430, h - 88, 8, 88, '#4a2f1a');
+      p(400, h - 118, 14, 18, '#e9e2d0'); for (let i = 0; i < 3; i++) { x.globalAlpha = .3; x.fillStyle = '#fff'; x.beginPath(); x.arc(407 + Math.sin(t * 2 + i) * 3, h - 126 - ((t * 12 + i * 8) % 24), 3, 0, 7); x.fill(); x.globalAlpha = 1; }
+      x.fillStyle = '#11101a'; x.beginPath(); x.arc(205, h - 150, 17, 0, 7); x.fill(); p(183, h - 135, 44, 70, '#11101a'); p(175, h - 70, 60, 70, '#1d1a28');
+    } else {
+      grad('#8fc0ff', '#ffd6e0');
+      const layer = (sp, col, cap, base, amp, step, seed) => { const off = (t * sp) % step; for (let i = -1; i < 480 / step + 2; i++) { const Rr = rnd(seed + i + Math.floor(t * sp / step)), mx = i * step - off, mh = amp * (.6 + Rr() * .5); x.fillStyle = col; x.beginPath(); x.moveTo(mx - step * .8, h - base); x.lineTo(mx, h - base - mh); x.lineTo(mx + step * .8, h - base); x.fill(); if (cap) { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(mx - mh * .25, h - base - mh * .7); x.lineTo(mx, h - base - mh); x.lineTo(mx + mh * .25, h - base - mh * .7); x.fill(); } } };
+      layer(8, '#a9b8d6', 1, 60, 150, 120, 3); layer(25, '#5f8a7a', 0, 55, 70, 70, 9);
+      for (let i = -1; i < 14; i++) { const tx = i * 40 - (t * 60) % 40; x.fillStyle = '#2e5a46'; x.beginPath(); x.moveTo(tx - 9, h - 52); x.lineTo(tx, h - 80); x.lineTo(tx + 9, h - 52); x.fill(); x.fillStyle = '#fff'; x.fillRect(tx - 3, h - 76, 6, 2); }
+      p(0, h - 55, 480, 55, '#e8eef5'); p(0, h - 45, 480, 22, '#6b6b72'); for (let i = 0; i < 520; i += 40) p(i - (t * 140) % 40, h - 35, 18, 2, '#fff');
+      const by = h - 70 + Math.abs(Math.sin(t * 8)) * -2; p(180, by, 110, 34, '#1f8a70'); p(180, by, 110, 6, '#26a383'); p(180, by - 3, 110, 3, '#f4f8ff'); for (let i = 188; i < 270; i += 18) p(i, by + 9, 13, 11, '#bfe6ff'); p(274, by + 9, 12, 16, '#bfe6ff'); p(180, by + 27, 110, 4, '#14634f');
+      x.fillStyle = '#222'; [200, 265].forEach(a => { x.beginPath(); x.arc(a, by + 34, 7, 0, 7); x.fill(); });
+      x.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { const fx2 = (i * 61 + Math.sin(t + i) * 10 - t * 30 + 960) % 480, fy2 = (i * 37 + t * 30) % h; x.fillRect(fx2, fy2, 2, 2); }
+    }
+    x.setTransform(1, 0, 0, 1, 0, 0); if (t < .8) { x.fillStyle = 'rgba(0,0,0,' + (1 - t / .8) + ')'; x.fillRect(0, 0, W, Hh); }
+  }
+
   /* ---------- vòng lặp ---------- */
   const keys = {}, joy = { on: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
   let scale = 3, camX = 0, camY = 0, modalOpen = false;
@@ -323,10 +480,12 @@ window.Farm = (function () {
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px';
     scale = Math.max(2, Math.round(Math.min(w / (TS * 17), h / (TS * 10)) * dpr)) / dpr; cv._dpr = dpr;
     const rot = el.querySelector('.fw-rot'); if (rot) rot.hidden = !(h > w * 1.1) || !!el._rotOk;
+    SNOWF.length = 0; if (XMAS) for (let i = 0; i < 120; i++) SNOWF.push({ x: Math.random() * w, y: Math.random() * h, v: 18 + Math.random() * 30, r: Math.random() < .2 ? 2.5 : 1.5, p: Math.random() * 7 });
   }
   function front() { const tx = Math.floor(P.x), ty = Math.floor(P.y), d = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[P.dir]; return [tx + d[0], ty + d[1]]; }
   const blocked = (x, y) => [[x - .3, y - .1], [x + .3, y - .1], [x - .3, y + .35], [x + .3, y + .35]].some(([a, b]) => solid(Math.floor(a), Math.floor(b)));
-  const hitNpc = (x, y) => Object.values(NPC).some(n => Math.abs(n.x - x) < .62 && Math.abs(n.y - y) < .5);
+  const away = () => !ARR && F().t >= 1260;
+  const hitNpc = (x, y) => !away() && Object.values(NPC).some(n => Math.abs(n.x - x) < .62 && Math.abs(n.y - y) < .5);
   function step(dt) {
     const f = F();
     if (!modalOpen && f.st.unlock.farm) {
@@ -337,6 +496,7 @@ window.Farm = (function () {
     let vx = 0, vy = 0;
     if (keys.ArrowLeft || keys.a) vx -= 1; if (keys.ArrowRight || keys.d) vx += 1; if (keys.ArrowUp || keys.w) vy -= 1; if (keys.ArrowDown || keys.s) vy += 1;
     if (joy.on) { const m = Math.hypot(joy.dx, joy.dy); if (m > 8) { vx = joy.dx / Math.max(m, 40); vy = joy.dy / Math.max(m, 40); } }
+    if (ARR || CUT) vx = vy = 0;
     const m = Math.hypot(vx, vy); P.moving = !modalOpen && m > .1;
     if (P.moving) {
       if (m > 1) { vx /= m; vy /= m; }
@@ -344,10 +504,13 @@ window.Farm = (function () {
       const sp = (f.st.done.n14 ? 6.5 : 4.6) * dt, nx = P.x + vx * sp, ny = P.y + vy * sp;
       if (!blocked(nx, P.y) && !(hitNpc(nx, P.y) && !hitNpc(P.x, P.y))) P.x = nx; if (!blocked(P.x, ny) && !(hitNpc(P.x, ny) && !hitNpc(P.x, P.y))) P.y = ny; P.walk += dt;
       f.pos = { x: +P.x.toFixed(2), y: +P.y.toFixed(2) };
+      stepT -= dt; if (stepT < 0) { stepT = .26; const tt = tile(Math.floor(P.x), Math.floor(P.y)); burst(P.x, P.y + .4, XMAS ? '#ffffff' : tt === 'p' ? '#c9b38a' : '#9fd27a', 2, { sp: 20, up: 15, g: 30, life: .35 }); }
     }
-    if (P.sw > 0) P.sw -= dt;
+    stepCre(dt);
+    if (P.sw > 0) P.sw -= dt; stepArr(dt);
     for (let i = FLOATS.length - 1; i >= 0; i--) { FLOATS[i].life -= dt; FLOATS[i].y -= dt * .5; if (FLOATS[i].life <= 0) FLOATS.splice(i, 1); }
     Object.entries(NPC).forEach(([k, n]) => {
+      if (k === 'wang' && ARR) return;
       const dP = Math.hypot(n.x - P.x, n.y - P.y);
       if (n.route && dP > 2.2) {
         if (n.wait > 0) { n.wait -= dt; n.moving = false; } else {
@@ -359,7 +522,14 @@ window.Farm = (function () {
       n.sayT -= dt; if (n.sayT < 0) { if (n.say) { n.say = null; n.sayT = 6 + Math.random() * 8; } else { const s = line(k); n.say = { t: s[0], sub: s[1] }; n.sayT = 4; } }
     });
   }
+  function stepArr(dt) {
+    if (BUS) { BUS.t += dt; if (BUS.t > 1.4) BUS.x += Math.min(9, (BUS.t - 1.4) * 6) * dt; if (BUS.x > 62) BUS = null; }
+    if (!ARR) return; const w = NPC.wang, tx = P.x - 1.15, d = tx - w.x;
+    if (Math.abs(d) > .05) { w.x += Math.sign(d) * Math.min(Math.abs(d), 2.2 * dt); w.y += (11.6 - w.y) * Math.min(1, dt * 3); w.moving = true; w.dir = 'r'; w.walk += dt; w.say = null; }
+    else if (FADE < .05 && !modalOpen) { w.moving = false; w.dir = 'r'; ARR = null; intro(0); }
+  }
   function nearNpc() {
+    if (away()) return null;
     const [fx, fy] = front();
     const nn = Object.entries(NPC).filter(([, n]) => Math.hypot(n.x - (fx + .5), n.y - (fy + .5)) < 1.1 || Math.hypot(n.x - P.x, n.y - P.y) < 1.25).sort((a, b) => Math.hypot(a[1].x - P.x, a[1].y - P.y) - Math.hypot(b[1].x - P.x, b[1].y - P.y))[0];
     return nn && nn[0];
@@ -372,6 +542,8 @@ window.Farm = (function () {
       if (it && !it.tool && f.gift[nk] !== f.day) return { a: 'gift', l: '🎁 Tặng ' + it.hz, k: nk };
       const cur = CH[f.st.ch]; return { a: 'talk', l: (cur && cur.who === nk ? '❗ ' : '') + 'Nói chuyện', k: nk };
     }
+    if (t === 'X') return { a: 'xmas', l: '🎄 圣诞树' };
+    if (t === 'N') return { a: 'snowman', l: '⛄ 雪人' };
     if (t === 'Q') return { a: 'board', l: '公告栏 · việc' };
     if (t === 'm') return { a: 'mail', l: 'Hòm thư' };
     if (t === 'Z') return { a: 'bus', l: 'Bến xe' };
@@ -403,6 +575,7 @@ window.Farm = (function () {
     raf = requestAnimationFrame(render);
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     step(dt); if (!raf) return;
+    if (!modalOpen && FADE > 0) FADE = Math.max(0, FADE - dt * .9);
     const f = F(), dpr = cv._dpr || 1, s = scale * dpr, vw = cv.width / s, vh = cv.height / s;
     camX = Math.max(0, Math.min(MW * TS - vw, P.x * TS - vw / 2)); camY = Math.max(0, Math.min(MH * TS - vh, P.y * TS - vh / 2));
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2f7d32'; g.fillRect(0, 0, cv.width, cv.height);
@@ -417,13 +590,22 @@ window.Farm = (function () {
     Object.keys(f.crop).forEach(k => objs.push({ y: +k.split(',')[1] + .9, d: () => drawCrop(g, k, f.crop[k]) }));
     Object.keys(f.fg).forEach(k => { const [x, y] = k.split(',').map(Number); objs.push({ y: y + .7, d: () => g.drawImage(icon(f.fg[k]), x * TS, y * TS + Math.sin(now / 350 + x) * 1) }); });
     objs.push({ y: P.y, d: () => drawPerson(g, P.x, P.y, P, true) });
-    Object.values(NPC).forEach(n => objs.push({ y: n.y, d: () => drawPerson(g, n.x, n.y, n) }));
+    if (!away()) Object.values(NPC).forEach(n => objs.push({ y: n.y, d: () => drawPerson(g, n.x, n.y, n) }));
+    if (XMAS) objs.push({ y: 13.95, d: () => drawTree(g, now) });
+    if (BUS) objs.push({ y: 10.6, d: () => drawBus(g) });
+    CRE.forEach(c => { if (c.k !== 'hen') return; objs.push({ y: c.y, d: () => { const X = c.x * TS, Y = c.y * TS, L = c.vx < 0, pk = !c.vx && Math.sin(now / 200 + c.x) > .7 ? 2 : 0; g.fillStyle = c.col; g.fillRect(X - 4, Y - 6, 8, 6); g.fillRect(X + (L ? -5 : 2), Y - 9 + pk, 4, 4); g.fillStyle = '#e53935'; g.fillRect(X + (L ? -4 : 3), Y - 10 + pk, 2, 1); g.fillStyle = '#ffb300'; g.fillRect(X + (L ? -6 : 5), Y - 8 + pk, 2, 1); g.fillRect(X - 2, Y, 1, 2); g.fillRect(X + 1, Y, 1, 2); } }); });
     objs.sort((a, b) => a.y - b.y).forEach(o => o.d());
+    FX.forEach(p => { const a = Math.max(0, p.life / p.max); if (p.icon) { g.globalAlpha = Math.min(1, a * 2); g.drawImage(icon(p.icon), p.x - 8, p.y - 8); } else if (p.smoke) { g.globalAlpha = a * .5; g.fillStyle = p.col; const r = p.s + (1 - a) * 5; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill(); } else { g.globalAlpha = a; g.fillStyle = p.col; g.fillRect(p.x, p.y, p.s, p.s); } }); g.globalAlpha = 1;
+    const day = f.t < 1080 && f.wx !== 'rain';
+    CRE.forEach(c => { if (c.k === 'bf' && day && !XMAS) { const X = c.x * TS, Y = c.y * TS, w = Math.sin(now / 70 + c.a * 9) > 0 ? 3 : 1; g.fillStyle = c.col; g.fillRect(X - w, Y, w, 3); g.fillRect(X + 1, Y, w, 3); g.fillStyle = '#333'; g.fillRect(X, Y, 1, 3); }
+      if (c.k === 'bird' && c.t <= 0) for (let i = 0; i < c.n; i++) { const X = (c.x - i * .9) * TS, Y = (c.y + (i % 2) * .5) * TS, w = Math.sin(now / 90 + i) > 0 ? -2 : 1; g.fillStyle = '#2b2b3a'; g.fillRect(X - 3, Y + w, 3, 1); g.fillRect(X, Y, 1, 1); g.fillRect(X + 1, Y + w, 3, 1); } });
+    if (XMAS) EAVE.forEach(([x, y], i) => { g.fillStyle = ['#ff3b30', '#ffd23f', '#34c759', '#4aa8ff'][(i + Math.floor(now / 450)) % 4]; g.fillRect(x, y, 2, 2); });
     if (P.sw > 0 && P.swId) { const [fx, fy] = front(); g.save(); g.translate(fx * TS + 8, fy * TS + 6); g.rotate((P.dir === 'l' ? -1 : 1) * (1 - P.sw * 4) * .9); g.drawImage(icon(P.swId), -8, -12); g.restore(); }
     const cur = CH[f.st.ch];
     Object.entries(NPC).forEach(([k, n]) => {
       const d = Math.hypot(n.x - P.x, n.y - P.y), X = n.x * TS, Y = n.y * TS, q = (cur && cur.who === k && f.st.unlock.farm) || (k === 'wang' && !f.st.unlock.farm) || (f.req && f.req.acc && !f.req.done && f.req.k === k);
       if (q) { const b = Math.sin(now / 250) * 1.5; g.fillStyle = '#ffd23f'; g.strokeStyle = '#7a5a2b'; g.lineWidth = 1; g.beginPath(); g.arc(X, Y - 30 + b, 6, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#7a1f1f'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText(cur && cur.who === k ? '!' : '?', X, Y - 27 + b); }
+      if (away()) return;
       if (d < 4.5 && n.say) bubble(g, X, Y - (q ? 38 : 20), n.say.t, n.say.sub);
       else if (d < 3) label(g, X, Y - 19, n.n, 8);
     });
@@ -432,14 +614,26 @@ window.Farm = (function () {
     if (h && !['talk', 'gift', 'deliver'].includes(h.a)) { const [fx, fy] = front(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1; g.strokeRect(fx * TS + .5, fy * TS + .5, TS - 1, TS - 1); }
     g.setTransform(1, 0, 0, 1, 0, 0);
     const t = f.t, dark = t >= 1200 ? .45 : t >= 1080 ? (t - 1080) / 120 * .45 : 0;
-    if (dark > 0) { g.fillStyle = `rgba(20,30,80,${dark})`; g.fillRect(0, 0, cv.width, cv.height); }
-    if (f.wx === 'rain') { g.strokeStyle = 'rgba(200,220,255,.5)'; g.lineWidth = dpr; for (let i = 0; i < 70; i++) { const x = (i * 97 + now * .35) % cv.width, y = (i * 53 + now * .9) % cv.height; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3 * dpr, y + 9 * dpr); g.stroke(); } }
+    if (dark > 0) {
+      g.fillStyle = `rgba(20,30,80,${dark})`; g.fillRect(0, 0, cv.width, cv.height);
+      const k = dark / .45; g.setTransform(s, 0, 0, s, -Math.round(camX * s), -Math.round(camY * s)); g.globalCompositeOperation = 'lighter';
+      const glow = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+      WIN.forEach(([x, y]) => glow(x, y, 16, 'rgba(255,200,90,A)', .55 * k));
+      LAN.forEach(([x, y]) => glow(x, y, 9, 'rgba(255,80,60,A)', .5 * k));
+      if (XMAS) { EAVE.forEach(([x, y], i) => i % 2 || glow(x + 1, y + 1, 4, ['rgba(255,60,48,A)', 'rgba(255,210,63,A)', 'rgba(52,199,89,A)', 'rgba(74,168,255,A)'][(i + Math.floor(now / 450)) % 4], .7 * k)); glow(34 * TS + 8, 13 * TS - 22, 26, 'rgba(255,220,120,A)', .45 * k); }
+      CRE.forEach(c => { if (c.k === 'ff' && !XMAS && f.wx !== 'rain') glow(c.x * TS, c.y * TS, 4, 'rgba(210,255,120,A)', (.5 + Math.sin(now / 300 + c.a * 5) * .5) * k); });
+      g.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    if (XMAS) { g.fillStyle = 'rgba(255,255,255,.85)'; const n = f.wx === 'rain' ? SNOWF.length : 60; for (let i = 0; i < n; i++) { const p = SNOWF[i]; g.fillRect(p.x * dpr, p.y * dpr, p.r * dpr, p.r * dpr); } }
+    if (f.wx === 'rain' && !XMAS) { g.strokeStyle = 'rgba(200,220,255,.5)'; g.lineWidth = dpr; for (let i = 0; i < 70; i++) { const x = (i * 97 + now * .35) % cv.width, y = (i * 53 + now * .9) % cv.height; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3 * dpr, y + 9 * dpr); g.stroke(); } }
     if (joy.on) { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(joy.ox * dpr, joy.oy * dpr, 48 * dpr, 0, 7); g.fill(); const m = Math.min(1, 40 / Math.max(1, Math.hypot(joy.dx, joy.dy))); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc((joy.ox + joy.dx * m) * dpr, (joy.oy + joy.dy * m) * dpr, 22 * dpr, 0, 7); g.fill(); }
+    if (FADE > 0) { g.fillStyle = `rgba(0,0,0,${FADE})`; g.fillRect(0, 0, cv.width, cv.height); }
+    if (CUT) drawCut(now, dt);
     const a = el.querySelector('.fw-a'), lab = h ? h.l : ''; if (a._l !== lab) { a._l = lab; a.querySelector('span').textContent = lab || ' '; a.classList.toggle('dim', !h); }
     if (!render._hud || now - render._hud > 400) { render._hud = now; hud(); }
   }
   function hud() {
-    const f = F(), se = season(), wx = f.wx === 'rain' ? '🌧️' : f.t >= 1140 ? '🌙' : f.wx === 'cloud' ? '⛅' : '☀️';
+    const f = F(), se = season(), wx = f.wx === 'rain' ? (XMAS ? '🌨️' : '🌧️') : f.t >= 1140 ? '🌙' : f.wx === 'cloud' ? '⛅' : '☀️';
     el.querySelector('.fw-hud').innerHTML = `<b><span class="zh">${SEASONS[se.i][0]}</span> ${se.n} · 周<span class="zh">${WD[se.wd][0]}</span></b><span>${clock()} ${wx}</span><span class="g">💰 ${f.gold}元</span>`;
     el.querySelector('.fw-quest').innerHTML = objective();
     el.querySelector('.fw-en i').style.height = Math.max(0, f.en / EN_MAX * 100) + '%';
@@ -457,6 +651,7 @@ window.Farm = (function () {
     else if (seeds) out.push(`🌱 Gieo ${seeds} hạt vào đất đã cuốc`);
     if (!seeds && !Object.keys(f.crop).length) out.push('🏪 Sang tiệm 商店 bà Lưu mua hạt');
     if (f.req && f.req.acc && !f.req.done) out.push(`📋 ${NUM[f.req.n][0]}个${IT[f.req.id].hz} → ${NPCS[f.req.k].n}`);
+    if (XMAS && f.xmasGift !== f.day && out.length < 3) out.push('🎄 Ghé cây thông 圣诞树 giữa làng nhận quà');
     const cur = CH[f.st.ch]; if (cur && out.length < 3) out.push(`📖 Học với ${NPCS[cur.who].n} ❗`);
     return out.slice(0, 3).join('<br>');
   }
@@ -466,7 +661,8 @@ window.Farm = (function () {
   const who = k => { const n = NPCS[k]; return `<span class="zh">${n.n}</span> <span class="py">${n.py}</span>`; };
   const sayL = (s, open) => `<div class="fw-line"><div class="fw-row"><span class="zh big2">${esc(s[0])}</span><button class="fw-say sm" data-k="sayw" data-hz="${esc(s[0])}">🔊</button></div><div class="py">${esc(s[1])}</div><div class="vi2 rv${open ? ' on' : ''}" data-k="rv"><em>👁 chạm để xem nghĩa</em><span>${esc(s[2])}</span></div></div>`;
   function line(k) {
-    const f = F(), pool = BASIC.slice(); if (f.wx === 'rain') pool.push(['今天下雨了。', 'jīntiān xià yǔ le', 'Hôm nay trời mưa rồi.']);
+    const f = F(), pool = BASIC.slice(); if (f.wx === 'rain') pool.push(XMAS ? ['今天下雪了。', 'jīntiān xià xuě le', 'Hôm nay tuyết rơi rồi.'] : ['今天下雨了。', 'jīntiān xià yǔ le', 'Hôm nay trời mưa rồi.']);
+    if (XMAS) pool.push(...XLINES, ...XLINES);
     CH.forEach((c, i) => { if (f.st.done[c.u] || i === f.st.ch) ((UNIT(c.u) || {}).s || []).forEach(s => { const [hz, py, vi] = s.split('|'); pool.push([hz.replace(/\//g, ''), py, vi]); }); });
     return pool[(hn(k + f.day + Math.floor(f.t / 60)) + Math.floor(Math.random() * 3)) % pool.length];
   }
@@ -495,10 +691,10 @@ window.Farm = (function () {
 
   /* ---------- mở đầu ---------- */
   function intro(step) {
-    if (!step) return modal(`<h3>🚌 青山村 · Làng Thanh Sơn</h3><p class="story">Chiếc xe buýt cũ thả bạn xuống một ngôi làng nằm giữa núi. Bạn không biết một chữ tiếng Trung nào. Ông nội của một người bạn để lại cho bạn một căn nhà và mảnh ruộng bỏ hoang ở đây… Một ông cụ chống gậy đi tới, mỉm cười:</p>${sayL(['你好！', 'nǐ hǎo', 'Xin chào!'], 1)}<p><b>Bạn đáp lại thế nào?</b></p><div class="fw-opts">${shuf([['你好！', 'nǐ hǎo', 1], ['再见！', 'zàijiàn', 0], ['谢谢！', 'xièxie', 0]]).map(o => `<button class="fw-opt" data-k="intro" data-s="${o[2] ? 2 : 1}"><span class="zh">${o[0]}</span> <span class="py">${o[1]}</span></button>`).join('')}</div>`), setTimeout(() => say('你好'), 300);
+    if (!step) return modal(`<h3>🚌 青山村 · Làng Thanh Sơn</h3><p class="story">Xe khách đi khuất. Tuyết lất phất rơi. Một ông cụ chống gậy chậm rãi đi tới, mỉm cười với bạn:</p>${sayL(['你好！', 'nǐ hǎo', 'Xin chào!'], 1)}<p><b>Bạn đáp lại thế nào?</b></p><div class="fw-opts">${shuf([['你好！', 'nǐ hǎo', 1], ['再见！', 'zàijiàn', 0], ['谢谢！', 'xièxie', 0]]).map(o => `<button class="fw-opt" data-k="intro" data-s="${o[2] ? 2 : 1}"><span class="zh">${o[0]}</span> <span class="py">${o[1]}</span></button>`).join('')}</div>`), setTimeout(() => say('你好'), 300);
     if (step === 1) { sfx('no'); return modal(`<h3>😅 Ông cụ bật cười</h3><p>Người ta chào <b>你好 nǐ hǎo</b> (xin chào) thì mình cũng đáp <b>你好</b>. (再见 = tạm biệt, 谢谢 = cảm ơn)</p><button class="fw-btn" data-k="intro" data-s="2">Nói 你好！ ▸</button>`), say('你好'); }
     if (step === 2) { sfx('ok'); return modal(`<h3>${who('wang')}</h3>${sayL(['我是王大爷。这是你的家。', 'wǒ shì Wáng dàye. zhè shì nǐ de jiā', 'Ta là ông Vương. Đây là nhà của cháu.'], 1)}<p class="story">Ông Vương trao chìa khoá nhà và một túi <b>萝卜种子</b> (hạt củ cải). Ông dẫn bạn về mảnh ruộng phía tây làng: cỏ dại, đá, cành cây mọc kín… Việc đầu tiên là dọn ruộng, cuốc đất, gieo hạt và tưới nước.</p><button class="fw-btn" data-k="intro" data-s="3">谢谢！ Cảm ơn ông ▸</button>`), say('我是王大爷。这是你的家。'); }
-    const f = F(); f.st.unlock.farm = 1; add('s_luobo', 15); see('你好', 'nǐ hǎo', 'xin chào'); see('家', 'jiā', 'nhà'); xp(2);
+    const f = F(); f.st.unlock.farm = 1; add('s_luobo', 15); NPC.wang.x = NPCS.wang.x; NPC.wang.y = NPCS.wang.y; BUS = null; FADE = 1; see('你好', 'nǐ hǎo', 'xin chào'); see('家', 'jiā', 'nhà'); xp(2);
     P.x = 6.5; P.y = 8.2; P.dir = 'd'; f.pos = { x: P.x, y: P.y }; f.t = 380; H.save(); modal(''); say('谢谢');
     setTimeout(() => toast('🎒 Chạm ô 锄头 ở thanh đồ dưới cùng rồi bấm nút vàng để cuốc đất'), 600);
   }
@@ -508,10 +704,10 @@ window.Farm = (function () {
     const f = F(); selTool(id); const cost = { chutou: 2, shuihu: 1, futou: 2, gao: 2, liandao: 0 }[id];
     if (f.en < cost) return toast('😮‍💨 Mệt quá! Ăn gì đó (吃) hoặc về nhà ngủ');
     if (id === 'shuihu' && f.can <= 0) return toast('Bình hết nước. Ra ao múc <b>水 shuǐ</b>');
-    f.en -= cost; P.sw = .25; P.swId = id; sfx('tap');
-    if (id === 'chutou') f.til[k] = { w: f.wx === 'rain' ? f.day : 0 };
-    else if (id === 'shuihu') { f.can--; f.til[k].w = f.day; }
-    else { const o = f.obj[k]; delete f.obj[k]; const drop = { weed: 'cao', stone: 'shitou', twig: 'mutou' }[o]; if (add(drop, 1)) pop(drop); }
+    f.en -= cost; P.sw = .25; P.swId = id; const [tx, ty] = k.split(',').map(Number);
+    if (id === 'chutou') { f.til[k] = { w: f.wx === 'rain' ? f.day : 0 }; burst(tx + .5, ty + .6, ['#7a4a2a', '#93623a', '#5e3a20'], 9); snd('till'); }
+    else if (id === 'shuihu') { f.can--; f.til[k].w = f.day; burst(tx + .5, ty + .4, ['#6bb2ee', '#bfe3ff', '#ffffff'], 12, { up: 45, sp: 55 }); snd('water'); }
+    else { const o = f.obj[k]; burst(tx + .5, ty + .5, { weed: ['#55a630', '#3d8f2f', '#9fd27a'], stone: ['#9aa0a6', '#c8ced4', '#6c7378'], twig: ['#8a5a2b', '#d2a679'] }[o], 11); snd({ weed: 'cut', stone: 'stone', twig: 'chop' }[o]); delete f.obj[k]; const drop = { weed: 'cao', stone: 'shitou', twig: 'mutou' }[o]; if (add(drop, 1)) pop(drop); }
     bar(); H.save();
   }
   function act() {
@@ -529,20 +725,22 @@ window.Farm = (function () {
       case 'bin': return binView();
       case 'sleep': return askSleep();
       case 'refill': if (!selTool('shuihu')) return; f.can = CAN_MAX; sfx('xp'); FLOATS.push({ t: '水 shuǐ', s: 'nước · đầy bình', x: P.x, y: P.y - 1.3, life: 1.8 }); say('水'); see('水', 'shuǐ', 'nước'); bar(); H.save(); return;
-      case 'forage': { const id = f.fg[h.k]; if (add(id, 1)) { delete f.fg[h.k]; sfx('xp'); pop(id); xp(1); H.save(); } return; }
-      case 'harvest': { const c = f.crop[h.k]; if (add(c.id, 1)) { delete f.crop[h.k]; sfx('done'); pop(c.id, '🧺 '); xp(1); H.save(); } return; }
+      case 'forage': { const id = f.fg[h.k], [tx, ty] = h.k.split(',').map(Number); if (add(id, 1)) { delete f.fg[h.k]; snd('pop'); arcPop(id, tx + .5, ty + .5); burst(tx + .5, ty + .3, ['#ffd23f', '#fff'], 6, { g: 40 }); pop(id); xp(1); H.save(); } return; }
+      case 'harvest': { const c = f.crop[h.k], [tx, ty] = h.k.split(',').map(Number); if (add(c.id, 1)) { delete f.crop[h.k]; snd('pop'); arcPop(c.id, tx + .5, ty + .3); burst(tx + .5, ty + .3, ['#ffd23f', '#fff', '#7ee05a'], 10, { g: 40, life: .8 }); burst(tx + .5, ty + .7, ['#7a4a2a', '#93623a'], 5); pop(c.id, '🧺 '); xp(1); H.save(); } return; }
+      case 'xmas': return xmasTree();
+      case 'snowman': { const s = ['雪人', 'xuěrén', 'người tuyết']; FLOATS.push({ t: '⛄ 雪人 xuěrén', s: 'người tuyết', x: P.x, y: P.y - 1.3, life: 2 }); say('雪人'); see(...s); snd('bell'); return; }
       case 'plant': {
         if (h.si != null) { f.sel = h.si; bar(); }
         const s = held(), cr = IT[IT[s.id].seedOf];
         if (cr.se !== season().i) return toast(`Hạt ${cr.hz} chỉ trồng mùa ${SEASONS[cr.se][0]} ${SEASONS[cr.se][1]}`);
-        f.crop[h.k] = { id: cr.id, d: 0 }; take(f.sel, 1); sfx('tap'); pop(cr.id, '🌱 '); H.save(); return;
+        f.crop[h.k] = { id: cr.id, d: 0 }; take(f.sel, 1); snd('plant'); { const [tx, ty] = h.k.split(',').map(Number); burst(tx + .5, ty + .6, ['#7a4a2a', '#3fa34d'], 6, { up: 40 }); } pop(cr.id, '🌱 '); H.save(); return;
       }
       case 'look': { const c = f.crop[h.k], it = IT[c.id], left = it.days - c.d; pop(c.id); return toast(`${it.hz} ${it.py} · ${it.vi}: còn ${left} ngày nữa chín`); }
       case 'eat': return askEat();
       case 'tool': return useTool(h.tool, h.k);
     }
   }
-  function ship() { const f = F(), h = held(), it = IT[h.id]; const b = f.bin.find(x => x.id === h.id); if (b) b.n += h.n; else f.bin.push({ id: h.id, n: h.n }); f.inv[f.sel] = null; bar(); sfx('xp'); toast(`📦 ${it.hz} ×${h.n} vào thùng · tiền về khi bạn đi ngủ`); say(it.hz); H.save(); }
+  function ship() { snd('coin'); burst(9.5, 6.2, ['#ffd23f', '#fff'], 8, { g: 60 }); const f = F(), h = held(), it = IT[h.id]; const b = f.bin.find(x => x.id === h.id); if (b) b.n += h.n; else f.bin.push({ id: h.id, n: h.n }); f.inv[f.sel] = null; bar(); sfx('xp'); toast(`📦 ${it.hz} ×${h.n} vào thùng · tiền về khi bạn đi ngủ`); say(it.hz); H.save(); }
   function binView() {
     const f = F(), tot = f.bin.reduce((a, x) => a + IT[x.id].sell * x.n, 0);
     modal(`<h3>📦 Thùng bán hàng</h3><p>Cầm đồ trên thanh đồ rồi bấm vào thùng để bỏ vào. Tối đi ngủ, người thu mua sẽ lấy hàng và trả tiền.</p>${f.bin.length ? `<div class="fw-list">${f.bin.map(x => `<div><img src="${icon(x.id)._url}"> <span class="zh">${IT[x.id].hz}</span> ×${x.n} <small>${IT[x.id].sell * x.n}元</small></div>`).join('')}</div><p>Dự kiến: <b>${tot}元</b></p>` : '<p>Thùng đang trống.</p>'}<button class="fw-btn alt" data-k="x">Đóng</button>`);
@@ -551,11 +749,11 @@ window.Farm = (function () {
   function eat() { const f = F(), it = heldIt(); if (!it || !it.food) return modal(''); f.en = Math.min(EN_MAX, f.en + it.food); take(f.sel, 1); sfx('done'); say('好吃'); FLOATS.push({ t: '好吃！ hǎochī', s: 'ngon quá!', x: P.x, y: P.y - 1.3, life: 2 }); see('好吃', 'hǎochī', 'ngon'); H.save(); modal(''); }
   function askSleep() { const f = F(); modal(`<h3>🏠 家 <span class="py">jiā</span> · Nhà</h3><p>Đi ngủ? Ngày hôm nay sẽ kết thúc, thùng 📦 được bán, cây đã tưới sẽ lớn thêm.</p><p class="py">晚安 wǎn'ān · Chúc ngủ ngon</p><div class="fw-row"><button class="fw-btn" data-k="sleep">😴 Ngủ</button><button class="fw-btn alt" data-k="x">Chưa</button></div><button class="fw-btn alt" data-k="close">🚪 Thoát game (đã lưu)</button>`); say('晚安'); }
   function endDay(pass) {
-    const f = F(); if (f._ending) return; f._ending = 1;
+    const f = F(); if (f._ending) return; f._ending = 1; FADE = 1;
     let tot = 0; const rows = f.bin.map(x => { const it = IT[x.id], v = it.sell * x.n; tot += v; return `<div><img src="${icon(x.id)._url}"> <span class="zh">${it.hz}</span> <span class="py">${it.py}</span> · ${esc(it.vi)} ×${x.n} <b>${v}元</b></div>`; });
     f.gold += tot; f.bin = []; let lost = 0; if (pass) { lost = Math.min(1000, Math.floor(f.gold * .1)); f.gold -= lost; }
     const nw = f.newT.slice(0, 24);
-    xp(2); H.save();
+    xp(2); H.save(); if (tot) setTimeout(() => snd('coin'), 400);
     modal(`<h3>🌙 Hết ngày ${season().n} · mùa ${SEASONS[season().i][0]} ${SEASONS[season().i][1]}</h3>${pass ? `<p>😵 Bạn thức quá khuya nên ngất đi. Dân làng đưa bạn về nhà (mất ${lost}元).</p>` : ''}
       ${rows.length ? `<div class="fw-list">${rows.join('')}</div><p>Tổng thu: <b>${tot}元</b></p>` : '<p>Hôm nay không bán gì.</p>'}
       ${nw.length ? `<p>📗 Từ mới hôm nay (${f.newT.length}):</p><div class="fw-chips">${nw.map(hz => { const o = f.seen[hz] || {}; return `<button data-k="sayw" data-hz="${esc(hz)}"><span class="zh">${esc(hz)}</span><small>${esc(o.py || '')} · ${esc(o.vi || '')}</small></button>`; }).join('')}</div>` : ''}
@@ -574,8 +772,8 @@ window.Farm = (function () {
     genDebris(f, 3); spawnForage(f);
     if (!f.req || f.req.done || (!f.req.acc && f.req.d < f.day) || (f.req.acc && f.day - f.req.d > 3)) newReq(f);
     f.mail = { d: f.day, read: false }; f.newT = [];
-    P.x = 6.5; P.y = 7.7; P.dir = 'd'; f.pos = { x: P.x, y: P.y }; bar(); H.save(); modal('');
-    const wx = { rain: '🌧️ 下雨 xià yǔ · trời mưa, cây tự được tưới', cloud: '⛅ 多云 duōyún · nhiều mây', sun: '☀️ 晴天 qíngtiān · trời nắng' }[f.wx];
+    P.x = 6.5; P.y = 7.7; P.dir = 'd'; f.pos = { x: P.x, y: P.y }; bar(); H.save(); modal(''); FADE = 1; snd('bell');
+    const wx = { rain: XMAS ? '🌨️ 下雪 xià xuě · tuyết rơi, cây tự được tưới' : '🌧️ 下雨 xià yǔ · trời mưa, cây tự được tưới', cloud: '⛅ 多云 duōyún · nhiều mây', sun: '☀️ 晴天 qíngtiān · trời nắng' }[f.wx];
     toast(`早上好！ zǎoshang hǎo · Ngày ${se.n} · 星期${WD[se.wd][0]} (${WD[se.wd][1]})<br>${wx}`); say('早上好');
   }
 
@@ -583,11 +781,13 @@ window.Farm = (function () {
   function talk(k) {
     const f = F(), first = f.talk[k] !== f.day; if (first) { f.talk[k] = f.day; fr(k, 10); xp(1); }
     if (k === 'wang' && !f.st.unlock.farm) return intro(0);
-    const gr = f.t < 720 ? ['早上好！', 'zǎoshang hǎo', 'Chào buổi sáng!'] : f.t < 1080 ? ['下午好！', 'xiàwǔ hǎo', 'Chào buổi chiều!'] : ['晚上好！', 'wǎnshang hǎo', 'Chào buổi tối!'];
+    const gr = XDAY ? ['圣诞快乐！', 'Shèngdàn kuàilè', 'Giáng sinh vui vẻ!'] : f.t < 720 ? ['早上好！', 'zǎoshang hǎo', 'Chào buổi sáng!'] : f.t < 1080 ? ['下午好！', 'xiàwǔ hǎo', 'Chào buổi chiều!'] : ['晚上好！', 'wǎnshang hǎo', 'Chào buổi tối!'];
     const s = line(k), ci = chapterOf(k), cur = ci >= 0 && ci === f.st.ch, r = f.req;
     see(gr[0].replace(/！/, ''), gr[1], gr[2]); see(s[0], s[1], s[2]);
+    f.xg = f.xg || {}; let xg = '';
+    if (XMAS && f.xg[k] !== XYEAR) { const gid = ['pingguo', 'tang', 'baozi', 'pingguo'][hn(k) % 4]; if (add(gid, 1)) { f.xg[k] = XYEAR; fr(k, 30); snd('bell'); const xs = ['圣诞快乐！这是给你的礼物。', 'Shèngdàn kuàilè! zhè shì gěi nǐ de lǐwù', 'Giáng sinh vui vẻ! Đây là quà cho cháu.']; see(xs[0], xs[1], xs[2]); xg = sayL(xs) + `<p>🎁 Nhận <b class="zh">${IT[gid].hz}</b> ${IT[gid].py} (${IT[gid].vi})${gid === 'pingguo' ? ' · ở Trung Quốc đêm 平安夜 (24/12) người ta tặng nhau táo 苹果 vì chữ 苹 píng đọc giống 平安 píng\'ān (bình an)' : ''}</p>`; H.save(); } }
     const reqTxt = r && r.acc && !r.done && r.k === k ? `<p>📋 Đang chờ bạn mang tới: <b class="zh">${NUM[r.n][0]}个${IT[r.id].hz}</b> (${r.n} ${IT[r.id].vi}). Cầm đúng món trên tay rồi nói chuyện.</p>` : '';
-    modal(`<h3>${who(k)} <span class="py">· ${esc(NPCS[k].vi)}</span> ${hearts(k)}</h3>${sayL(gr)}${sayL(s)}${reqTxt}<div class="fw-row wrap">${cur ? `<button class="fw-btn" data-k="les" data-i="${ci}" data-a="open">📖 Học: ${esc(CH[ci].t)}</button>` : ''}${k === 'liu' ? '<button class="fw-btn" data-k="shop">🏪 商店 · Mua hạt giống</button>' : ''}${k === 'pang' ? '<button class="fw-btn" data-k="bun">🥟 包子 · 30元</button>' : ''}<button class="fw-btn alt" data-k="x">再见 · Tạm biệt</button></div>${first ? '<p class="py">❤️ +10 vì hỏi thăm hôm nay. Tặng quà: cầm món đồ rồi bấm nút vàng cạnh người đó.</p>' : ''}`);
+    modal(`<h3>${who(k)} <span class="py">· ${esc(NPCS[k].vi)}</span> ${hearts(k)}</h3>${sayL(gr)}${sayL(s)}${xg}${reqTxt}<div class="fw-row wrap">${cur ? `<button class="fw-btn" data-k="les" data-i="${ci}" data-a="open">📖 Học: ${esc(CH[ci].t)}</button>` : ''}${k === 'liu' ? '<button class="fw-btn" data-k="shop">🏪 商店 · Mua hạt giống</button>' : ''}${k === 'pang' ? '<button class="fw-btn" data-k="bun">🥟 包子 · 30元</button>' : ''}<button class="fw-btn alt" data-k="x">再见 · Tạm biệt</button></div>${first ? '<p class="py">❤️ +10 vì hỏi thăm hôm nay. Tặng quà: cầm món đồ rồi bấm nút vàng cạnh người đó.</p>' : ''}`);
     say(gr[0] + s[0]);
   }
   function gift(k) {
@@ -618,6 +818,18 @@ window.Farm = (function () {
   }
   function buy(id, n) { const f = F(), s = IT[id]; if (f.gold < s.price * n) return; if (!add(id, n)) return; f.gold -= s.price * n; sfx('xp'); say(s.hz); H.save(); shop(); }
   function bun() { const f = F(); if (f.gold < 30) return toast('Không đủ tiền'); if (!add('baozi', 1)) return; f.gold -= 30; sfx('xp'); say('包子'); H.save(); toast('🥟 包子 bāozi +1 · cầm trên tay rồi bấm nút vàng để ăn (吃)'); }
+  function xmasTree() {
+    const f = F(), open = f.xmasGift !== f.day; snd('bell');
+    modal(`<h3>🎄 圣诞树 <span class="py">Shèngdànshù</span> · Cây thông Noel của làng</h3>${sayL(['圣诞快乐！新年快乐！', 'Shèngdàn kuàilè! Xīnnián kuàilè!', 'Giáng sinh vui vẻ! Chúc mừng năm mới!'])}
+      <p class="py">Từ vựng Giáng sinh (chạm để nghe):</p><div class="fw-chips">${XWORDS.map(w => `<button data-k="sayw" data-hz="${esc(w[0])}"><span class="zh">${esc(w[0])}</span><small>${esc(w[1])} · ${esc(w[2])}</small></button>`).join('')}</div>
+      <div class="fw-row">${open ? '<button class="fw-btn" data-k="xgift">🎁 Mở quà dưới gốc cây (礼物)</button>' : '<p>🎁 Hôm nay mở quà rồi, mai quay lại nhé!</p>'}<button class="fw-btn alt" data-k="x">Đóng</button></div>`);
+    say('圣诞快乐'); XWORDS.forEach(w => { if (!f.seen[w[0]]) see(w[0], w[1], w[2]); });
+  }
+  function xgift() {
+    const f = F(); if (f.xmasGift === f.day) return; const pool = [['pingguo', 2], ['tang', 3], ['s_caomei', 3], ['baozi', 2], ['s_xigua', 2], ['s_nangua', 1]], [id, n] = pool[hn('xg' + f.day) % pool.length];
+    if (!add(id, n)) return; f.xmasGift = f.day; f.gold += 50; xp(2); H.save(); snd('bell'); burst(34.5, 12.5, ['#ffd23f', '#ff3b30', '#fff', '#34c759'], 24, { up: 120, sp: 120, life: 1 }); try { H.cheer(); } catch (e) { }
+    modal(`<h3>🎁 圣诞礼物 <span class="py">Shèngdàn lǐwù</span> · Quà Giáng sinh</h3><div class="fw-row"><img class="ic48" src="${icon(id)._url}"><div><span class="zh big2">${IT[id].hz}</span> <span class="py">${IT[id].py}</span><div>${esc(IT[id].vi)} ×${n} · +50元</div></div></div>${sayL(['谢谢圣诞老人！', 'xièxie Shèngdàn lǎorén', 'Cảm ơn ông già Noel!'], 1)}<button class="fw-btn" data-k="x">Tuyệt! ▸</button>`); say(IT[id].hz);
+  }
   function sign(k) { const b = BLD[k]; modal(`<h3>🪧 Biển hiệu</h3><p class="zh" style="font-size:44px;text-align:center;margin:4px">${b[0]}</p><p style="text-align:center" class="py">${b[1]}</p><p style="text-align:center" class="rv" data-k="rv"><em>👁 chạm để xem nghĩa</em><span><b>${b[2]}</b></span></p><button class="fw-btn alt" data-k="x">Đóng</button>`); say(b[0]); see(b[0], b[1], b[2]); }
   function sentences() { const out = []; CH.filter(c => F().st.done[c.u]).forEach(c => ((UNIT(c.u) || {}).s || []).forEach(s => { const [hz, py, vi] = s.split('|'); out.push({ hz: hz.replace(/\//g, ''), py, vi }); })); return out.length >= 3 ? out : BASIC.map(([hz, py, vi]) => ({ hz, py, vi })); }
   function mail() {
@@ -724,7 +936,7 @@ window.Farm = (function () {
 #farm .fw-hud .g{background:#ffd34d;border-radius:10px;padding:2px 8px;font-weight:800;color:#5a3b00}
 #farm .fw-quest{background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.4;max-width:44vw}
 #farm .fw-x{pointer-events:auto;width:42px;height:42px;border-radius:12px;border:3px solid #7a5a2b;background:#fff8e6;font-size:18px;flex:none}
-#farm .fw-x:first-of-type{margin-left:auto}
+#farm .fw-top .fw-x:nth-of-type(1){margin-left:auto}
 #farm .fw-a{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;border:4px solid #7a5a2b;background:#ffd34d;font-weight:900;font-size:22px;color:#5a3b00;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 #b08a1c;padding:0}
 #farm .fw-a span{font-size:11px;font-weight:800;line-height:1.1;margin-top:1px;max-width:80px;text-align:center}
 #farm .fw-a.dim{opacity:.55}#farm .fw-a:active{transform:translateY(3px);box-shadow:0 2px 0 #b08a1c}
@@ -783,6 +995,14 @@ window.Farm = (function () {
 #farm .fw-rot{position:absolute;inset:0;background:rgba(20,40,20,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;z-index:5}
 #farm .fw-rot[hidden],#farm .fw-m[hidden]{display:none}
 #farm .fw-rot .ph{font-size:54px;animation:fwR 1.6s infinite}@keyframes fwR{50%{transform:rotate(90deg)}}
+#farm .fw-cut{position:absolute;inset:0;z-index:20;background:#000}
+#farm .fw-cut canvas{position:absolute;inset:0;width:100%;height:100%}
+#farm .fw-cut .cap{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,90vw);background:rgba(0,0,0,.62);color:#fff;padding:12px 16px;border-radius:14px;font-size:17px;line-height:1.55;min-height:52px}
+#farm .fw-cut .tap{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:4px;color:#ccc;font-size:11px}
+#farm .fw-cut .skip{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:8px 12px;font-size:13px}
+#gStart.xmas{background:linear-gradient(#21305f 0%,#5d6fa8 48%,#eef5fb 48%,#d8e4ee 100%)}
+#gStart .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}#gStart .snow i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:gsn linear infinite}
+@keyframes gsn{to{transform:translate(30px,110vh)}}
 body.gameonly>*:not(#gStart):not(#farm):not(#toast):not(#fx):not(script):not(style){display:none!important}
 body.gameonly{background:#1e3d1f}
 #gStart{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(#5db7ff 0%,#a8dcff 45%,#78c257 45%,#4f9a3a 100%);font-family:system-ui,sans-serif;z-index:50}
@@ -804,6 +1024,9 @@ body.gameonly{background:#1e3d1f}
     if (k === 'rv') { b.classList.add('on'); return; }
     if (k === 'slot') { const f = F(), i = +b.dataset.i; f.sel = i; bar(); if (f.inv[i]) nameTag(f.inv[i].id); return; }
     if (k === 'book') return modalOpen ? null : book();
+    if (k === 'mus') { const f = F(); f.music = f.music === 0 ? 1 : 0; b.textContent = f.music ? '🎵' : '🔇'; if (f.music) musicStart(); H.save(); return toast(f.music ? '🎵 Bật nhạc' : '🔇 Tắt nhạc'); }
+    if (k === 'cutskip') { CUT && cutEnd(); return; }
+    if (k === 'xgift') return xgift();
     if (k === 'intro') return intro(+b.dataset.s);
     if (k === 'next') { const q = Q; Q = null; return q && q.done && q.done(q.res); }
     if (k === 'ans') return answer(+b.dataset.i);
@@ -851,13 +1074,14 @@ body.gameonly{background:#1e3d1f}
   }
   function open() {
     H = window.HOCX; if (!H) return; css();
-    if (!MAP) { MAP = buildMap(); paintBG(); initNpc(); }
+    if (!MAP) { MAP = buildMap(); paintBG(); initNpc(); initCre(); }
+    musicStart();
     const f = F();
     if (!f.obj) { f.obj = {}; genDebris(f, 70, true); spawnForage(f); newReq(f); f.mail = { d: f.day, read: false }; H.save(); }
     el = document.getElementById('farm');
     if (!el) {
       el = document.createElement('div'); el.id = 'farm';
-      el.innerHTML = `<canvas></canvas><div class="fw-top"><div class="fw-hud"></div><div class="fw-quest"></div><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div>
+      el.innerHTML = `<canvas></canvas><div class="fw-top"><div class="fw-hud"></div><div class="fw-quest"></div><button class="fw-x" data-k="mus" aria-label="Nhạc">🎵</button><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div>
         <div class="fw-name"></div><div class="fw-bar"></div><div class="fw-en"><b>体</b><i></i></div>
         <button class="fw-a" aria-label="Làm việc">A<span></span></button><div class="fw-toast"></div><div class="fw-m" hidden></div>
         <div class="fw-rot" hidden><div class="ph">📱</div><b>Xoay ngang điện thoại để chơi</b><button class="fw-btn alt" style="width:auto" data-k="rotok">Vẫn chơi màn dọc</button></div>`;
@@ -866,12 +1090,14 @@ body.gameonly{background:#1e3d1f}
     el.hidden = false; document.body.style.overflow = 'hidden';
     try { if (matchMedia('(pointer:coarse)').matches && el.requestFullscreen) el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { }); } catch (e) { }
     P.x = f.pos.x; P.y = f.pos.y; resize(); bar();
-    if (!f.st.unlock.farm) setTimeout(() => intro(0), 500);
+    const mb = el.querySelector('[data-k=mus]'); if (mb) mb.textContent = f.music === 0 ? '🔇' : '🎵';
+    if (!f.st.unlock.farm && !f.cutSeen) playCut();
+    else if (!f.st.unlock.farm) { FADE = 1; NPC.wang.x = 46.5; NPC.wang.y = 11.6; ARR = 1; P.x = 53.5; P.y = 11.7; P.dir = 'l'; }
     else setTimeout(() => toast(matchMedia('(pointer:coarse)').matches ? 'Kéo màn hình để đi · chạm ô đồ để chọn · nút vàng để làm' : 'WASD đi · phím 1-9 chọn đồ · Space làm việc'), 500);
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(render);
   }
   function close() {
-    Q = null; SC = null; cancelAnimationFrame(raf); raf = 0; modal(''); try { H && H.save(); } catch (e) { }
+    Q = null; SC = null; cancelAnimationFrame(raf); raf = 0; musicStop(); if (CUT) { CUT.d.remove(); CUT = null; } modal(''); try { H && H.save(); } catch (e) { }
     try { window.stopSay && stopSay(); } catch (e) { } try { document.fullscreenElement && document.exitFullscreen(); } catch (e) { }
     if (el) el.hidden = true; document.body.style.overflow = ''; start();
   }
@@ -881,7 +1107,8 @@ body.gameonly{background:#1e3d1f}
     document.body.classList.add('gameonly');
     let s = document.getElementById('gStart'); if (!s) { s = document.createElement('div'); s.id = 'gStart'; document.body.appendChild(s); }
     const f = F(), se = season(), begun = f.st.unlock.farm;
-    s.innerHTML = `<div class="box"><div class="zh">青山村</div><h1>Nông trại Thanh Sơn</h1><p>${begun ? `Mùa ${SEASONS[se.i][1]} · ngày ${se.n} · 💰 ${f.gold}元 · 📖 ${Object.keys(f.seen).length} từ · bài học ${Math.min(f.st.ch, CH.length)}/${CH.length}` : 'Bạn không biết một chữ tiếng Trung nào. Một mảnh ruộng bỏ hoang ở ngôi làng giữa núi đang chờ bạn. Trồng rau, làm quen dân làng, và học tiếng Trung từ chính họ.'}</p>
+    s.classList.toggle('xmas', XMAS);
+    s.innerHTML = (XMAS ? '<div class="snow">' + Array.from({ length: 40 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${6 + (i * 7) % 9}s;animation-delay:-${(i * 13) % 10}s;width:${3 + i % 4}px;height:${3 + i % 4}px"></i>`).join('') + '</div>' : '') + `<div class="box" style="position:relative">${XMAS ? '<p style="margin:0 0 4px;color:#b3261e;font-weight:800">🎄 圣诞快乐 · Giáng sinh ở Thanh Sơn ❄️</p>' : ''}<div class="zh">青山村</div><h1>Nông trại Thanh Sơn</h1><p>${begun ? `Mùa ${SEASONS[se.i][1]} · ngày ${se.n} · 💰 ${f.gold}元 · 📖 ${Object.keys(f.seen).length} từ · bài học ${Math.min(f.st.ch, CH.length)}/${CH.length}` : 'Bạn không biết một chữ tiếng Trung nào. Một mảnh ruộng bỏ hoang ở ngôi làng giữa núi đang chờ bạn. Trồng rau, làm quen dân làng, và học tiếng Trung từ chính họ.'}</p>
       <button class="go" id="gGo">${begun ? '▶ Chơi tiếp' : '▶ Bắt đầu'}</button><p style="font-size:12px">Chơi màn hình ngang · bật tiếng</p><button class="old" id="gOld">Mở phần học cũ</button></div>`;
     s.querySelector('#gGo').onclick = open;
     s.querySelector('#gOld').onclick = () => { H.S.classic = 1; H.save(); start(); };
