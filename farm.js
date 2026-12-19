@@ -16,7 +16,12 @@ window.Farm = (() => {
   const hn = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const K = (x, y) => x + ',' + y;
-  const say = t => { try { H.say(t); } catch (e) { } };
+  // Giọng đọc: tải trước cả đoạn hội thoại để chạm là nghe ngay
+  const VC = new Map(); let VCUR = null;
+  function preVoice(t) { const k = String(t || '').trim(), api = window.HOC_API; if (!k || !api || !/[\u3400-\u9fff]/.test(k) || VC.has(k)) return;
+    try { if (window.AUDIO_KEYS && H.hsh && AUDIO_KEYS.has(H.hsh(k))) return; const a = new Audio(api + 'tts?r=n&t=' + encodeURIComponent(k)); a.preload = 'auto'; a.load(); VC.set(k, a); if (VC.size > 60) VC.delete(VC.keys().next().value); } catch (e) { } }
+  const say = t => { const k = String(t || '').trim(); try { if (VCUR) { VCUR.pause(); VCUR = null; } const a = VC.get(k);
+    if (a && !(H.S && H.S.slow) && a.readyState >= 2) { window.stopSay && window.stopSay(); a.currentTime = 0; VCUR = a; const pr = a.play(); if (pr) pr.catch(() => { VCUR = null; H.say(t); }); return; } H.say(t); } catch (e) { } };
   function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   const toast = (t, ms) => { const b = el && el.querySelector('.fw-toast'); if (!b) return; b.innerHTML = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms || 3200); };
 
@@ -162,8 +167,22 @@ window.Farm = (() => {
   function load2(prog) { let n = 0; const all = [...SHEETS.map(k => [k, k + '.png']), ...CHARS.map(k => ['c_' + k, 'c/' + k + '.png']), ...ICONS.map(k => ['i_' + k, 'i/' + k + '.png'])];
     return Promise.all(all.map(([k, s]) => img(s).then(i => { A[k] = i; n++; prog && prog(n / all.length); }))).then(() => { LOADED = true; });
   }
-  const SND = {}; let MUS = null, musK = '';
-  function snd(k) { const f = H && H.S && H.S.farm; if (f && f.snd === 0) return; try { let a = SND[k]; if (!a) { a = SND[k] = new Audio(BASE + 'a/' + k + '.mp3'); a.onerror = () => { if (!a.src.startsWith(ALT)) a.src = ALT + 'a/' + k + '.mp3'; }; } const b = a.paused ? a : a.cloneNode(); b.volume = k === 'tap' ? .35 : .6; b.currentTime = 0; b.play().catch(() => { }); } catch (e) { } }
+  let MUS = null, musK = '';
+  // Âm thanh: Web Audio (phát tức thì, đúng nhịp). Tệp mp3 nạp sẵn vào bộ nhớ; nếu không nạp được thì tự tổng hợp tiếng.
+  const SFX = ['tap', 'ok', 'no', 'coin', 'water', 'hoe', 'stone', 'grass', 'wood', 'voice', 'cast', 'bite', 'pick', 'done', 'lvl', 'bird', 'open'];
+  let AC = null, BUFLOAD = false; const BUF = {};
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === 'suspended') AC.resume().catch(() => { }); return AC; }
+  function unlockAudio() { const c = ac(); if (!c) return; try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) { } loadSfx(); }
+  function dec(c, ab) { return new Promise((res, rej) => { const r = c.decodeAudioData(ab, res, rej); if (r && r.then) r.then(res, rej); }); }
+  function loadSfx() { if (BUFLOAD) return; const c = ac(); if (!c) return; BUFLOAD = true;
+    SFX.forEach(k => { const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => dec(c, ab));
+      get(BASE + 'a/' + k + '.mp3').catch(() => get(ALT + 'a/' + k + '.mp3')).then(b => { BUF[k] = b; }).catch(() => { }); }); }
+  const SYN = { tap: [[880], .05, 'square', .08], ok: [[660, 990], .09, 'triangle', .2], no: [[220, 165], .12, 'square', .1], coin: [[988, 1319], .08, 'square', .1], pick: [[523, 784, 1047], .07, 'triangle', .2], lvl: [[523, 659, 784, 1047], .1, 'triangle', .22], done: [[784, 1047], .12, 'triangle', .2], open: [[330, 440], .07, 'triangle', .15], voice: [[520, 600], .04, 'square', .06], bird: [[1800, 2400], .06, 'sine', .1], bite: [[700, 700], .08, 'square', .16], cast: [0, .22, 'noise', .2, 2500], hoe: [0, .14, 'noise', .35, 500], stone: [0, .1, 'noise', .3, 1800], wood: [0, .12, 'noise', .3, 900], grass: [0, .16, 'noise', .2, 3500], water: [0, .3, 'noise', .18, 5000] };
+  function synth(c, k, t, vol) { const d = SYN[k]; if (!d) return; const g = c.createGain(); g.connect(c.destination);
+    if (d[2] === 'noise') { const n = c.createBuffer(1, Math.ceil(c.sampleRate * d[1]), c.sampleRate), x = n.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length); const s = c.createBufferSource(); s.buffer = n; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = d[4]; s.connect(fl); fl.connect(g); g.gain.value = d[3] * vol * 1.6; s.start(t); return; }
+    d[0].forEach((fq, i) => { const o = c.createOscillator(), e = c.createGain(), t0 = t + i * d[1]; o.type = d[2]; o.frequency.value = fq; e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(d[3] * vol * 1.6, t0 + .008); e.gain.exponentialRampToValueAtTime(.001, t0 + d[1] * 1.6); o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + d[1] * 1.7); }); }
+  function snd(k, delay) { const f = H && H.S && H.S.farm; if (f && f.snd === 0) return; const c = ac(); if (!c) return; loadSfx(); try { const t = c.currentTime + (delay || 0), vol = k === 'tap' ? .35 : .6;
+    if (BUF[k]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = BUF[k]; g.gain.value = vol; s.connect(g); g.connect(c.destination); s.start(t); } else synth(c, k, t, vol); } catch (e) { } }
   function music(k) {
     const f = F(); if (f.music === 0 || document.hidden) { if (MUS) MUS.pause(); return; }
     if (musK === k && MUS && !MUS.paused) return; const n = Date.now(); if (music._t && n - music._t < 4000) return; music._t = n; musK = k; try { if (!MUS) { MUS = new Audio(); MUS.loop = true; MUS.volume = .32; } MUS.onerror = () => { if (!MUS.src.startsWith(ALT)) { MUS.src = ALT + 'a/m_' + k + '.mp3'; MUS.play().catch(() => { }); } }; MUS.src = BASE + 'a/m_' + k + '.mp3'; MUS.play().catch(() => { musK = ''; }); } catch (e) { }
@@ -411,6 +430,7 @@ window.Farm = (() => {
   /* ================= hội thoại (kiểu Stardew: khung dưới, ảnh mặt, chạm từ để hiểu) ================= */
   let DLG = null;
   function dialog(k, lines, btns) {
+    lines.filter(Boolean).forEach(l => { preVoice(l[0]); (l.ch || []).forEach(c => preVoice(c[0])); });
     return new Promise(res => { DLG = { k, lines: lines.filter(Boolean), i: 0, btns: btns || [], res, tries: 0 }; P.path = null; QUEUE = []; renderDlg(); });
   }
   function renderDlg() {
@@ -551,7 +571,7 @@ window.Farm = (() => {
   function nextQueue() { while (QUEUE.length && !P.path && !P.run && !DLG && !modalOpen) { const [tx, ty] = QUEUE.shift(), p = plan(tx, ty); if (p && !p.walk) { doPlan(tx, ty, p); return; } } }
   function till(k, seedOf) {
     const f = F(); if (!canWork(2)) return; selTool('chutou'); f.en -= 2; swing('chutou');
-    f.til[k] = { w: f.wx === 'rain' ? f.day : 0 }; const [tx, ty] = k.split(',').map(Number); burst(tx + .5, ty + .6, ['#7a4a2a', '#93623a', '#5e3a20'], 9); snd('hoe');
+    f.til[k] = { w: f.wx === 'rain' ? f.day : 0 }; const [tx, ty] = k.split(',').map(Number); burst(tx + .5, ty + .6, ['#7a4a2a', '#93623a', '#5e3a20'], 9); snd('hoe', .1);
     if (!f.q.till) { f.q.till = 1; see('锄头', 'chútou', 'cái cuốc'); }
     if (seedOf) { const i = f.inv.findIndex(x => x && IT[x.id].seedOf === seedOf); if (i >= 0) { f.sel = i; setTimeout(() => plant(k), 180); } }
     bar(); H.save();
@@ -570,7 +590,7 @@ window.Farm = (() => {
   function clearObj(k, o) {
     const f = F(), tool = TOOLFOR[o], cost = tool === 'liandao' ? 0 : 2; if (!canWork(cost)) return; selTool(tool); f.en -= cost; swing(tool);
     const [tx, ty] = k.split(',').map(Number);
-    burst(tx + .5, ty + .5, { weed: ['#55a630', '#3d8f2f', '#9fd27a'], stone: ['#9aa0a6', '#c8ced4', '#6c7378'], twig: ['#8a5a2b', '#d2a679'] }[o], 11); snd({ weed: 'grass', stone: 'stone', twig: 'wood' }[o]);
+    burst(tx + .5, ty + .5, { weed: ['#55a630', '#3d8f2f', '#9fd27a'], stone: ['#9aa0a6', '#c8ced4', '#6c7378'], twig: ['#8a5a2b', '#d2a679'] }[o], 11); snd({ weed: 'grass', stone: 'stone', twig: 'wood' }[o], .1);
     delete f.obj[k]; const drop = { weed: 'cao', stone: 'shitou', twig: 'mutou' }[o]; if (add(drop, 1)) { arcPop(drop, tx + .5, ty + .5); if ((f.seen[IT[drop].hz] || {}).n < 4) pop(drop); }
     bar(); H.save();
   }
@@ -1264,9 +1284,9 @@ body.gameonly{background:#1e3d1f}
     if (k === 'rotok') { el.querySelector('.fw-rot').hidden = true; el._rotOk = 1; return; }
   }
   function bind() {
-    el.addEventListener('click', onClick);
+    el.addEventListener('click', onClick); el.addEventListener('pointerdown', unlockAudio, { passive: true });
     const joyEl = el.querySelector('.fw-joy');
-    cv.addEventListener('pointerdown', e => {
+    cv.addEventListener('pointerdown', e => { unlockAudio();
       if (DLG) { const L = DLG.lines[DLG.i]; if (!L.ch && !(DLG.i === DLG.lines.length - 1 && DLG.btns.length)) dlgNext(); return; }
       if (modalOpen) return; JOY.on = true; JOY.id = e.pointerId; JOY.ox = e.clientX; JOY.oy = e.clientY; JOY.dx = JOY.dy = 0; JOY.moved = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { }
     });
@@ -1328,7 +1348,7 @@ body.gameonly{background:#1e3d1f}
       <div class="cast">${['wang', 'liu', 'li', 'chen', 'mei', 'pang'].map(k => `<img src="${BASE}f/${k}.png" alt="">`).join('')}</div>
       <p>${begun ? `Mùa ${SEASONS[se.i][1]} · ngày ${se.n} · 💰 ${f.gold}元 · 📖 ${Object.keys(f.seen).length} từ · bài học ${Math.min(f.st.ch, CH.length)}/${CH.length}` : 'Bà ngoại để lại cho bạn một căn nhà, mảnh ruộng ở ngôi làng giữa núi bên Trung Quốc… và cuốn nhật ký viết toàn chữ Hán. Trồng rau, làm quen dân làng, học tiếng Trung để đọc được nhật ký của bà.'}</p>
       <button class="go" id="gGo">${begun ? '▶ Chơi tiếp' : '▶ Bắt đầu'}</button><p style="font-size:12px">Chơi màn hình ngang · bật tiếng</p><button class="old" id="gOld">Mở phần học cũ</button><div class="cr">Hình & nhạc: Ninja Adventure (CC0) · Pixel-boy & AAA</div></div>`;
-    s.querySelector('#gGo').onclick = () => open();
+    s.querySelector('#gGo').onclick = () => { unlockAudio(); open(); };
     s.querySelector('#gOld').onclick = () => { H.S.classic = 1; H.save(); start(); };
     load();
   }
@@ -1339,7 +1359,7 @@ body.gameonly{background:#1e3d1f}
     document.getElementById('fmGo').onclick = () => { H.S.classic = 0; H.save(); start(); };
   }
   return {
-    open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _maps: MAPS, _fish: () => FISH,
+    open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _maps: MAPS, _fish: () => FISH, _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, vc: VC.size, vr: [...VC.values()].filter(a => a.readyState >= 2).length }),
     _next: () => dlgNext(), _ch: i => dlgChoice(i), _plan: (x, y) => { const p = plan(x, y); return p && (p.walk ? 'walk' : 'act'); }, _skip: () => { if (CUT) cutEnd(); }
   };
 })();
