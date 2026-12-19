@@ -544,10 +544,10 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 <canvas id="fx" hidden></canvas>
 <div id="toast" aria-live="polite"></div>
 
-<script src="pinyin.js?v=12121301"></script>
-<script src="course.js?v=12121303"></script>
-<script src="hn.js?v=12201000"></script>
-<script src="speech.js?v=12131600"></script>
+<script src="pinyin.js?v=969f4bbe"></script>
+<script src="course.js?v=aa720992"></script>
+<script src="hn.js?v=4124948e"></script>
+<script src="speech.js?v=998d69ec"></script>
 <script>
 {
 const KEY='hoc_tieng_trung_v1';
@@ -996,12 +996,12 @@ $('ask').addEventListener('click',async()=>{
 window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,ai:()=>use('sample'),rerender:()=>{P=render()}};
 }
 </script>
-<script src="play.js?v=12121301"></script>
-<script src="tutor.js?v=12141700"></script>
-<script src="game.js?v=12141700"></script>
-<script src="en.js?v=12141800"></script>
-<script src="story.js?v=mxtumlw2"></script>
-<script src="farm.js?v=mxtumlw2"></script>
+<script src="play.js?v=8e2c0e69"></script>
+<script src="tutor.js?v=0ce3603b"></script>
+<script src="game.js?v=73fb1042"></script>
+<script src="en.js?v=f19820f7"></script>
+<script src="story.js?v=7a71185b"></script>
+<script src="farm.js?v=cc493a62"></script>
 <script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}try{Farm.start()}catch(e){}try{MeCard.card()}catch(e){}order()};
 // 14/12 rà UI: thứ tự trang Hôm nay theo lịch học: Tôi là người… → Lớp 1-1 (buổi chính) → Emma → Game → Câu đi làm → Mục tiêu → Thêm bài luyện
 function order(){const h=document.querySelector('.pg[data-pg=home] .wrap'),tg=h&&h.querySelector('.moreTg');if(!tg)return;['meCard','tutCard','enCard','gameCard','farmCard','jobWords','jobCard'].forEach(id=>{const x=document.getElementById(id);if(x)h.insertBefore(x,tg)})}cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
