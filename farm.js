@@ -23,7 +23,7 @@ window.Farm = (() => {
   function vIdx() { if (VB.ip) return VB.ip; const get = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); });
     return VB.ip = get(BASE + 'v/index.json').catch(() => get(ALT + 'v/index.json').then(j => { VB.alt = 1; return j; })).then(j => VB.idx = j).catch(() => VB.idx = { b: [], k: {} }); }
   function vBin(b) { if (VB.bins[b]) return Promise.resolve(VB.bins[b]); if (VB.ld[b]) return VB.ld[b];
-    return VB.ld[b] = vIdx().then(I => I.b.includes(b) ? fetch(vroot() + b + '.bin?' + (I.v || '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }) : null).then(ab => (VB.bins[b] = ab)).catch(() => { delete VB.ld[b]; return null; }); }
+    return VB.ld[b] = vIdx().then(I => I.b.includes(b) ? fetch(vroot() + b + '.mp3?' + (I.v || '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }) : null).then(ab => (VB.bins[b] = ab)).catch(() => { delete VB.ld[b]; return null; }); }
   function vEnt(t, sp) { const I = VB.idx; if (!I) return null; for (const v of [sp, 'w', 'd']) { if (!v) continue; const e = I.k[hs(v + '|' + t)]; if (e) return e; } return null; }
   async function vBuf(t, sp) { await vIdx(); const e = vEnt(t, sp); if (!e) return null; const id = e.join(','); if (VB.dec.has(id)) return VB.dec.get(id);
     const c = ac(); if (!c) return null; const pr = vBin(VB.idx.b[e[0]]).then(bin => bin ? dec(c, bin.slice(e[1], e[1] + e[2])) : null).catch(() => null);
