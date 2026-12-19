@@ -16,12 +16,26 @@ window.Farm = (() => {
   const hn = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const K = (x, y) => x + ',' + y;
-  // Giọng đọc: tải trước cả đoạn hội thoại để chạm là nghe ngay
-  const VC = new Map(); let VCUR = null;
-  function preVoice(t) { const k = String(t || '').trim(), api = window.HOC_API; if (!k || !api || !/[\u3400-\u9fff]/.test(k) || VC.has(k)) return;
-    try { if (window.AUDIO_KEYS && H.hsh && AUDIO_KEYS.has(H.hsh(k))) return; const a = new Audio(api + 'tts?r=n&t=' + encodeURIComponent(k)); a.preload = 'auto'; a.load(); VC.set(k, a); if (VC.size > 60) VC.delete(VC.keys().next().value); } catch (e) { } }
-  const say = t => { const k = String(t || '').trim(); try { if (VCUR) { VCUR.pause(); VCUR = null; } const a = VC.get(k);
-    if (a && !(H.S && H.S.slow) && a.readyState >= 2) { window.stopSay && window.stopSay(); a.currentTime = 0; VCUR = a; const pr = a.play(); if (pr) pr.catch(() => { VCUR = null; H.say(t); }); return; } H.say(t); } catch (e) { } };
+  // Giọng đọc thu sẵn (g/v/*.bin, mỗi nhân vật một giọng): nạp theo chương, giải mã trước -> chạm là nghe ngay
+  const VB = { idx: null, ip: null, bins: {}, ld: {}, dec: new Map(), alt: 0 }; let VSRC = null, SAYN = 0, LASTTRIES = 0;
+  const hs = t => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); };
+  const vroot = () => (VB.alt ? ALT : BASE) + 'v/';
+  function vIdx() { if (VB.ip) return VB.ip; const get = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); });
+    return VB.ip = get(BASE + 'v/index.json').catch(() => get(ALT + 'v/index.json').then(j => { VB.alt = 1; return j; })).then(j => VB.idx = j).catch(() => VB.idx = { b: [], k: {} }); }
+  function vBin(b) { if (VB.bins[b]) return Promise.resolve(VB.bins[b]); if (VB.ld[b]) return VB.ld[b];
+    return VB.ld[b] = vIdx().then(I => I.b.includes(b) ? fetch(vroot() + b + '.bin?' + (I.v || '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }) : null).then(ab => (VB.bins[b] = ab)).catch(() => { delete VB.ld[b]; return null; }); }
+  function vEnt(t, sp) { const I = VB.idx; if (!I) return null; for (const v of [sp, 'w', 'd']) { if (!v) continue; const e = I.k[hs(v + '|' + t)]; if (e) return e; } return null; }
+  async function vBuf(t, sp) { await vIdx(); const e = vEnt(t, sp); if (!e) return null; const id = e.join(','); if (VB.dec.has(id)) return VB.dec.get(id);
+    const c = ac(); if (!c) return null; const pr = vBin(VB.idx.b[e[0]]).then(bin => bin ? dec(c, bin.slice(e[1], e[1] + e[2])) : null).catch(() => null);
+    VB.dec.set(id, pr); if (VB.dec.size > 90) VB.dec.delete(VB.dec.keys().next().value); return pr; }
+  function preVoice(t, sp) { const z = String(t || '').trim(); if (/[\u3400-\u9fff]/.test(z)) vBuf(z, sp); }
+  function stopVoice() { try { if (VSRC) VSRC.stop(); } catch (e) { } VSRC = null; try { window.stopSay && window.stopSay(); } catch (e) { } }
+  function say(t, sp) { const z = String(t || '').trim(); if (!z || !/[\u3400-\u9fff]/.test(z)) return; const n = ++SAYN, t0 = Date.now(); stopVoice();
+    vBuf(z, sp).then(buf => { if (n !== SAYN) return; const c = ac(); if (!buf || !c || Date.now() - t0 > 2500) { try { H.say(z); } catch (e) { } return; }
+      const s = c.createBufferSource(); s.buffer = buf; if (H.S && H.S.slow) s.playbackRate.value = .82; s.connect(c.destination); s.start(); VSRC = s; VB.lat = Date.now() - t0; }); }
+  function voiceInit() { vIdx().then(() => { const c = curCh(); voiceFor(c); setTimeout(() => vBin('w'), 3000); setTimeout(() => vBin('g'), 6000); }); }
+  function voiceFor(c) { if (!c) return; vBin('c_' + c.id); const L = STC(), i = L.indexOf(c); if (L[i + 1]) setTimeout(() => vBin('c_' + L[i + 1].id), 2000); [c.npc, ...(c.tasks || []).map(t => t.k)].forEach(k => k && vBin('n_' + k)); }
+  function nearPrefetch() { if (!VB.idx || P.m !== 'out') return; for (const k in NPC) { const n = NPC[k]; if (Math.abs(n.x - P.x) + Math.abs(n.y - P.y) < 9) vBin('n_' + k); } }
   function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   const toast = (t, ms) => { const b = el && el.querySelector('.fw-toast'); if (!b) return; b.innerHTML = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms || 3200); };
 
@@ -87,7 +101,7 @@ window.Farm = (() => {
   };
   const MEET_N = 6;
   const LOVE = { wang: 'nangua', liu: 'caomei', pang: 'baicai', zhou: 'mogu', li: 'xigua', zhang: 'tudou', he: 'songguo', chen: 'caoyu', mei: 'yehua', hu: 'tang', you: 'yumi' };
-  const CH = [['n1', 'Những câu chào đầu tiên'], ['n2', 'Gia đình và bạn bè'], ['n3', 'Gửi thư, hẹn gặp'], ['n4', 'Hôm nay thứ mấy'], ['n5', 'Mời ngồi, cảm ơn'], ['n6', 'Bạn tên là gì'], ['n7', 'Gọi món ăn'],
+  const CH = window.STORY ? window.STORY.ch.filter(c => c.kind === 'hsk').map(c => ({ u: c.u, t: c.t })) : [['n1', 'Những câu chào đầu tiên'], ['n2', 'Gia đình và bạn bè'], ['n3', 'Gửi thư, hẹn gặp'], ['n4', 'Hôm nay thứ mấy'], ['n5', 'Mời ngồi, cảm ơn'], ['n6', 'Bạn tên là gì'], ['n7', 'Gọi món ăn'],
     ['n8', 'Mua hoa quả, mặc cả'], ['n9', 'Đổi tiền'], ['n10', 'Địa chỉ, số điện thoại'], ['n11', 'Tự giới thiệu'], ['n12', 'Học tiếng Trung thế nào'], ['n13', 'Đi khám bệnh'], ['n14', 'Chiếc xe đạp'], ['n15', 'Lên thị trấn']].map(([u, t]) => ({ u, t }));
   const BASIC = [['你好！', 'nǐ hǎo', 'Xin chào!'], ['你好吗？', 'nǐ hǎo ma', 'Bạn khoẻ không?'], ['我很好。', 'wǒ hěn hǎo', 'Tôi rất khoẻ.'], ['谢谢！', 'xièxie', 'Cảm ơn!'],
     ['今天天气很好。', 'jīntiān tiānqì hěn hǎo', 'Hôm nay trời rất đẹp.'], ['你忙吗？', 'nǐ máng ma', 'Bạn bận không?'], ['明天见！', 'míngtiān jiàn', 'Mai gặp lại!']];
@@ -101,6 +115,7 @@ window.Farm = (() => {
   const EXTRA = `你好|nǐ hǎo|xin chào;我|wǒ|tôi;你|nǐ|bạn, cháu;是|shì|là, vâng;不是|bú shì|không phải;的|de|của;家|jiā|nhà;家人|jiārén|người nhà;这|zhè|đây, này;这是|zhè shì|đây là;了|le|(rồi);很|hěn|rất;好|hǎo|tốt, khoẻ;来|lái|đến;吧|ba|nhé;吗|ma|(…không?);欢迎|huānyíng|chào mừng;奶奶|nǎinai|bà;现在|xiànzài|bây giờ;种子|zhǒngzi|hạt giống;给|gěi|cho;给你|gěi nǐ|cho cháu;谢谢|xièxie|cảm ơn;不客气|bú kèqi|không có gì;明天|míngtiān|ngày mai;今天|jīntiān|hôm nay;晚上|wǎnshang|buổi tối;村|cūn|làng;村里|cūn li|trong làng;村长|cūnzhǎng|trưởng thôn;认识|rènshi|quen biết;大家|dàjiā|mọi người;跟|gēn|theo;跟我来|gēn wǒ lái|đi theo tôi;大爷|dàye|ông, bác;青山村|Qīngshān cūn|làng Thanh Sơn;花|huā|hoa;阿花|Ā Huā|A Hoa (tên bà);叫|jiào|tên là;越南|Yuènán|Việt Nam;人|rén|người;越南人|Yuènán rén|người Việt Nam;喜欢|xǐhuan|thích;这里|zhèlǐ|ở đây;朋友|péngyou|bạn bè;好朋友|hǎo péngyou|bạn thân;天天|tiāntiān|ngày nào cũng;喝|hē|uống;茶|chá|trà;喝茶|hē chá|uống trà;在|zài|ở;河内|Hénèi|Hà Nội;想|xiǎng|nhớ, muốn;他们|tāmen|họ;她|tā|bà ấy, cô ấy;他|tā|anh ấy, ông ấy;春天|chūntiān|mùa xuân;种|zhòng|trồng;好吃|hǎochī|ngon;和|hé|và;常常|chángcháng|thường;去|qù|đi;河边|hébiān|bờ sông;河|hé|sông;钓鱼|diàoyú|câu cá;鱼|yú|cá;鱼竿|yúgān|cần câu;我们|wǒmen|chúng ta;一起|yìqǐ|cùng nhau;找|zhǎo|tìm;有|yǒu|có;东西|dōngxi|đồ, thứ;六点|liù diǎn|6 giờ;点|diǎn|giờ;学校|xuéxiào|trường học;上课|shàngkè|vào học;学|xué|học;中文|Zhōngwén|tiếng Trung;老师|lǎoshī|thầy cô;身体|shēntǐ|sức khoẻ;铁匠|tiějiang|thợ rèn;会|huì|biết (làm);做|zuò|làm;房子|fángzi|ngôi nhà;也|yě|cũng;名字|míngzi|tên;什么|shénme|gì;八|bā|tám;岁|suì|tuổi;送|sòng|đưa, tặng;信|xìn|thư;叔|shū|chú;再见|zàijiàn|tạm biệt;早上好|zǎoshang hǎo|chào buổi sáng;下午好|xiàwǔ hǎo|chào buổi chiều;晚上好|wǎnshang hǎo|chào buổi tối;关门|guānmén|đóng cửa;买|mǎi|mua;要|yào|muốn, cần;我要|wǒ yào|tôi muốn;我要买|wǒ yào mǎi|tôi muốn mua;个|gè|cái, quả (lượng từ);水|shuǐ|nước;下雨|xià yǔ|mưa;下雪|xià xuě|tuyết rơi;天气|tiānqì|thời tiết;晴天|qíngtiān|trời nắng;多云|duōyún|nhiều mây;跑了|pǎo le|chạy mất rồi;小|xiǎo|nhỏ;大|dà|to;吃|chī|ăn;晚安|wǎn'ān|chúc ngủ ngon;累|lèi|mệt;太好了|tài hǎo le|tuyệt quá;不|bù|không;今天是|jīntiān shì|hôm nay là;早上|zǎoshang|buổi sáng;大家早上好|dàjiā zǎoshang hǎo|chào buổi sáng mọi người;那|nà|kia, đó;看|kàn|nhìn, xem;冷|lěng|lạnh;外面|wàimiàn|bên ngoài;老戏台|lǎo xìtái|sân khấu cũ;戏台|xìtái|sân khấu;商店|shāngdiàn|cửa hàng;药店|yàodiàn|hiệu thuốc;包子铺|bāozipù|tiệm bánh bao;铁匠铺|tiějiangpù|lò rèn;木匠|mùjiang|thợ mộc;茶馆|cháguǎn|quán trà;公告栏|gōnggàolán|bảng thông báo;邮箱|yóuxiāng|hòm thư;车站|chēzhàn|bến xe;日记|rìjì|nhật ký;床|chuáng|giường;门|mén|cửa;睡觉|shuìjiào|đi ngủ;你来了|nǐ lái le|cháu đến rồi;她的|tā de|của bà ấy;喜欢钓鱼|xǐhuan diàoyú|thích câu cá;一个|yí gè|một cái`;
 
   /* ================= trạng thái ================= */
+  if (window.STORY) { DIARY.splice(4, 1); window.STORY.ch.filter(c => c.diary).forEach((c, i) => DIARY.push({ need: f => !!(f.sc && f.sc.done && f.sc.done[c.id]), lock: `Xong chương ${i + 1}: ${c.t}`, s: c.diary })); }
   function F() {
     const S = H.S; let f = S.farm;
     if (!f || f.v !== 6) { const o = f || {}; f = S.farm = { v: 6 }; if (o.st) f.st = { ch: o.st.ch || 0, part: 0, learned: o.st.learned || {}, done: o.st.done || {} }; if (o.seen) f.seen = o.seen; if (o.music != null) f.music = o.music; }
@@ -112,7 +127,7 @@ window.Farm = (() => {
     if (!f.pos) f.pos = { m: 'out', x: 58.5, y: 8.7 };
     return f;
   }
-  const UNIT = id => (window.COURSE || []).find(u => u.id === id);
+  const UNIT = id => (window.COURSE_ALL || window.COURSE || []).find(u => u.id === id);
   const words = u => (u && u.w || []).map(w => { const [hz, py, vi] = w.split('|'); return { hz, py, vi }; });
   const parts = u => { const W = words(u), n = Math.max(1, Math.ceil(W.length / PART)), out = []; for (let i = 0; i < n; i++) out.push(W.slice(i * PART, (i + 1) * PART)); return out; };
   function learnedList() { const L = F().st.learned, out = [], seen = {}; CH.forEach(c => words(UNIT(c.u)).forEach(w => { if (L[w.hz] && !seen[w.hz]) { seen[w.hz] = 1; out.push(w); } })); return out; }
@@ -430,31 +445,31 @@ window.Farm = (() => {
   /* ================= hội thoại (kiểu Stardew: khung dưới, ảnh mặt, chạm từ để hiểu) ================= */
   let DLG = null;
   function dialog(k, lines, btns) {
-    lines.filter(Boolean).forEach(l => { preVoice(l[0]); (l.ch || []).forEach(c => preVoice(c[0])); });
+    lines.filter(Boolean).forEach(l => { if (!l.narr) preVoice(l[0], l.me ? 'me' : (l.sp || k)); (l.ch || []).forEach(c => preVoice(c[0], 'me')); });
     return new Promise(res => { DLG = { k, lines: lines.filter(Boolean), i: 0, btns: btns || [], res, tries: 0 }; P.path = null; QUEUE = []; renderDlg(); });
   }
   function renderDlg() {
     const d = el.querySelector('.fw-dlg'); if (!DLG) { d.hidden = true; return; }
-    const L = DLG.lines[DLG.i], f = F(), last = DLG.i === DLG.lines.length - 1, me = L.me, k = me ? 'me' : DLG.k;
-    const nm = me ? 'Bạn' : (NPCS[k] ? `${NPCS[k].n} <span class="py">${NPCS[k].py}</span>` : esc(L.who || ''));
-    const showVi = f.day <= 3 || f.vi;
+    const L = DLG.lines[DLG.i], f = F(), last = DLG.i === DLG.lines.length - 1, me = L.me, k = me ? 'me' : (L.sp || DLG.k);
+    const nm = L.narr ? '' : me ? 'Bạn' : (NPCS[k] ? `${NPCS[k].n} <span class="py">${NPCS[k].py}</span>` : esc(L.who || ''));
+    const showVi = !L.novi && (f.day <= 3 || f.vi);
     let bt = '';
     if (L.ch) bt = `<div class="fw-chs">${L.ch.map((c, i) => `<button class="fw-ch" data-k="dch" data-i="${i}"><span class="zh">${esc(c[0])}</span> <span class="py">${esc(c[1])}</span></button>`).join('')}</div>`;
     else if (last && DLG.btns.length) bt = `<div class="fw-chs">${DLG.btns.map((b, i) => `<button class="fw-ch${b.alt ? ' alt' : ''}" data-k="dbtn" data-i="${i}">${b.t}</button>`).join('')}</div>`;
     else bt = `<button class="fw-nx" data-k="dnx">▸</button>`;
-    d.innerHTML = `<div class="fw-face">${A['c_' + k] ? `<img src="${BASE}f/${k}.png" alt="">` : `<div class="ph">${L.icon || '📢'}</div>`}<div class="nm">${nm}</div>${NPCS[k] && !me ? hearts(k) : ''}</div>
-      <div class="fw-txt"><div class="zh big2">${zhHTML(L[0])}</div><div class="py">${esc(L[1])}</div><div class="vi2 rv${showVi ? ' on' : ''}" data-k="rv"><em>👁 chạm để xem nghĩa</em><span>${esc(L[2])}</span></div>${L.note ? `<div class="note">${L.note}</div>` : ''}<div class="fw-fb"></div></div>
-      <div class="fw-side"><button class="fw-say sm" data-k="sayw" data-hz="${esc(L[0])}">🔊</button>${bt}</div>`;
-    d.hidden = false; if (!L.ch) see(L[0].replace(/[！？。，]/g, ''), L[1], L[2]);
+    d.innerHTML = `<div class="fw-face">${!L.narr && A['c_' + k] ? `<img src="${BASE}f/${k}.png" alt="">` : `<div class="ph">${L.narr ? '📖' : L.icon || '📢'}</div>`}<div class="nm">${nm}</div>${NPCS[k] && !me && !L.narr ? hearts(k) : ''}</div>
+      <div class="fw-txt">${L.narr ? `<div class="narr">${esc(L[2])}</div>` : `<div class="zh big2">${zhHTML(L[0])}</div>`}${L.narr ? '' : `<div class="py">${esc(L[1])}</div><div class="vi2 rv${showVi ? ' on' : ''}" data-k="rv"><em>👁 chạm để xem nghĩa</em><span>${esc(L[2])}</span></div>${L.note ? `<div class="note">${L.note}</div>` : ''}`}<div class="fw-fb"></div></div>
+      <div class="fw-side">${L.narr || L.ch ? '' : `<button class="fw-say sm" data-k="sayv" data-hz="${esc(L[0])}" data-sp="${k}">🔊</button>`}${bt}</div>`;
+    d.hidden = false; if (!L.ch && !L.narr) see(L[0].replace(/[！？。，]/g, ''), L[1], L[2]);
     if (L.fn) { try { L.fn(); } catch (e) { } L.fn = null; }
-    say(L[0]); snd('voice');
+    if (L.narr) snd('voice'); else if (!L.ch) say(L[0], k);
   }
-  function dlgNext() { if (!DLG) return; if (DLG.i < DLG.lines.length - 1) { DLG.i++; return renderDlg(); } const r = DLG.res; DLG = null; renderDlg(); r(null); }
+  function dlgNext() { if (!DLG) return; if (DLG.i < DLG.lines.length - 1) { DLG.i++; return renderDlg(); } const r = DLG.res; LASTTRIES = DLG.tries; DLG = null; renderDlg(); r(null); }
   function dlgChoice(i) {
     const L = DLG.lines[DLG.i], c = L.ch[i];
-    if (c[3]) { snd('ok'); see(c[0].replace(/[！？。，]/g, ''), c[1], c[2]); say(c[0]); xp(1); L.ch = null; DLG.lines[DLG.i] = Object.assign([c[0], c[1], c[2]], { me: 1 }); renderDlg(); return; }
+    if (c[3]) { snd('ok'); see(c[0].replace(/[！？。，]/g, ''), c[1], c[2] || c[1]); say(c[0], 'me'); xp(1); L.ch = null; DLG.lines[DLG.i] = Object.assign([c[0], c[1], c[2]], { me: 1 }); renderDlg(); return; }
     snd('no'); DLG.tries++; const fb = el.querySelector('.fw-dlg .fw-fb'); const ok = L.ch.find(x => x[3]);
-    fb.innerHTML = `😅 <b>${esc(c[0])}</b> = ${esc(c[2])}. Thử lại nhé!${DLG.tries > 1 ? ` (gợi ý: <b class="zh">${esc(ok[0])}</b>)` : ''}`;
+    fb.innerHTML = `😅 <b>${esc(c[0])}</b>${c[2] ? ' = ' + esc(c[2]) : ' ' + esc(c[1])}. Thử lại nhé!${DLG.tries > 1 ? ` (gợi ý: <b class="zh">${esc(ok[0])}</b>)` : ''}`;
   }
   const ln = (hz, py, vi, o) => Object.assign([hz, py, vi], o || {});
 
@@ -531,6 +546,71 @@ window.Farm = (() => {
       ln('…', '', 'Nói cảm ơn chú', { ch: [['谢谢陈叔！', 'xièxie Chén shū', 'cảm ơn chú Trần', 1], ['不客气。', 'bú kèqi', 'không có gì', 0]], me: 1 }),
       ln('我们一起钓鱼吧！', 'wǒmen yìqǐ diàoyú ba', 'Chú cháu mình cùng câu cá nhé!', { note: '🎣 Cầm 鱼竿 rồi chạm mặt nước để thả câu. Thấy ❗ thì chạm thật nhanh!' })]);
     f.q.rod = 1; f.met.chen = 1; fr('chen', 40); LOCK = 0; xp(3); H.save(); selTool('yugan');
+  }
+
+  /* ================= chương truyện (story.js) ================= */
+  const STC = () => (window.STORY && window.STORY.ch) || [];
+  function SCs() { const f = F(); if (!f.sc) f.sc = { i: 0, ph: 'open', t: {}, fd: 0, done: {} }; f.sc.t = f.sc.t || {}; f.sc.done = f.sc.done || {}; return f.sc; }
+  function curCh() { return STC()[SCs().i] || null; }
+  const chNo = c => STC().filter(x => x.kind === 'hsk').indexOf(c) + 1;
+  const chName = c => c.kind === 'hsk' ? `Chương ${chNo(c)} · ${c.t}` : `Phát âm · ${c.t}`;
+  const npcN = k => NPCS[k] ? `${NPCS[k].n} (${NPCS[k].vi.split('·')[0].trim()})` : k;
+  function chLive() { const f = F(), s = SCs(), c = curCh(); if (!c || !f.q.arrived) return null; const pv = STC()[s.i - 1]; if (c.kind === 'hsk' && s.ph === 'open' && s.fd && f.day <= s.fd && pv && pv.kind === 'hsk') return null; return c; }
+  function conv(arr, test) {
+    return (arr || []).map(a => {
+      if (a[0] === '~') return ln('', '', a[1], { narr: 1 });
+      if (a[0] === '?') return ln('…', '', a[1], Object.assign({ ch: a[2].map(x => x.slice()), me: 1 }, a[3] || {}));
+      const o = Object.assign({ sp: a[0], novi: !!test && !/^\(/.test(a[3] || '') }, a[4] || {}); if (o.give) { const g2 = o.give; o.fn = () => { if (add(g2[0], g2[1])) { snd('pick'); pop(g2[0], '🎁 '); } }; }
+      return ln(a[1], a[2], a[3], o);
+    });
+  }
+  function storyFor(k) {
+    const c = chLive(); if (!c) return null; const s = SCs();
+    if ((s.ph === 'open' || s.ph === 'listen') && c.npc === k) return 1;
+    if (s.ph === 'task') { const t = (c.tasks || []).find(t => t.k === k && !s.t[k]); if (t) return t; }
+    if (s.ph === 'class' && c.cls && c.cls[0] === k && !s.clsTold) return 2;
+    if (s.ph === 'test' && c.test && c.test.npc === k) return 3;
+    return null;
+  }
+  async function storyTalk(k) {
+    const a = storyFor(k); if (!a) return false;
+    const c = curCh(), s = SCs(), f = F(); LOCK = 1;
+    try {
+      if (a === 1 && s.ph === 'open') { await dialog(k, conv(c.open)); f.met[k] = 1; s.ph = c.kind === 'py' ? 'listen' : 'task'; xp(2); H.save();
+        if (c.kind === 'hsk') { const t = c.tasks[0]; toast(`📜 ${chName(c)}: ${c.tasks.length} việc · đầu tiên: ${t.hint} (người có dấu ❗)`, 6000); } }
+      if (a === 1 && s.ph === 'listen') { LOCK = 0; listenGame(c); return true; }
+      if (typeof a === 'object') {
+        await dialog(k, conv(a.l)); s.t[k] = 1; f.met[k] = 1; fr(k, 20); xp(2);
+        const left = c.tasks.filter(t => !s.t[t.k]);
+        if (!left.length) { s.ph = f.st.done[c.u] ? 'test' : 'class'; toast(s.ph === 'class' ? '🏫 Xong các việc! Tối nay 18:00–21:00 đến lớp cô Lý học bài này' : `⭐ Thử thách chương: gặp ${npcN(c.test.npc)}`, 6000); }
+        else toast(`✅ ${c.tasks.length - left.length}/${c.tasks.length} · tiếp: ${left[0].hint}`, 4500);
+        H.save();
+      }
+      if (a === 2) { await dialog(k, [ln(c.cls[1], c.cls[2], c.cls[3], { sp: k })]); s.clsTold = 1; H.save(); }
+      if (a === 3) { await dialog(c.test.npc, conv(c.test.l, true)); LOCK = 0; finishCh(LASTTRIES); }
+    } finally { LOCK = 0; }
+    return true;
+  }
+  function storyAfterClass(u) { const c = curCh(), s = SCs(); if (c && c.u === u && (s.ph === 'class' || s.ph === 'task')) { if (s.ph === 'class') s.ph = 'test'; H.save(); setTimeout(() => toast(`⭐ Thử thách chương: gặp ${npcN(c.test.npc)} (dấu ❗)`, 6000), 800); } }
+  function listenGame(c) {
+    const pool = words(UNIT(c.u)), W = shuf(pool.slice()), N = Math.min(8, W.length); let i = 0, ok = 0;
+    const next = () => {
+      if (i >= N) {
+        const need = Math.ceil(N * .7);
+        if (ok < need) return modal(`<h3>😅 Đúng ${ok}/${N}</h3><p>Cần đúng ${need} câu. Nghe lại nhé, chú ý thanh điệu!</p><div class="fw-row"><button class="fw-btn" data-k="lgo">Nghe lại ▸</button><button class="fw-btn alt" data-k="x">Để sau</button></div>`);
+        modal(''); (async () => { LOCK = 1; await dialog(c.npc, conv(c.done)); LOCK = 0; finishCh(N - ok); })(); return;
+      }
+      ask(W[i], `👂 ${esc(c.t)} · nghe và chọn ${i + 1}/${N}`, r => { if (r) ok++; i++; next(); }, pool, 'listen');
+    };
+    next();
+  }
+  function finishCh(tries) {
+    const f = F(), s = SCs(), c = curCh(); if (!c) return; s.done[c.id] = 1;
+    const r = c.reward || {}; f.gold += r.gold || 0; let it = ''; if (r.item && add(r.item[0], r.item[1])) it = ` · 🎁 ${IT[r.item[0]].hz} ${IT[r.item[0]].py} ×${r.item[1]}`;
+    const stars = c.kind === 'hsk' ? (tries <= 0 ? 3 : tries <= 2 ? 2 : 1) : 0; if (stars) { s.stars = s.stars || {}; s.stars[c.id] = Math.max(s.stars[c.id] || 0, stars); }
+    s.i++; s.ph = 'open'; s.t = {}; s.clsTold = 0; s.fd = c.kind === 'hsk' ? f.day : 0; xp(c.kind === 'hsk' ? 10 : 4); fr(c.npc, 40); H.save(); snd('lvl'); try { H.cheer(); } catch (e) { }
+    const nx = curCh(); voiceFor(nx); bar();
+    modal(`<h3>🎉 Xong ${esc(chName(c))}</h3>${stars ? `<p class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} · chọn sai ${tries} lần</p>` : ''}<p>+${r.gold || 0}元${it}</p>${c.diary ? '<p>📔 <b>Nhật ký của bà vừa rõ thêm một trang!</b> Về nhà đọc nhé.</p>' : ''}${nx ? `<p>📖 Tiếp theo: <b>${esc(chName(nx))}</b>${nx.kind === 'hsk' && c.kind === 'hsk' ? ' · mở vào sáng mai' : ` · ${esc(nx.hint || '')} (người có dấu ❗)`}</p>` : '<p>🎓 Bạn đã đi hết các chương hiện có! Chương mới đang được viết.</p>'}<button class="fw-btn" data-k="x">Tiếp tục ▸</button>`);
   }
 
   /* ================= hành động ================= */
@@ -667,7 +747,8 @@ window.Farm = (() => {
     if (wd === 6) return toast('🏫 学校 xuéxiào · Chủ nhật nghỉ học');
     if (t < 1080) return toast('🏫 学校 xuéxiào · Lớp tiếng Trung của cô Lý: 18:00–21:00 (trừ Chủ nhật)');
     if (t >= 1260) return toast('🏫 Lớp tối nay đã tan. Mai 18:00 quay lại nhé');
-    if (f.st.ch >= CH.length) return toast('🎓 Bạn đã học hết Hán ngữ quyển 1!');
+    if (f.st.ch >= CH.length) return toast('🎓 Bạn đã học hết các bài hiện có!');
+    if (window.STORY) { const s = SCs(), need = CH[f.st.ch], ci = STC().findIndex(x => x.u === (need && need.u)); if (ci > s.i || (ci === s.i && !['class', 'test'].includes(s.ph))) return toast(`🏫 Bài ${f.st.ch + 1} mở khi bạn làm xong các việc của ${chName(STC()[ci] || curCh())} (xem 📜)`, 5000); }
     snd('open'); lesson(f.st.ch);
   }
   function enterTime(min) { const f = F(); f.t = Math.min(f.t + min, 1259); }
@@ -722,7 +803,7 @@ window.Farm = (() => {
     Object.keys(f.til).forEach(k => { if (!f.crop[k] && hn(k + f.day) % 6 === 0) delete f.til[k]; });
     genDebris(f, 3); spawnForage(f);
     if (!f.req || f.req.done || (!f.req.acc && f.req.d < f.day) || (f.req.acc && f.day - f.req.d > 3)) newReq(f);
-    f.mail = { d: f.day, read: false, story: f.day === 2 && !f.q.rod ? 'chen' : f.day === 3 && !f.st.done.n1 ? 'li' : null }; f.newT = [];
+    f.mail = { d: f.day, read: false, story: f.day === 2 && !f.q.rod ? 'chen' : null }; f.newT = [];
     P.m = 'home'; P.x = 3.5; P.y = 4.7; P.dir = 'd'; P.path = null; f.pos = { m: 'home', x: P.x, y: P.y };
     Object.values(NPC).forEach(n => { n.x = n.hx; n.y = n.hy; n.path = null; });
     bar(); H.save(); modal(''); FADE = 1; snd('bird');
@@ -756,13 +837,14 @@ window.Farm = (() => {
   async function talk(k) {
     const f = F(), n = NPC[k]; if (n) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); n.path = null; n.wt = 4; }
     if (k === 'chen' && f.day >= 2 && !f.q.rod && f.q.arrived) return chenRod();
+    vBin('n_' + k); if (await storyTalk(k)) return;
     const first = f.talk[k] !== f.day; if (first) { f.talk[k] = f.day; fr(k, 10); xp(1); }
     const lines = [];
     if (!f.met[k]) { f.met[k] = 1; lines.push(ln('你好！', 'nǐ hǎo', 'Xin chào!'), ln(...NPCS[k].intro)); const c = Object.keys(f.met).length; if (c <= MEET_N) setTimeout(() => toast(`🤝 Đã làm quen ${c}/${MEET_N} người${c === MEET_N ? ' · 📔 nhật ký của bà có trang mới!' : ''}`), 400); snd('ok'); }
     else lines.push(greet(), line(k));
     if (XMAS && f.xg[k] !== XYEAR) { const gid = ['pingguo', 'tang', 'baozi', 'pingguo'][hn(k) % 4]; if (add(gid, 1)) { f.xg[k] = XYEAR; fr(k, 30); lines.push(ln('圣诞快乐！这是给你的礼物。', 'Shèngdàn kuàilè! zhè shì gěi nǐ de lǐwù', 'Giáng sinh vui vẻ! Đây là quà cho cháu.', { note: `🎁 Nhận <b class="zh">${IT[gid].hz}</b> ${IT[gid].py} (${IT[gid].vi})${gid === 'pingguo' ? ' · đêm 平安夜 (24/12) người Trung Quốc tặng nhau táo 苹果 vì 苹 píng đọc giống 平安 píng\'ān (bình an)' : ''}`, fn: () => snd('lvl') })); } }
     const r = f.req; if (r && r.acc && !r.done && r.k === k) lines.push(ln(`我要${NUM[r.n][0]}个${IT[r.id].hz}。`, `wǒ yào ${NUM[r.n][1]} gè ${IT[r.id].py}`, `Tôi cần ${r.n} ${IT[r.id].vi}.`));
-    if (k === 'li' && !f.st.done.n1) lines.push(ln('晚上六点来学校上课吧！', 'wǎnshang liù diǎn lái xuéxiào shàngkè ba', '6 giờ tối đến trường học nhé! (18:00–21:00, trừ Chủ nhật)'));
+    if (false) lines.push(ln('晚上六点来学校上课吧！', 'wǎnshang liù diǎn lái xuéxiào shàngkè ba', '6 giờ tối đến trường học nhé! (18:00–21:00, trừ Chủ nhật)'));
     const h = held(), hi = h && IT[h.id], btns = [];
     if (r && r.acc && !r.done && r.k === k && h && h.id === r.id && h.n >= r.n) btns.push({ t: `📦 Giao ${r.n} ${hi.hz}`, v: 'deliver' });
     if (hi && !hi.tool && f.gift[k] !== f.day) btns.push({ t: `🎁 Tặng <span class="zh">${hi.hz}</span>`, v: 'gift' });
@@ -824,7 +906,7 @@ window.Farm = (() => {
     if (!Q || Q.answered) return; Q.answered = true; const f = F(), ok = Q.os[i] === Q.s, bs = el.querySelectorAll('.fw-opt');
     Q.os.forEach((x, k) => { if (x === Q.s) bs[k].classList.add('ok'); }); if (!ok) bs[i].classList.add('no');
     f.mail = { d: f.day, read: true }; if (ok) { f.gold += 30; xp(2); } see(Q.s.hz, Q.s.py, Q.s.vi); H.save(); snd(ok ? 'ok' : 'no');
-    el.querySelector('.fw-fb').innerHTML = (ok ? '✅ Hiểu thư rồi! +30元' : '❌ Nghĩa đúng: ' + esc(Q.s.vi)) + '<button class="fw-btn" data-k="x">Xong</button>';
+    el.querySelector('.fw-m .fw-fb').innerHTML = (ok ? '✅ Hiểu thư rồi! +30元' : '❌ Nghĩa đúng: ' + esc(Q.s.vi)) + '<button class="fw-btn" data-k="x">Xong</button>';
   }
   function xmasTree() {
     const f = F(), open = f.xmasGift !== f.day; snd('lvl');
@@ -851,7 +933,7 @@ window.Farm = (() => {
     snd('open');
   }
 
-  /* ================= lớp học của cô Lý (Hán ngữ quyển 1) ================= */
+  /* ================= lớp học của cô Lý (HSK1) ================= */
   const who = () => `<span class="zh">李老师</span> <span class="py">Lǐ lǎoshī</span>`;
   let modalOpen = false;
   function modal(html) { if (!el) return; const m = el.querySelector('.fw-m'); modalOpen = !!html; m.innerHTML = html ? `<div class="fw-card">${html}</div>` : ''; m.hidden = !html; JOY.on = false; Object.keys(keys).forEach(k => keys[k] = false); }
@@ -861,8 +943,8 @@ window.Farm = (() => {
     const seen = {}; P2 = shuf(P2).filter(x => !seen[x.hz] && (seen[x.hz] = 1));
     return shuf([w, ...P2.slice(0, 3)]);
   }
-  function ask(w, head, done, pool) {
-    const type = ['mean', 'listen', 'pick'][Math.floor(Math.random() * 3)], os = opts(w, pool);
+  function ask(w, head, done, pool, ty) {
+    const type = ty || ['mean', 'listen', 'pick'][Math.floor(Math.random() * 3)], os = opts(w, pool);
     Q = { w, os, done, answered: false };
     const top = type === 'mean' ? `<div class="big">${esc(w.hz)}</div><div class="py">${esc(w.py)}</div><button class="fw-say" data-k="say">🔊</button><p>Nghĩa là gì?</p>`
       : type === 'listen' ? `<button class="fw-say lg" data-k="say">🔊</button><p>Nghe và chọn chữ đúng</p>` : `<div class="vi">${esc(w.vi)}</div><p>Chữ nào có nghĩa này?</p>`;
@@ -875,13 +957,13 @@ window.Farm = (() => {
     const o = Q.os[i], ok = o.hz === Q.w.hz, bs = el.querySelectorAll('.fw-opt');
     Q.os.forEach((x, k) => { if (x.hz === Q.w.hz) bs[k].classList.add('ok'); }); if (!ok) bs[i].classList.add('no');
     say(Q.w.hz); snd(ok ? 'ok' : 'no'); Q.res = ok;
-    el.querySelector('.fw-fb').innerHTML = (ok ? '✅ Đúng! ' : '❌ Chưa đúng. ') + `<span class="zh">${esc(Q.w.hz)}</span> ${esc(Q.w.py)} = ${esc(Q.w.vi)}<button class="fw-btn" data-k="next">Tiếp ▸</button>`;
+    el.querySelector('.fw-m .fw-fb').innerHTML = (ok ? '✅ Đúng! ' : '❌ Chưa đúng. ') + `<span class="zh">${esc(Q.w.hz)}</span> ${esc(Q.w.py)} = ${esc(Q.w.vi)}<button class="fw-btn" data-k="next">Tiếp ▸</button>`;
   }
   function lesson(ci) {
     const f = F(), c = CH[ci], u = UNIT(c.u);
     if (!u) return modal(`<h3>Chưa tải được bài</h3><button class="fw-btn alt" data-k="x">Đóng</button>`);
     const ps = parts(u), pi = f.st.part || 0;
-    if (pi === 0 && !f.st.seenIntro) return modal(`<div class="fw-shead"><img src="${BASE}f/li.png"><div><h3>🏫 学校 · ${who()} · Bài ${ci + 1}: ${esc(c.t)}</h3>${sayL(['同学们好！我们上课吧。', 'tóngxuémen hǎo! wǒmen shàngkè ba', 'Chào các em! Chúng ta vào học nhé.'], 1)}</div></div><p class="py">Bài ${u.b} sách Hán ngữ: ${esc(u.t)} · ${ps.length} phần${(window.DIALOG || {})[u.id] ? ' + hội thoại' : ''} · mỗi phần mất 40 phút trong game · thưởng 100元</p><button class="fw-btn" data-k="les" data-i="${ci}" data-a="go">Bắt đầu học ▸</button><button class="fw-btn alt" data-k="x">Để lát nữa</button>`);
+    if (pi === 0 && !f.st.seenIntro) return modal(`<div class="fw-shead"><img src="${BASE}f/li.png"><div><h3>🏫 学校 · ${who()} · Bài ${ci + 1}: ${esc(c.t)}</h3>${sayL(['同学们好！我们上课吧。', 'tóngxuémen hǎo! wǒmen shàngkè ba', 'Chào các em! Chúng ta vào học nhé.'], 1)}</div></div><p class="py">Bài ${u.b} sách HSK1: ${esc(u.t)} · ${ps.length} phần${(window.DIALOG || {})[u.id] ? ' + hội thoại' : ''} · mỗi phần mất 40 phút trong game · thưởng 100元</p><button class="fw-btn" data-k="les" data-i="${ci}" data-a="go">Bắt đầu học ▸</button><button class="fw-btn alt" data-k="x">Để lát nữa</button>`);
     if (pi < ps.length) return teach(ci, pi, 0);
     return dialogL(ci, 0);
   }
@@ -931,7 +1013,7 @@ window.Farm = (() => {
   function dans(i) {
     if (!Q || Q.answered) return; Q.answered = true; const o = Q.os[i], ok = o[1] === Q.right, bs = el.querySelectorAll('.fw-opt');
     Q.os.forEach((x, k) => { if (x[1] === Q.right) bs[k].classList.add('ok'); }); if (!ok) bs[i].classList.add('no'); snd(ok ? 'ok' : 'no'); say(Q.right);
-    el.querySelector('.fw-fb').innerHTML = (ok ? '✅ Nói đúng rồi! Đọc to theo nhé' : '❌ Câu đúng là ô màu xanh, đọc theo nhé') + '<button class="fw-btn" data-k="dnext">Tiếp ▸</button>';
+    el.querySelector('.fw-m .fw-fb').innerHTML = (ok ? '✅ Nói đúng rồi! Đọc to theo nhé' : '❌ Câu đúng là ô màu xanh, đọc theo nhé') + '<button class="fw-btn" data-k="dnext">Tiếp ▸</button>';
   }
   function dq(ci) {
     const D = (window.DIALOG || {})[CH[ci].u];
@@ -945,9 +1027,9 @@ window.Farm = (() => {
     words(UNIT(c.u)).forEach(w => { f.st.learned[w.hz] = 1; see(w.hz, w.py, w.vi); });
     f.st.done[c.u] = 1; f.st.ch = Math.max(f.st.ch, ci + 1); f.st.part = 0; f.st.seenIntro = 0; f.gold += 100; fr('li', 60); xp(10);
     try { const t = H.S.tutor = H.S.tutor || {}; t.passed = t.passed || {}; t.passed[c.u] = 1; t.lesson = (CH[ci + 1] || c).u; } catch (e) { }
-    H.save(); snd('lvl'); try { H.cheer(); } catch (e) { }
+    H.save(); snd('lvl'); try { H.cheer(); } catch (e) { } storyAfterClass(c.u);
     const nx = CH[ci + 1];
-    modal(`<h3>🎉 Xong bài ${ci + 1}: ${esc(c.t)}</h3>${sayL(['你学得很好！', 'nǐ xué de hěn hǎo', 'Em học giỏi lắm!'], 1)}<p>+100元 · ❤️ 李老师 · dân làng sẽ nói thêm các câu của bài này${ci === 0 ? ' · 📔 nhật ký của bà có trang mới!' : ''}</p>${nx ? `<p>📖 Bài tiếp: <b>${esc(nx.t)}</b>, tối mai ở trường.</p>` : ''}<button class="fw-btn" data-k="x">谢谢老师！ ▸</button>`);
+    modal(`<h3>🎉 Xong bài ${ci + 1}: ${esc(c.t)}</h3>${sayL(['你学得很好！', 'nǐ xué de hěn hǎo', 'Em học giỏi lắm!'], 1)}<p>+100元 · ❤️ 李老师 · dân làng sẽ nói thêm các câu của bài này${ci === 0 ? ' · 📔 nhật ký của bà có trang mới!' : ''}</p><button class="fw-btn" data-k="x">谢谢老师！ ▸</button>`);
   }
   function book() {
     const f = F(), all = Object.entries(f.seen).sort((a, b) => b[1].d - a[1].d || b[1].n - a[1].n);
@@ -957,6 +1039,12 @@ window.Farm = (() => {
   function objectives() {
     const f = F(), out = [], se = season().i;
     if (!f.q.arrived) return ['🚌 Mới tới làng'];
+    if (window.STORY) { const c = chLive(), s = SCs();
+      if (c) { if (s.ph === 'open' || s.ph === 'listen') out.push(`❗ ${chName(c)}: ${c.hint || 'gặp ' + npcN(c.npc)}`);
+        else if (s.ph === 'task') { const t = c.tasks.find(t => !s.t[t.k]); out.push(`❗ ${chName(c)} ${c.tasks.filter(t => s.t[t.k]).length}/${c.tasks.length}: ${t ? t.hint : ''}`); }
+        else if (s.ph === 'class') out.push(`🏫 ${chName(c)}: tối nay học ở lớp cô Lý (18:00–21:00)`);
+        else if (s.ph === 'test') out.push(`⭐ Thử thách ${chName(c)}: gặp ${npcN(c.test.npc)}`); }
+      else if (curCh()) out.push('📖 Chương mới mở vào sáng mai'); }
     if (!f.q.home) out.push('🏠 Vào nhà của bà (cửa nhà)');
     else if (!f.q.diary) out.push('📔 Đọc nhật ký trên bàn');
     const mc = Object.keys(f.met).length; if (mc < MEET_N) out.push(`🤝 Làm quen dân làng ${mc}/${MEET_N}`);
@@ -968,7 +1056,6 @@ window.Farm = (() => {
     const seeds = f.inv.filter(x => x && IT[x.id].seedOf).reduce((a, x) => a + x.n, 0); if (seeds && out.length < 4) out.push(`🌱 Gieo ${seeds} hạt (chạm cỏ trên ruộng)`);
     if (f.bin.length) out.push('📦 Thùng có hàng · tối ngủ sẽ có tiền');
     if (f.t >= 1080 && f.t < 1260 && season().wd !== 6 && f.st.ch < CH.length) out.push('🏫 Lớp cô Lý đang mở (18:00–21:00)');
-    else if (f.day >= 3 && !f.st.done.n1) out.push('🏫 18:00 đi học ở trường 学校');
     if (f.t >= 1320) out.push('🛏️ Khuya rồi, về nhà ngủ');
     if (!tl.length && !seeds && out.length < 3) out.push('🏪 Mua hạt ở tiệm bà Lưu');
     return out.slice(0, 4);
@@ -1064,7 +1151,7 @@ window.Farm = (() => {
     if (cr.t === 'hen') { const fr = (Math.abs(cr.vx) + Math.abs(cr.vy) > 0 ? Math.floor(now / 160) % 2 : 0); c.save(); if (cr.dir > 0) { c.translate(X + 16, Y); c.scale(-1, 1); c.drawImage(s, fr * 16, 0, 16, 16, 0, 0, 16, 16); } else c.drawImage(s, fr * 16, 0, 16, 16, X, Y, 16, 16); c.restore(); }
     else { const fw = s.width >= 64 ? 16 : 16; c.drawImage(s, 0, 0, fw, 16, X, Y, 16, 16); }
   }
-  const questFor = k => { const f = F(); if (!f.q.arrived) return false; if (!f.met[k]) return true; if (k === 'chen' && f.day >= 2 && !f.q.rod) return true; const r = f.req; return !!(r && r.acc && !r.done && r.k === k); };
+  const questFor = k => { const f = F(); if (!f.q.arrived) return false; if (storyFor(k)) return true; if (!f.met[k]) return true; if (k === 'chen' && f.day >= 2 && !f.q.rod) return true; const r = f.req; return !!(r && r.acc && !r.done && r.k === k); };
 
   /* ================= cập nhật ================= */
   const keys = {}, JOY = { on: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, moved: false };
@@ -1156,7 +1243,7 @@ window.Farm = (() => {
 #farm .fw-dlg[hidden],#farm .fw-tip[hidden]{display:none}
 #farm .fw-face{text-align:center;width:92px}#farm .fw-face img,#farm .fw-face .ph{width:76px;height:76px;image-rendering:pixelated;border:3px solid #7a4a22;border-radius:6px;background:#f3d9a4;display:block;margin:0 auto;font-size:44px;line-height:70px}
 #farm .fw-face .nm{font-weight:800;font-size:13px;margin-top:2px;line-height:1.15}#farm .fw-face .nm .py{display:block;font-weight:500}
-#farm .fw-txt{min-width:0}#farm .fw-txt .big2{font-size:25px;line-height:1.35}#farm .fw-txt .note{margin-top:4px;font-size:13.5px;background:#fff4d6;border-left:4px solid #d9a441;padding:4px 8px;border-radius:6px}
+#farm .fw-txt{min-width:0}#farm .fw-txt .big2{font-size:25px;line-height:1.35}#farm .fw-txt .note{margin-top:4px;font-size:13.5px;background:#fff4d6;border-left:4px solid #d9a441;padding:4px 8px;border-radius:6px}#farm .narr{font-size:16px;line-height:1.5;color:#4a2c12;font-style:italic;padding:4px 0}#farm .stars{font-size:22px;letter-spacing:2px;margin:4px 0}
 #farm .w{border-bottom:2px dotted #b08a50;cursor:pointer;padding:0 1px}#farm .w.nw{color:#a3261b;border-bottom-color:#e08a7a}#farm .w:active{background:#ffe58a}
 #farm .fw-side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #farm .fw-nx{width:54px;height:54px;border-radius:10px;border:0;background:#ffd34d;color:#5a3b00;font-size:26px;font-weight:900;box-shadow:0 3px 0 #b08a1c;animation:fwB 1s infinite}@keyframes fwB{50%{transform:translateY(-3px)}}
@@ -1265,11 +1352,13 @@ body.gameonly{background:#1e3d1f}
     if (k === 'qans') {
       if (!Q || Q.answered) return; Q.answered = true; const i = +b.dataset.i, o = Q.os[i], bs = el.querySelectorAll('.fw-opt');
       Q.os.forEach((x, j) => { if (x.ok) bs[j].classList.add('ok'); }); if (!o.ok) bs[i].classList.add('no'); snd(o.ok ? 'ok' : 'no');
-      el.querySelector('.fw-fb').innerHTML = (o.ok ? '✅ Chính xác!' : '❌ Đáp án đúng là ô xanh') + `<button class="fw-btn" data-k="fin" data-i="${Q.ci}">Hoàn thành bài ▸</button>`; return;
+      el.querySelector('.fw-m .fw-fb').innerHTML = (o.ok ? '✅ Chính xác!' : '❌ Đáp án đúng là ô xanh') + `<button class="fw-btn" data-k="fin" data-i="${Q.ci}">Hoàn thành bài ▸</button>`; return;
     }
     if (k === 'fin') { Q = null; return finish(+b.dataset.i); }
     if (k === 'say') return Q && say(Q.w.hz);
     if (k === 'sayw') return say(b.dataset.hz);
+    if (k === 'sayv') return say(b.dataset.hz, b.dataset.sp);
+    if (k === 'lgo') { const c = curCh(); return c && listenGame(c); }
     if (k === 'says') return Q && Q.s && say(Q.s.hz);
     if (k === 'tnext') { const s = SC; return s && teach(s.ci, s.pi, s.wi + 1); }
     if (k === 'dnext') { const s = SC; Q = null; return s && dialogL(s.ci, s.li + 1); }
@@ -1328,6 +1417,7 @@ body.gameonly{background:#1e3d1f}
     resize(); bar(); hudS = '';
     const mb = el.querySelector('[data-k=mus]'); if (mb) mb.textContent = f.music === 0 ? '🔇' : '🎵';
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(render);
+    voiceInit(); clearInterval(open._np); open._np = setInterval(nearPrefetch, 1500);
     if (!f.cutSeen) playCut();
     else if (!f.q.arrived) arrival();
     else { FADE = 1; setTimeout(() => toast(matchMedia('(pointer:coarse)').matches ? 'Chạm để đi & làm việc · kéo để đi bằng cần điều khiển · chạm chữ Hán để xem nghĩa' : 'Chuột: chạm để đi & làm · WASD đi · 1–9 chọn đồ · Space làm'), 500); }
@@ -1359,7 +1449,7 @@ body.gameonly{background:#1e3d1f}
     document.getElementById('fmGo').onclick = () => { H.S.classic = 0; H.save(); start(); };
   }
   return {
-    open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _maps: MAPS, _fish: () => FISH, _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, vc: VC.size, vr: [...VC.values()].filter(a => a.readyState >= 2).length }),
+    open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _maps: MAPS, _fish: () => FISH, _sc: () => SCs(), _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, idx: VB.idx && Object.keys(VB.idx.k).length, bins: Object.keys(VB.bins), dec: VB.dec.size, lat: VB.lat }), _talk: k => talk(k),
     _next: () => dlgNext(), _ch: i => dlgChoice(i), _plan: (x, y) => { const p = plan(x, y); return p && (p.walk ? 'walk' : 'act'); }, _skip: () => { if (CUT) cutEnd(); }
   };
 })();
