@@ -2,7 +2,8 @@
    Hình, nhạc: Ninja Adventure Asset Pack (CC0) của Pixel-boy & AAA — pixel-boy.itch.io. Thư mục g/. */
 window.Farm = (() => {
   const SRC = (document.currentScript && document.currentScript.src) || location.href;
-  const BASE = SRC.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'g/';
+  let BASE = SRC.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'g/';
+  const ALT = 'https://anniehihi.github.io/hoc-tieng-trung/g/'; // bản trên Claude không kèm hình: lấy từ GitHub Pages
   let H = null, el = null, cv = null, g = null, raf = 0, last = 0, Q = null, SC = null, Z = 3, camX = 0, camY = 0;
   const TS = 16, XP_CAP = 40, PART = 8, DAY0 = 360, DAYEND = 1560, EN_MAX = 120, CAN_MAX = 40, SEC10 = 7;
   const SEASONS = [['春', 'Xuân', 'chūn'], ['夏', 'Hạ', 'xià'], ['秋', 'Thu', 'qiū'], ['冬', 'Đông', 'dōng']];
@@ -154,9 +155,12 @@ window.Farm = (() => {
   const ICONS = ['chutou', 'shuihu', 'liandao', 'futou', 'gao', 'yugan', 'yu', 'xia', 'mutou', 'shitou', 'cao', 'book', 'letter'];
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BASE + src; });
   function load(prog) {
-    if (LOADING) return LOADING; let n = 0; const all = [...SHEETS.map(k => [k, k + '.png']), ...CHARS.map(k => ['c_' + k, 'c/' + k + '.png']), ...ICONS.map(k => ['i_' + k, 'i/' + k + '.png'])];
-    LOADING = Promise.all(all.map(([k, s]) => img(s).then(i => { A[k] = i; n++; prog && prog(n / all.length); }))).then(() => { LOADED = true; });
+    if (LOADING) return LOADING;
+    LOADING = img('floor.png').then(i => { if (!i && BASE !== ALT) { BASE = ALT; const c = document.getElementById('farmCss'); if (c) { c.remove(); css(); } } }).then(() => load2(prog));
     return LOADING;
+  }
+  function load2(prog) { let n = 0; const all = [...SHEETS.map(k => [k, k + '.png']), ...CHARS.map(k => ['c_' + k, 'c/' + k + '.png']), ...ICONS.map(k => ['i_' + k, 'i/' + k + '.png'])];
+    return Promise.all(all.map(([k, s]) => img(s).then(i => { A[k] = i; n++; prog && prog(n / all.length); }))).then(() => { LOADED = true; });
   }
   const SND = {}; let MUS = null, musK = '';
   function snd(k) { const f = H && H.S && H.S.farm; if (f && f.snd === 0) return; try { let a = SND[k]; if (!a) a = SND[k] = new Audio(BASE + 'a/' + k + '.mp3'); const b = a.paused ? a : a.cloneNode(); b.volume = k === 'tap' ? .35 : .6; b.currentTime = 0; b.play().catch(() => { }); } catch (e) { } }
