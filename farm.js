@@ -163,10 +163,10 @@ window.Farm = (() => {
     return Promise.all(all.map(([k, s]) => img(s).then(i => { A[k] = i; n++; prog && prog(n / all.length); }))).then(() => { LOADED = true; });
   }
   const SND = {}; let MUS = null, musK = '';
-  function snd(k) { const f = H && H.S && H.S.farm; if (f && f.snd === 0) return; try { let a = SND[k]; if (!a) a = SND[k] = new Audio(BASE + 'a/' + k + '.mp3'); const b = a.paused ? a : a.cloneNode(); b.volume = k === 'tap' ? .35 : .6; b.currentTime = 0; b.play().catch(() => { }); } catch (e) { } }
+  function snd(k) { const f = H && H.S && H.S.farm; if (f && f.snd === 0) return; try { let a = SND[k]; if (!a) { a = SND[k] = new Audio(BASE + 'a/' + k + '.mp3'); a.onerror = () => { if (!a.src.startsWith(ALT)) a.src = ALT + 'a/' + k + '.mp3'; }; } const b = a.paused ? a : a.cloneNode(); b.volume = k === 'tap' ? .35 : .6; b.currentTime = 0; b.play().catch(() => { }); } catch (e) { } }
   function music(k) {
     const f = F(); if (f.music === 0 || document.hidden) { if (MUS) MUS.pause(); return; }
-    if (musK === k && MUS && !MUS.paused) return; const n = Date.now(); if (music._t && n - music._t < 4000) return; music._t = n; musK = k; try { if (!MUS) { MUS = new Audio(); MUS.loop = true; MUS.volume = .32; } MUS.src = BASE + 'a/m_' + k + '.mp3'; MUS.play().catch(() => { musK = ''; }); } catch (e) { }
+    if (musK === k && MUS && !MUS.paused) return; const n = Date.now(); if (music._t && n - music._t < 4000) return; music._t = n; musK = k; try { if (!MUS) { MUS = new Audio(); MUS.loop = true; MUS.volume = .32; } MUS.onerror = () => { if (!MUS.src.startsWith(ALT)) { MUS.src = ALT + 'a/m_' + k + '.mp3'; MUS.play().catch(() => { }); } }; MUS.src = BASE + 'a/m_' + k + '.mp3'; MUS.play().catch(() => { musK = ''; }); } catch (e) { }
   }
   const musicStop = () => { try { MUS && MUS.pause(); } catch (e) { } musK = ''; };
 
