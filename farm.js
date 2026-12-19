@@ -31,9 +31,10 @@ window.Farm = (() => {
   function preVoice(t, sp) { const z = String(t || '').trim(); if (/[\u3400-\u9fff]/.test(z)) vBuf(z, sp); }
   function stopVoice() { try { if (VSRC) VSRC.stop(); } catch (e) { } VSRC = null; try { window.stopSay && window.stopSay(); } catch (e) { } }
   function say(t, sp) { const z = String(t || '').trim(); if (!z || !/[\u3400-\u9fff]/.test(z)) return; const n = ++SAYN, t0 = Date.now(); stopVoice();
+    if (VB.idx && !vEnt(z, sp)) { try { H.say(z); } catch (e) { } return; } // chưa thu sẵn: đọc ngay trong lúc bấm (iOS chặn nếu gọi trễ)
     vBuf(z, sp).then(buf => { if (n !== SAYN) return; const c = ac(); if (!buf || !c || Date.now() - t0 > 2500) { try { H.say(z); } catch (e) { } return; }
       const s = c.createBufferSource(); s.buffer = buf; if (H.S && H.S.slow) s.playbackRate.value = .82; s.connect(c.destination); s.start(); VSRC = s; VB.lat = Date.now() - t0; }); }
-  function voiceInit() { vIdx().then(() => { const c = curCh(); voiceFor(c); setTimeout(() => vBin('w'), 3000); setTimeout(() => vBin('g'), 6000); }); }
+  function voiceInit() { vIdx().then(() => { const c = curCh(); voiceFor(c); setTimeout(() => ['g0', 'g1', 'w0'].forEach(vBin), 4000); }); }
   function voiceFor(c) { if (!c) return; vBin('c_' + c.id); const L = STC(), i = L.indexOf(c); if (L[i + 1]) setTimeout(() => vBin('c_' + L[i + 1].id), 2000); [c.npc, ...(c.tasks || []).map(t => t.k)].forEach(k => k && vBin('n_' + k)); }
   function nearPrefetch() { if (!VB.idx || P.m !== 'out') return; for (const k in NPC) { const n = NPC[k]; if (Math.abs(n.x - P.x) + Math.abs(n.y - P.y) < 9) vBin('n_' + k); } }
   function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -961,7 +962,7 @@ window.Farm = (() => {
   }
   function lesson(ci) {
     const f = F(), c = CH[ci], u = UNIT(c.u);
-    if (!u) return modal(`<h3>Chưa tải được bài</h3><button class="fw-btn alt" data-k="x">Đóng</button>`);
+    if (!u) return modal(`<h3>Chưa tải được bài</h3><p>Trang đang dùng bản cũ. Bấm để tải lại.</p><button class="fw-btn" onclick="location.reload()">🔄 Tải lại trang</button><button class="fw-btn alt" data-k="x">Đóng</button>`);
     const ps = parts(u), pi = f.st.part || 0;
     if (pi === 0 && !f.st.seenIntro) return modal(`<div class="fw-shead"><img src="${BASE}f/li.png"><div><h3>🏫 学校 · ${who()} · Bài ${ci + 1}: ${esc(c.t)}</h3>${sayL(['同学们好！我们上课吧。', 'tóngxuémen hǎo! wǒmen shàngkè ba', 'Chào các em! Chúng ta vào học nhé.'], 1)}</div></div><p class="py">Bài ${u.b} sách HSK1: ${esc(u.t)} · ${ps.length} phần${(window.DIALOG || {})[u.id] ? ' + hội thoại' : ''} · mỗi phần mất 40 phút trong game · thưởng 100元</p><button class="fw-btn" data-k="les" data-i="${ci}" data-a="go">Bắt đầu học ▸</button><button class="fw-btn alt" data-k="x">Để lát nữa</button>`);
     if (pi < ps.length) return teach(ci, pi, 0);
