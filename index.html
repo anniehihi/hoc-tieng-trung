@@ -476,7 +476,7 @@ footer{color:var(--soft);font-size:14px;padding:24px 0}
 <h2>Luyện nói</h2>
 <div id="words" class="words"></div>
 <p class="st" style="margin:12px 0 4px">Câu luyện hôm nay</p>
-<div class="hz" id="tHz"></div><button class="say" id="sayT" hidden>Nghe câu mẫu</button><div class="py" id="tPy"></div><div class="st" id="tVi"></div>
+<div class="hz" id="tHz" data-nopy></div><button class="say" id="sayT" hidden>Nghe câu mẫu</button><div class="py" id="tPy"></div><div class="st" id="tVi"></div>
 <div class="airow" style="margin-top:12px"><button class="btn" id="mic" hidden>Bấm để đọc</button><span class="st" id="micSt"></span></div>
 <div id="spOut"></div>
 <label for="heard" class="st">AI nghe được (có thể gõ hoặc sửa lại)</label>
@@ -1001,7 +1001,7 @@ window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,es
 <script src="game.js?v=73fb1042"></script>
 <script src="en.js?v=f19820f7"></script>
 <script src="story.js?v=2e94cca7"></script>
-<script src="farm.js?v=546bb869"></script>
+<script src="farm.js?v=efd8298f"></script>
 <script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}try{Farm.start()}catch(e){}try{MeCard.card()}catch(e){}order()};
 // 14/12 rà UI: thứ tự trang Hôm nay theo lịch học: Tôi là người… → Lớp 1-1 (buổi chính) → Emma → Game → Câu đi làm → Mục tiêu → Thêm bài luyện
 function order(){const h=document.querySelector('.pg[data-pg=home] .wrap'),tg=h&&h.querySelector('.moreTg');if(!tg)return;['meCard','tutCard','enCard','gameCard','farmCard','jobWords','jobCard'].forEach(id=>{const x=document.getElementById(id);if(x)h.insertBefore(x,tg)})}cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
