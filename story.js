@@ -10,7 +10,7 @@ window.STORY = {
     wang: ['zh-CN-YunyangNeural', '-15%', '-14Hz'], liu: ['zh-CN-XiaoxiaoNeural', '-15%', '-16Hz'], pang: ['zh-CN-liaoning-XiaobeiNeural', '-8%', '+0Hz'],
     zhou: ['zh-CN-YunjianNeural', '-15%', '-12Hz'], li: ['zh-CN-XiaoxiaoNeural', '-10%', '+2Hz'], zhang: ['zh-CN-YunjianNeural', '-8%', '-4Hz'],
     he: ['zh-CN-YunxiNeural', '-12%', '-12Hz'], chen: ['zh-CN-YunyangNeural', '-10%', '-4Hz'], mei: ['zh-CN-XiaoyiNeural', '-8%', '+0Hz'],
-    hu: ['zh-CN-YunxiaNeural', '-5%', '+0Hz'], you: ['zh-CN-YunxiNeural', '-5%', '+8Hz']
+    hu: ['zh-CN-YunxiaNeural', '-5%', '+0Hz'], you: ['zh-CN-YunxiNeural', '-5%', '+8Hz'], tel: ['zh-CN-XiaoyiNeural', '-5%', '-6Hz']
   },
   ch: [
     /* ---------- Tuần "tai làng": 6 bài phát âm ---------- */
@@ -553,6 +553,259 @@ window.STORY = {
       },
       diary: [['这是我女儿的电话号。', 'zhè shì wǒ nǚ\'ér de diànhuà hào.', 'Đây là số điện thoại của con gái tôi.'], ['一三五，零二六……', 'yāo sān wǔ, líng èr liù……', '(Các số sau bị xé mất.)'], ['她在西安饭店工作。', 'tā zài Xī\'ān Fàndiàn gōngzuò.', 'Con bé làm việc ở nhà hàng Tây An.'], ['我很想我的儿子。', 'wǒ hěn xiǎng wǒ de érzi.', 'Tôi rất nhớ con trai tôi.']],
       reward: { gold: 150, item: ['baozi', 3], unlock: ['bus', 'phone'] }
+    },
+    /* ---------- Chương 7: giờ giấc ---------- */
+    {
+      id: 'h7', u: 'h7', kind: 'hsk', t: 'Bây giờ mấy giờ?', npc: 'mei', hint: 'Tiểu Mỹ cầm tờ quảng cáo phim chạy tới',
+      open: [
+        ['~', 'Sáng sớm, Tiểu Mỹ chạy tới, tay cầm một tờ quảng cáo phim.'],
+        ['mei', '阮明！现在几点？', 'Ruǎn Míng! xiànzài jǐ diǎn?', 'Nguyễn Minh! Bây giờ mấy giờ?'],
+        ['?', 'Nhìn đồng hồ: 7 giờ sáng', [['现在早上七点。', 'xiànzài zǎoshang qī diǎn.', 'bây giờ 7 giờ sáng', 1], ['现在七号。', 'xiànzài qī hào.', 'hôm nay ngày 7', 0]], { note: '点 diǎn = giờ · 号 hào = ngày. 早上 sáng sớm · 上午 buổi sáng · 下午 buổi chiều · 晚上 buổi tối.' }],
+        ['mei', '星期六晚上，我们去电影院看电影吧！', 'xīngqīliù wǎnshang, wǒmen qù diànyǐngyuàn kàn diànyǐng ba!', 'Tối thứ bảy tụi mình đi rạp xem phim nhé!'],
+        ['?', 'Hỏi mấy giờ đi:', [['好！几点去？', 'hǎo! jǐ diǎn qù?', 'được! mấy giờ đi?', 1], ['好！几号去？', 'hǎo! jǐ hào qù?', 'được! ngày mấy đi?', 0]]],
+        ['mei', '电影院在超市后边。晚上七点半，电影院见！', 'diànyǐngyuàn zài chāoshì hòubian. wǎnshang qī diǎn bàn, diànyǐngyuàn jiàn!', 'Rạp ở sau siêu thị. 7 rưỡi tối, gặp ở rạp nhé!'],
+        ['?', '', [['好，七点半见！你呢？你有事吗？', 'hǎo, qī diǎn bàn jiàn! nǐ ne? nǐ yǒu shì ma?', 'ừ, 7 rưỡi gặp! còn bạn? bạn có việc gì không?', 1], ['好，七点见半！', 'hǎo, qī diǎn jiàn bàn!', '(sai trật tự)', 0]], { note: '半 bàn = rưỡi, đứng sau 点: 七点半 = 7 giờ rưỡi. 见 jiàn = gặp: 七点半见 = 7 rưỡi gặp nhé.' }],
+        ['mei', '我没事！哈哈，再见！', 'wǒ méi shì! hāha, zàijiàn!', 'Mình không có việc gì! Haha, tạm biệt!'],
+        ['~', 'Tiểu Mỹ chạy đi. Bạn chợt nhớ: bà Lưu nói nhà hàng Tây An có số điện thoại, mà giờ bạn đã có 📱.'],
+        ['~', 'Hỏi giờ giấc mọi người trong làng, rồi gọi điện cho nhà hàng Tây An.']
+      ],
+      tasks: [
+        {
+          k: 'liu', hint: 'Xin bà Lưu số nhà hàng Tây An', l: [
+            ['liu', '你有手机？太好了！这是西安饭店的电话号。', 'nǐ yǒu shǒujī? tài hǎo le! zhè shì Xī\'ān Fàndiàn de diànhuà hào.', 'Cháu có điện thoại rồi à? Tốt quá! Đây là số của nhà hàng Tây An.'],
+            ['liu', '现在是上午，饭店很忙。下午三点后打电话吧。', 'xiànzài shì shàngwǔ, fàndiàn hěn máng. xiàwǔ sān diǎn hòu dǎ diànhuà ba.', 'Giờ đang buổi sáng, nhà hàng bận lắm. Sau 3 giờ chiều hãy gọi.'],
+            ['?', '', [['好，下午三点后打电话。', 'hǎo, xiàwǔ sān diǎn hòu dǎ diànhuà.', 'vâng, sau 3 giờ chiều cháu gọi', 1], ['好，下午三号打电话。', 'hǎo, xiàwǔ sān hào dǎ diànhuà.', 'vâng, chiều ngày 3 cháu gọi', 0]], { note: '后 hòu = sau: 三点后 = sau 3 giờ · 下课后 = sau khi tan học.' }],
+            ['liu', '你奶奶常常下午去那儿。', 'nǐ nǎinai chángcháng xiàwǔ qù nàr.', 'Bà cháu hay đến đó vào buổi chiều.']]
+        },
+        {
+          k: 'tel', hint: 'Gọi 📱 nhà hàng Tây An (sau 3 giờ chiều)', at: [900, 1320],
+          early: [
+            ['tel', '喂，西安饭店。现在很忙！有什么事？', 'wèi, Xī\'ān Fàndiàn. xiànzài hěn máng! yǒu shénme shì?', 'A lô, nhà hàng Tây An. Giờ đang bận lắm! Có việc gì?'],
+            ['~', 'Đầu dây đã cúp máy. Bà Lưu dặn gọi sau 3 giờ chiều (下午三点后) mà. Xem giờ ở góc trên bên phải nhé.']],
+          l: [
+            ['tel', '喂，你好！西安饭店。', 'wèi, nǐ hǎo! Xī\'ān Fàndiàn.', 'A lô, xin chào! Nhà hàng Tây An đây.'],
+            ['?', '', [['你好！我想问一个人。', 'nǐ hǎo! wǒ xiǎng wèn yí gè rén.', 'xin chào! tôi muốn hỏi về một người', 1], ['你好！我想吃饭。', 'nǐ hǎo! wǒ xiǎng chī fàn.', 'xin chào! tôi muốn ăn cơm', 0]]],
+            ['tel', '什么人？', 'shénme rén?', 'Người nào?'],
+            ['?', '', [['她是阿花的女儿。她在这儿工作吗？', 'tā shì Ā Huā de nǚ\'ér. tā zài zhèr gōngzuò ma?', 'cô ấy là con gái bà A Hoa. cô ấy làm ở đây không?', 1], ['她是阿花的儿子。', 'tā shì Ā Huā de érzi.', 'cô ấy là con trai bà A Hoa', 0]]],
+            ['tel', '阿花……我认识她！她的女儿不在这儿工作。', 'Ā Huā…… wǒ rènshi tā! tā de nǚ\'ér bú zài zhèr gōngzuò.', 'A Hoa… tôi biết bà ấy! Con gái bà ấy không làm ở đây.'],
+            ['tel', '她现在在医院上班。', 'tā xiànzài zài yīyuàn shàngbān.', 'Giờ cô ấy làm ở bệnh viện.'],
+            ['?', '', [['哪个医院？', 'nǎge yīyuàn?', 'bệnh viện nào ạ?', 1], ['几个医院？', 'jǐ gè yīyuàn?', 'mấy bệnh viện?', 0]]],
+            ['tel', '我不知道。她很忙，晚上九点下班。', 'wǒ bù zhīdào. tā hěn máng, wǎnshang jiǔ diǎn xiàbān.', 'Tôi không biết. Cô ấy bận lắm, 9 giờ tối mới tan làm.'],
+            ['tel', '对不起，现在饭店很忙。再见！', 'duìbuqǐ, xiànzài fàndiàn hěn máng. zàijiàn!', 'Xin lỗi, giờ nhà hàng bận lắm. Chào nhé!'],
+            ['~', 'Bạn biết thêm một chuyện: con gái của bà giờ làm ở một bệnh viện.']]
+        },
+        {
+          k: 'zhou', hint: 'Hỏi thầy Chu về bệnh viện', l: [
+            ['?', 'Hỏi thầy Chu mấy giờ đi làm:', [['您几点上班？', 'nín jǐ diǎn shàngbān?', 'ông mấy giờ đi làm ạ?', 1], ['您几岁上班？', 'nín jǐ suì shàngbān?', 'ông mấy tuổi đi làm?', 0]]],
+            ['zhou', '我上午九点上班，下午五点下班。', 'wǒ shàngwǔ jiǔ diǎn shàngbān, xiàwǔ wǔ diǎn xiàbān.', 'Ta đi làm lúc 9 giờ sáng, tan làm lúc 5 giờ chiều.'],
+            ['?', '', [['您认识医院的医生吗？', 'nín rènshi yīyuàn de yīshēng ma?', 'ông có quen bác sĩ ở bệnh viện không ạ?', 1], ['您认识医院的电影吗？', 'nín rènshi yīyuàn de diànyǐng ma?', 'ông có quen phim của bệnh viện không?', 0]]],
+            ['zhou', '认识！我儿子在医院工作，他是医生。', 'rènshi! wǒ érzi zài yīyuàn gōngzuò, tā shì yīshēng.', 'Quen chứ! Con trai ta làm ở bệnh viện, nó là bác sĩ.'],
+            ['zhou', '你明天上午十点来，我给他打电话。', 'nǐ míngtiān shàngwǔ shí diǎn lái, wǒ gěi tā dǎ diànhuà.', 'Mai 10 giờ sáng cháu đến, ta gọi điện cho nó.'],
+            ['?', '', [['好！明天上午十点见！', 'hǎo! míngtiān shàngwǔ shí diǎn jiàn!', 'vâng! 10 giờ sáng mai gặp ạ!', 1], ['好！明天上午十号见！', 'hǎo! míngtiān shàngwǔ shí hào jiàn!', 'vâng! sáng mai ngày 10 gặp!', 0]]]]
+        },
+        {
+          k: 'pang', hint: 'Thím Bàn đang hấp bánh, hỏi giờ', l: [
+            ['pang', '现在几点？我的包子……', 'xiànzài jǐ diǎn? wǒ de bāozi……', 'Bây giờ mấy giờ rồi? Mẻ bánh bao của thím…'],
+            ['?', 'Đồng hồ chỉ 10:20 sáng:', [['现在上午十点二十分。', 'xiànzài shàngwǔ shí diǎn èrshí fēn.', 'bây giờ 10 giờ 20 sáng', 1], ['现在十点二十号。', 'xiànzài shí diǎn èrshí hào.', '(sai: 号 là ngày)', 0]], { note: '分 fēn = phút: 十点二十分 = 10 giờ 20 · 分钟 fēnzhōng = (bao nhiêu) phút: 十分钟 = 10 phút.' }],
+            ['pang', '十分钟后，包子好！我的店下午五点半关门。', 'shí fēnzhōng hòu, bāozi hǎo! wǒ de diàn xiàwǔ wǔ diǎn bàn guānmén.', '10 phút nữa bánh chín! Tiệm của thím 5 rưỡi chiều đóng cửa.'],
+            ['pang', '你星期六晚上做什么？', 'nǐ xīngqīliù wǎnshang zuò shénme?', 'Tối thứ bảy cháu làm gì?'],
+            ['?', '', [['我和小美去看电影。', 'wǒ hé Xiǎo Měi qù kàn diànyǐng.', 'cháu với Tiểu Mỹ đi xem phim', 1], ['我和电影去看小美。', 'wǒ hé diànyǐng qù kàn Xiǎo Měi.', 'cháu với bộ phim đi xem Tiểu Mỹ', 0]]],
+            ['pang', '哈哈！看电影？好，好！这个包子给你！', 'hāha! kàn diànyǐng? hǎo, hǎo! zhège bāozi gěi nǐ!', 'Haha! Đi xem phim à? Được, được! Cái bánh bao này cho cháu!', { give: ['baozi', 1] }]]
+        },
+        {
+          k: 'hu', hint: 'Tiểu Hổ vừa tan học', l: [
+            ['hu', '我下午四点下课！', 'wǒ xiàwǔ sì diǎn xiàkè!', 'Em tan học lúc 4 giờ chiều!'],
+            ['?', '', [['你几点上课？', 'nǐ jǐ diǎn shàngkè?', 'em mấy giờ vào học?', 1], ['你几点下班？', 'nǐ jǐ diǎn xiàbān?', 'em mấy giờ tan làm?', 0]], { note: '上课 shàngkè = vào học · 下课 xiàkè = tan học · 上班 shàngbān = đi làm · 下班 xiàbān = tan làm.' }],
+            ['hu', '早上八点上课。我不喜欢上课，我喜欢看电影！', 'zǎoshang bā diǎn shàngkè. wǒ bù xǐhuan shàngkè, wǒ xǐhuan kàn diànyǐng!', '8 giờ sáng vào học. Em không thích đi học, em thích xem phim!'],
+            ['hu', '下课后，我在家里看电影。你明天上午做什么呢？', 'xiàkè hòu, wǒ zài jiā li kàn diànyǐng. nǐ míngtiān shàngwǔ zuò shénme ne?', 'Tan học xong em ở nhà xem phim. Sáng mai anh làm gì thế?'],
+            ['?', '', [['我在家里做菜。', 'wǒ zài jiā li zuò cài.', 'anh ở nhà nấu ăn', 1], ['我家里在做菜。', 'wǒ jiā li zài zuò cài.', '(sai trật tự)', 0]], { note: '在 + nơi chốn + việc: 在家里做菜 = ở nhà nấu ăn. 里 li = trong: 家里 trong nhà.' }],
+            ['hu', '我也想去看电影！', 'wǒ yě xiǎng qù kàn diànyǐng!', 'Em cũng muốn đi xem phim!']]
+        }
+      ],
+      cls: ['li', '晚上七点上课！', 'wǎnshang qī diǎn shàngkè', 'Tối nay đến lớp học bài 7 nhé! (18:00–21:00)'],
+      test: {
+        npc: 'mei', at: [1080, 1560],
+        early: [['mei', '现在几点？电影晚上七点半！', 'xiànzài jǐ diǎn? diànyǐng wǎnshang qī diǎn bàn!', 'Bây giờ mấy giờ? Phim 7 rưỡi tối cơ mà!'], ['~', 'Hẹn xem phim buổi tối. Sau 18:00 hãy gặp Tiểu Mỹ.']],
+        l: [
+          ['~', 'Thử thách chương 7: tối nay đi xem phim với Tiểu Mỹ. Không có phụ đề!'],
+          ['mei', '现在几点？', 'xiànzài jǐ diǎn?', ''],
+          ['?', '', [['现在晚上七点。', 'xiànzài wǎnshang qī diǎn.', '', 1], ['现在七点晚上。', 'xiànzài qī diǎn wǎnshang.', '', 0], ['现在七号。', 'xiànzài qī hào.', '', 0]]],
+          ['mei', '电影几点？', 'diànyǐng jǐ diǎn?', ''],
+          ['?', '', [['七点半。', 'qī diǎn bàn.', '', 1], ['半七点。', 'bàn qī diǎn.', '', 0], ['七分半。', 'qī fēn bàn.', '', 0]]],
+          ['mei', '你今天下午做什么？', 'nǐ jīntiān xiàwǔ zuò shénme?', ''],
+          ['?', '', [['我在家里做菜。', 'wǒ zài jiā li zuò cài.', '', 1], ['做菜我在家里。', 'zuò cài wǒ zài jiā li.', '', 0], ['我做家里菜在。', 'wǒ zuò jiā li cài zài.', '', 0]]],
+          ['mei', '我们坐出租车去电影院吧！二十分钟。', 'wǒmen zuò chūzūchē qù diànyǐngyuàn ba! èrshí fēnzhōng.', ''],
+          ['?', '', [['好！坐出租车去。', 'hǎo! zuò chūzūchē qù.', '', 1], ['好！坐电影去。', 'hǎo! zuò diànyǐng qù.', '', 0]]],
+          ['~', 'Hai bạn đi taxi lên thị trấn. Bộ phim rất hay.'],
+          ['mei', '你喜欢这个电影吗？', 'nǐ xǐhuan zhège diànyǐng ma?', ''],
+          ['?', '', [['我很喜欢！', 'wǒ hěn xǐhuan!', '', 1], ['我很电影！', 'wǒ hěn diànyǐng!', '', 0]]],
+          ['mei', '下星期六，我们再去看电影吧！', 'xià xīngqīliù, wǒmen zài qù kàn diànyǐng ba!', ''],
+          ['?', '', [['好！下星期六见！', 'hǎo! xià xīngqīliù jiàn!', '', 1], ['好！星期见下六！', 'hǎo! xīngqī jiàn xià liù!', '', 0]]],
+          ['mei', '晚安！', 'wǎn\'ān!', '']]
+      },
+      diary: [['下午五点半，我女儿下班。', 'xiàwǔ wǔ diǎn bàn, wǒ nǚ\'ér xiàbān.', '5 rưỡi chiều, con gái tôi tan làm.'], ['她坐出租车来看我。', 'tā zuò chūzūchē lái kàn wǒ.', 'Con bé đi taxi đến thăm tôi.'], ['我们一起吃晚饭。', 'wǒmen yìqǐ chī wǎnfàn.', 'Hai mẹ con cùng ăn tối.'], ['现在她在医院上班，非常忙。', 'xiànzài tā zài yīyuàn shàngbān, fēicháng máng.', 'Giờ con bé làm ở bệnh viện, bận lắm.']],
+      reward: { gold: 160, item: ['baozi', 2], unlock: ['watch', 'movie'] }
+    },
+    /* ---------- Chương 8: nơi làm việc · con mèo đi lạc ---------- */
+    {
+      id: 'h8', u: 'h8', kind: 'hsk', t: 'Bạn làm việc ở đâu?', npc: 'hu', hint: 'Con mèo trước cửa nhà biến mất! Tiểu Hổ đang tìm bạn',
+      open: [
+        ['~', 'Sáng nay con mèo vẫn hay nằm trước cửa nhà không thấy đâu. Tiểu Hổ chạy tới.'],
+        ['hu', '阮明！你的小猫呢？', 'Ruǎn Míng! nǐ de xiǎo māo ne?', 'Nguyễn Minh! Con mèo của anh đâu?'],
+        ['?', '', [['我没看见它！', 'wǒ méi kànjiàn tā!', 'anh không thấy nó!', 1], ['我不看它。', 'wǒ bú kàn tā.', 'anh không xem nó', 0]], { note: '没 méi + động từ = không (đã), chưa: 没看见 = không nhìn thấy. 看见 kànjiàn = nhìn thấy · 看 kàn = nhìn, xem.' }],
+        ['hu', '它在房间里吗？在桌子下吗？', 'tā zài fángjiān li ma? zài zhuōzi xià ma?', 'Nó có ở trong phòng không? Dưới gầm bàn?'],
+        ['?', '', [['房间里没有。桌子下也没有。', 'fángjiān li méiyǒu. zhuōzi xià yě méiyǒu.', 'trong phòng không có. dưới bàn cũng không', 1], ['房间在猫里。', 'fángjiān zài māo li.', 'căn phòng ở trong con mèo', 0]]],
+        ['hu', '这只猫是你奶奶的。它很小，很漂亮。', 'zhè zhī māo shì nǐ nǎinai de. tā hěn xiǎo, hěn piàoliang.', 'Con mèo này là của bà anh. Nó nhỏ, đẹp lắm.'],
+        ['hu', '它在外边吗？我们去问大家吧！', 'tā zài wàibian ma? wǒmen qù wèn dàjiā ba!', 'Nó ở bên ngoài à? Mình đi hỏi mọi người đi!'],
+        ['~', 'Một con mèo nhỏ lông vàng. Hỏi mọi người xem có ai nhìn thấy nó không. Thầy Chu cũng hẹn bạn 10 giờ sáng.']
+      ],
+      tasks: [
+        {
+          k: 'pang', hint: 'Hỏi thím Bàn có thấy mèo không', l: [
+            ['?', 'Hỏi thím Bàn:', [['你看见一只小猫吗？', 'nǐ kànjiàn yì zhī xiǎo māo ma?', 'thím có thấy một con mèo nhỏ không?', 1], ['你看见一个小猫吗？', 'nǐ kànjiàn yí gè xiǎo māo ma?', '(sai lượng từ)', 0]], { note: '只 zhī = con (lượng từ cho con vật): 一只猫 · 一只鸡 · 两只狗.' }],
+            ['pang', '没看见。我上午在书店。', 'méi kànjiàn. wǒ shàngwǔ zài shūdiàn.', 'Không thấy. Sáng nay thím ở hiệu sách.'],
+            ['pang', '现在十二点，你吃午饭吗？', 'xiànzài shí\'èr diǎn, nǐ chī wǔfàn ma?', 'Giờ 12 giờ rồi, cháu ăn trưa không?'],
+            ['?', '', [['我不吃。我的小猫没吃饭！', 'wǒ bù chī. wǒ de xiǎo māo méi chī fàn!', 'cháu không ăn. con mèo của cháu chưa ăn gì!', 1], ['我吃小猫。', 'wǒ chī xiǎo māo.', 'cháu ăn con mèo', 0]]],
+            ['pang', '这个给小猫！', 'zhège gěi xiǎo māo!', 'Cái này cho con mèo!', { give: ['caoyu', 1] }]]
+        },
+        {
+          k: 'zhou', hint: 'Thầy Chu hẹn 10 giờ sáng', l: [
+            ['zhou', '你来了！我儿子是医生，他九点到医院。', 'nǐ lái le! wǒ érzi shì yīshēng, tā jiǔ diǎn dào yīyuàn.', 'Cháu đến rồi! Con trai ta là bác sĩ, 9 giờ nó tới bệnh viện.'],
+            ['zhou', '医院很大，病人很多，医生很忙。', 'yīyuàn hěn dà, bìngrén hěn duō, yīshēng hěn máng.', 'Bệnh viện to lắm, bệnh nhân đông, bác sĩ bận lắm.'],
+            ['?', '', [['医院里有越南医生吗？', 'yīyuàn li yǒu Yuènán yīshēng ma?', 'trong bệnh viện có bác sĩ người Việt không ạ?', 1], ['医院里有越南电影吗？', 'yīyuàn li yǒu Yuènán diànyǐng ma?', 'trong bệnh viện có phim Việt Nam không?', 0]]],
+            ['zhou', '有！她姓胡，大家叫她胡医生。', 'yǒu! tā xìng Hú, dàjiā jiào tā Hú yīshēng.', 'Có! Cô ấy họ Hồ, mọi người gọi là bác sĩ Hồ.'],
+            ['zhou', '胡医生会说汉语，也会说越南语。', 'Hú yīshēng huì shuō Hànyǔ, yě huì shuō Yuènán yǔ.', 'Bác sĩ Hồ nói được tiếng Hán, cũng nói được tiếng Việt.'],
+            ['?', '', [['胡医生在哪个医院工作？', 'Hú yīshēng zài nǎge yīyuàn gōngzuò?', 'bác sĩ Hồ làm ở bệnh viện nào ạ?', 1], ['胡医生在哪儿吃饭？', 'Hú yīshēng zài nǎr chī fàn?', 'bác sĩ Hồ ăn cơm ở đâu?', 0]], { note: '在 + nơi + 工作 = làm việc ở đâu: 你在哪儿工作？ Bạn làm ở đâu? · 我在医院工作。' }],
+            ['zhou', '我不知道。我儿子说，她很少说她的家。', 'wǒ bù zhīdào. wǒ érzi shuō, tā hěn shǎo shuō tā de jiā.', 'Ta không biết. Con ta bảo cô ấy ít khi kể chuyện nhà.']]
+        },
+        {
+          k: 'mei', hint: 'Tiểu Mỹ ngồi ở quảng trường', l: [
+            ['?', 'Xin ngồi cạnh Tiểu Mỹ:', [['我能坐这儿吗？', 'wǒ néng zuò zhèr ma?', 'mình ngồi đây được không?', 1], ['我坐能这儿吗？', 'wǒ zuò néng zhèr ma?', '(sai trật tự)', 0]], { note: '能 néng + động từ = có thể, được phép: 我能坐这儿吗？ Tôi ngồi đây được không?' }],
+            ['mei', '能！你的猫呢？', 'néng! nǐ de māo ne?', 'Được chứ! Mèo của bạn đâu?'],
+            ['?', '', [['我没看见我的猫。', 'wǒ méi kànjiàn wǒ de māo.', 'mình không thấy mèo của mình', 1], ['我不看见我的猫。', 'wǒ bú kànjiàn wǒ de māo.', '(sai: dùng 没 với 看见)', 0]]],
+            ['mei', '我姐姐在公司工作，她也有一只猫。', 'wǒ jiějie zài gōngsī gōngzuò, tā yě yǒu yì zhī māo.', 'Chị mình làm ở công ty, chị ấy cũng có một con mèo.'],
+            ['?', '', [['你姐姐在哪儿工作？', 'nǐ jiějie zài nǎr gōngzuò?', 'chị bạn làm ở đâu?', 1], ['你姐姐是哪儿工作？', 'nǐ jiějie shì nǎr gōngzuò?', '(sai)', 0]]],
+            ['mei', '她在书店前的大公司工作。八点到公司。', 'tā zài shūdiàn qián de dà gōngsī gōngzuò. bā diǎn dào gōngsī.', 'Chị ấy làm ở công ty lớn trước hiệu sách. 8 giờ tới công ty.'],
+            ['mei', '你的猫……问小邮吧！', 'nǐ de māo…… wèn Xiǎo Yóu ba!', 'Mèo của bạn à… hỏi Tiểu Bưu thử đi!']]
+        },
+        {
+          k: 'you', hint: 'Hỏi Tiểu Bưu (đi đưa thư khắp làng)', l: [
+            ['?', '', [['你看见我的小猫吗？', 'nǐ kànjiàn wǒ de xiǎo māo ma?', 'cậu có thấy con mèo của tôi không?', 1], ['你看我的小猫吗？', 'nǐ kàn wǒ de xiǎo māo ma?', 'cậu xem mèo của tôi không?', 0]]],
+            ['you', '看见！一只小猫，很漂亮。', 'kànjiàn! yì zhī xiǎo māo, hěn piàoliang.', 'Thấy chứ! Một con mèo nhỏ, đẹp lắm.'],
+            ['you', '它在学校前！在外边的桌子下！', 'tā zài xuéxiào qián! zài wàibian de zhuōzi xià!', 'Nó ở trước cổng trường! Dưới cái bàn ở ngoài ấy!'],
+            ['?', '', [['学校前？谢谢你！', 'xuéxiào qián? xièxie nǐ!', 'trước trường à? cảm ơn cậu!', 1], ['学校后？', 'xuéxiào hòu?', 'sau trường à?', 0]], { note: '前 qián = phía trước · 后 hòu = phía sau · 下 xià = dưới · 外 wài = ngoài.' }],
+            ['you', '去吧！', 'qù ba!', 'Đi đi!']]
+        },
+        {
+          k: 'cat', hint: '🐱 Mèo ở trước trường học, dưới cái bàn', l: [
+            ['~', 'Trước cổng trường có một cái bàn cũ. Dưới gầm bàn, một đôi mắt sáng đang nhìn bạn.'],
+            ['?', 'Gọi con mèo:', [['小猫，你在这儿！', 'xiǎo māo, nǐ zài zhèr!', 'mèo ơi, mày ở đây!', 1], ['小猫，你是这儿！', 'xiǎo māo, nǐ shì zhèr!', '(sai)', 0]]],
+            ['~', 'Con mèo kêu "喵" rồi nhảy vào lòng bạn. Trên cổ nó có cái vòng nhỏ, khắc một chữ: 胡.'],
+            ['?', '', [['胡……胡医生？', 'Hú…… Hú yīshēng?', 'Hồ… bác sĩ Hồ?', 1], ['胡……胡病人？', 'Hú…… Hú bìngrén?', 'Hồ… bệnh nhân Hồ?', 0]]],
+            ['~', 'Con mèo này từng là của bác sĩ Hồ? Bạn bế nó về nhà.']]
+        }
+      ],
+      cls: ['li', '晚上来学校！', 'wǎnshang lái xuéxiào', 'Tối nay đến lớp học bài 8 nhé!'],
+      test: {
+        npc: 'zhou', l: [
+          ['~', 'Thử thách chương 8: thầy Chu hỏi chuyện. Không có phụ đề!'],
+          ['zhou', '你的猫在哪儿？', 'nǐ de māo zài nǎr?', ''],
+          ['?', '', [['它在学校前，桌子下。', 'tā zài xuéxiào qián, zhuōzi xià.', '', 1], ['它是桌子。', 'tā shì zhuōzi.', '', 0], ['它在学校吃饭。', 'tā zài xuéxiào chī fàn.', '', 0]]],
+          ['zhou', '你在哪儿工作？', 'nǐ zài nǎr gōngzuò?', ''],
+          ['?', '', [['我在家里工作。', 'wǒ zài jiā li gōngzuò.', '', 1], ['我工作在家里。', 'wǒ gōngzuò zài jiā li.', '', 0], ['我在工作家里。', 'wǒ zài gōngzuò jiā li.', '', 0]]],
+          ['zhou', '我能看看你的猫吗？', 'wǒ néng kànkan nǐ de māo ma?', ''],
+          ['?', '', [['能！它很漂亮。', 'néng! tā hěn piàoliang.', '', 1], ['能！它很病人。', 'néng! tā hěn bìngrén.', '', 0]]],
+          ['zhou', '胡医生……你想去医院看她吗？', 'Hú yīshēng…… nǐ xiǎng qù yīyuàn kàn tā ma?', ''],
+          ['?', '', [['想！她在哪个医院？', 'xiǎng! tā zài nǎge yīyuàn?', '', 1], ['想！她是哪个医院？', 'xiǎng! tā shì nǎge yīyuàn?', '', 0]]],
+          ['zhou', '医院里病人很多。你吃午饭吗？', 'yīyuàn li bìngrén hěn duō. nǐ chī wǔfàn ma?', ''],
+          ['?', '', [['吃！我们一起吃午饭吧！', 'chī! wǒmen yìqǐ chī wǔfàn ba!', '', 1], ['吃！我们一起吃医生吧！', 'chī! wǒmen yìqǐ chī yīshēng ba!', '', 0]]],
+          ['zhou', '好！', 'hǎo!', '']]
+      },
+      diary: [['这只小猫是我女儿的。', 'zhè zhī xiǎo māo shì wǒ nǚ\'ér de.', 'Con mèo nhỏ này là của con gái tôi.'], ['我的女儿是医生。', 'wǒ de nǚ\'ér shì yīshēng.', 'Con gái tôi là bác sĩ.'], ['医院里，大家叫她胡医生。', 'yīyuàn li, dàjiā jiào tā Hú yīshēng.', 'Ở bệnh viện, mọi người gọi con bé là bác sĩ Hồ.'], ['她很忙，她的病人很多。', 'tā hěn máng, tā de bìngrén hěn duō.', 'Con bé bận lắm, bệnh nhân rất đông.']],
+      reward: { gold: 160, item: ['caoyu', 2], unlock: ['cat'] }
+    },
+    /* ---------- Chương 9: trường học · cuốn sách của bà ---------- */
+    {
+      id: 'h9', u: 'h9', kind: 'hsk', t: 'Học ở trường', npc: 'li', hint: 'Cô Lý đứng trước trường, quanh chân là mấy chồng sách cũ',
+      open: [
+        ['~', 'Sáng nay trường không có tiết. Cô Lý đứng trước cửa, quanh chân là mấy chồng sách cũ.'],
+        ['li', '阮明，你好！今天学校没有课。', 'Ruǎn Míng, nǐ hǎo! jīntiān xuéxiào méiyǒu kè.', 'Nguyễn Minh, chào em! Hôm nay trường không có tiết.'],
+        ['li', '教室里有很多书，我们一起看看吧。', 'jiàoshì li yǒu hěn duō shū, wǒmen yìqǐ kànkan ba.', 'Trong phòng học có nhiều sách lắm, mình cùng xem nhé.'],
+        ['?', '', [['好！教室在哪儿？', 'hǎo! jiàoshì zài nǎr?', 'vâng! phòng học ở đâu ạ?', 1], ['好！教室是什么？', 'hǎo! jiàoshì shì shénme?', 'vâng! phòng học là gì?', 0]]],
+        ['li', '在那个房子里。前边那个！', 'zài nàge fángzi li. qiánbian nàge!', 'Trong ngôi nhà kia. Cái phía trước ấy!'],
+        ['?', '', [['我第一次白天来学校。', 'wǒ dì yī cì báitiān lái xuéxiào.', 'lần đầu em đến trường vào ban ngày', 1], ['我一第次白天来学校。', 'wǒ yī dì cì báitiān lái xuéxiào.', '(sai trật tự)', 0]], { note: '第 dì + số = thứ…: 第一次 = lần thứ nhất, lần đầu. 白天 báitiān = ban ngày.' }],
+        ['li', '你奶奶白天在这儿教孩子们读书。', 'nǐ nǎinai báitiān zài zhèr jiāo háizimen dúshū.', 'Ban ngày bà em dạy bọn trẻ đọc sách ở đây.'],
+        ['~', 'Hoá ra bà từng dạy chữ cho trẻ con trong làng, ngay ở lớp học này.'],
+        ['li', '她有很多书。你去问问孩子们和朋友们吧！', 'tā yǒu hěn duō shū. nǐ qù wènwen háizimen hé péngyoumen ba!', 'Bà có nhiều sách lắm. Em đi hỏi bọn trẻ và bạn bè xem!'],
+        ['~', 'Tìm sách cũ của bà. Hỏi mọi người trong làng.']
+      ],
+      tasks: [
+        {
+          k: 'hu', hint: 'Tiểu Hổ giữ một quyển sách của bà', l: [
+            ['hu', '你看！这本书是你奶奶的。', 'nǐ kàn! zhè běn shū shì nǐ nǎinai de.', 'Anh xem! Quyển sách này là của bà anh.'],
+            ['?', '', [['这本书是什么书？', 'zhè běn shū shì shénme shū?', 'quyển này là sách gì?', 1], ['这个书是什么书？', 'zhège shū shì shénme shū?', '(sai lượng từ)', 0]], { note: '本 běn = quyển (lượng từ cho sách): 一本书 · 这本书.' }],
+            ['hu', '汉语书！我白天学习，晚上看电视。', 'Hànyǔ shū! wǒ báitiān xuéxí, wǎnshang kàn diànshì.', 'Sách tiếng Hán! Ban ngày em học, tối xem ti vi.'],
+            ['hu', '我家有一只小狗。小狗是我的好朋友，我们天天一起玩！', 'wǒ jiā yǒu yì zhī xiǎo gǒu. xiǎo gǒu shì wǒ de hǎo péngyou, wǒmen tiāntiān yìqǐ wán!', 'Nhà em có một con chó con. Nó là bạn thân của em, ngày nào tụi em cũng chơi với nhau!'],
+            ['?', '', [['你喜欢和小狗玩吗？', 'nǐ xǐhuan hé xiǎo gǒu wán ma?', 'em thích chơi với chó con không?', 1], ['你喜欢小狗玩和吗？', 'nǐ xǐhuan xiǎo gǒu wán hé ma?', '(sai trật tự)', 0]], { note: '和 hé + người/vật + làm gì = cùng với: 和小狗玩 = chơi với chó con.' }],
+            ['hu', '非常喜欢！这本书给你。', 'fēicháng xǐhuan! zhè běn shū gěi nǐ.', 'Thích lắm! Quyển sách này em trả anh.']]
+        },
+        {
+          k: 'he', hint: 'Bác Hà đang đóng ghế cho lớp học', l: [
+            ['he', '我在做椅子。教室里的椅子很老。', 'wǒ zài zuò yǐzi. jiàoshì li de yǐzi hěn lǎo.', 'Bác đang đóng ghế. Ghế trong lớp cũ lắm rồi.'],
+            ['?', '', [['你做几把椅子？', 'nǐ zuò jǐ bǎ yǐzi?', 'bác đóng mấy cái ghế?', 1], ['你做几本椅子？', 'nǐ zuò jǐ běn yǐzi?', '(sai lượng từ)', 0]], { note: '把 bǎ = lượng từ cho ghế: 一把椅子. 本 běn dùng cho sách.' }],
+            ['he', '十把！你奶奶的书在椅子上。', 'shí bǎ! nǐ nǎinai de shū zài yǐzi shang.', 'Mười cái! Sách của bà cháu để trên ghế đấy.'],
+            ['?', '', [['哪个椅子上？', 'nǎge yǐzi shang?', 'trên cái ghế nào ạ?', 1], ['椅子上哪个？', 'yǐzi shang nǎge?', '(sai trật tự)', 0]], { note: '上 shang = trên · 下 xià = dưới: 椅子上 trên ghế · 桌子下 dưới bàn.' }],
+            ['he', '教室里，前边那个！', 'jiàoshì li, qiánbian nàge!', 'Trong lớp, cái ở phía trước ấy!']]
+        },
+        {
+          k: 'mei', hint: 'Tiểu Mỹ đang hát ngoài sân', l: [
+            ['~', 'Ngoài sân, Tiểu Mỹ đang hát.'],
+            ['mei', '你喜欢唱歌吗？', 'nǐ xǐhuan chàng gē ma?', 'Bạn thích hát không?'],
+            ['?', '', [['喜欢！你唱歌很好听。', 'xǐhuan! nǐ chàng gē hěn hǎotīng.', 'thích! bạn hát hay lắm', 1], ['喜欢！你唱歌很好吃。', 'xǐhuan! nǐ chàng gē hěn hǎochī.', 'thích! bạn hát ngon lắm', 0]], { note: '好听 hǎotīng = hay (nghe hay) · 好吃 hǎochī = ngon · 好看 hǎokàn = đẹp, hay (xem).' }],
+            ['mei', '这个歌是你奶奶教我们的。', 'zhège gē shì nǐ nǎinai jiāo wǒmen de.', 'Bài hát này là bà bạn dạy tụi mình đấy.'],
+            ['mei', '她和孩子们在外边唱歌，非常好听。', 'tā hé háizimen zài wàibian chàng gē, fēicháng hǎotīng.', 'Bà với bọn trẻ hát ngoài sân, hay lắm.'],
+            ['?', '', [['我也想学习这个歌！', 'wǒ yě xiǎng xuéxí zhège gē!', 'mình cũng muốn học bài hát này!', 1], ['我也想读书这个歌！', 'wǒ yě xiǎng dúshū zhège gē!', '(sai)', 0]]]]
+        },
+        {
+          k: 'wang', hint: 'Ông Vương kể chuyện ngày xưa', l: [
+            ['wang', '你在学校做什么？', 'nǐ zài xuéxiào zuò shénme?', 'Cháu ở trường làm gì thế?'],
+            ['?', '', [['我和李老师看书。', 'wǒ hé Lǐ lǎoshī kàn shū.', 'cháu với cô Lý xem sách', 1], ['我和李老师看狗。', 'wǒ hé Lǐ lǎoshī kàn gǒu.', 'cháu với cô Lý xem chó', 0]]],
+            ['wang', '你奶奶天天读书。我晚上看电视，她晚上读书。', 'nǐ nǎinai tiāntiān dúshū. wǒ wǎnshang kàn diànshì, tā wǎnshang dúshū.', 'Bà cháu ngày nào cũng đọc sách. Tối ông xem ti vi, bà ấy đọc sách.'],
+            ['wang', '我的狗很喜欢你奶奶。她常常和它玩。', 'wǒ de gǒu hěn xǐhuan nǐ nǎinai. tā chángcháng hé tā wán.', 'Con chó của ông quý bà cháu lắm. Bà hay chơi với nó.'],
+            ['?', '', [['你的狗在哪儿？', 'nǐ de gǒu zài nǎr?', 'chó của ông ở đâu ạ?', 1], ['你的狗是哪儿？', 'nǐ de gǒu shì nǎr?', '(sai)', 0]]],
+            ['wang', '在外边。它在那家商店前边。', 'zài wàibian. tā zài nà jiā shāngdiàn qiánbian.', 'Ở ngoài kia. Nó ở trước cửa hàng kia kìa.', { note: '家 jiā còn là lượng từ cho cửa hàng, công ty: 那家商店 = cửa hàng kia.' }]]
+        },
+        {
+          k: 'li', hint: 'Tìm sách của bà trong phòng học (gặp cô Lý)', l: [
+            ['~', 'Trong phòng học, trên chiếc ghế phía trước có một quyển sách cũ bọc giấy đỏ.'],
+            ['?', 'Nói với cô Lý:', [['椅子上有一本书！', 'yǐzi shang yǒu yì běn shū!', 'trên ghế có một quyển sách!', 1], ['书上有一本椅子！', 'shū shang yǒu yì běn yǐzi!', 'trên sách có một cái ghế!', 0]]],
+            ['li', '这本书是你奶奶的。你看，书里有一个电话号！', 'zhè běn shū shì nǐ nǎinai de. nǐ kàn, shū li yǒu yí gè diànhuà hào!', 'Quyển sách này là của bà em. Em xem, trong sách có một số điện thoại!'],
+            ['li', '一三五，零二六八，九七三四。', 'yāo sān wǔ, líng èr liù bā, jiǔ qī sān sì.', '135-0268-9734.'],
+            ['~', 'Đủ 11 số! Đây chính là những số còn thiếu trên mẩu giấy của Tiểu Bưu.'],
+            ['?', '', [['这是胡医生的手机号！', 'zhè shì Hú yīshēng de shǒujī hào!', 'đây là số điện thoại của bác sĩ Hồ!', 1], ['这是胡医生的书！', 'zhè shì Hú yīshēng de shū!', 'đây là sách của bác sĩ Hồ!', 0]]],
+            ['li', '晚上给她打电话吧。', 'wǎnshang gěi tā dǎ diànhuà ba.', 'Tối nay gọi cho cô ấy đi.']]
+        }
+      ],
+      cls: ['li', '晚上来教室学习！', 'wǎnshang lái jiàoshì xuéxí', 'Tối nay đến lớp học bài 9 nhé!'],
+      test: {
+        npc: 'li', l: [
+          ['~', 'Thử thách chương 9: cô Lý hỏi bài trong phòng học. Không có phụ đề!'],
+          ['li', '教室里有几个学生？', 'jiàoshì li yǒu jǐ gè xuésheng?', ''],
+          ['?', '', [['教室里有八个学生。', 'jiàoshì li yǒu bā gè xuésheng.', '', 1], ['教室里有八本学生。', 'jiàoshì li yǒu bā běn xuésheng.', '', 0], ['学生里有八个教室。', 'xuésheng li yǒu bā gè jiàoshì.', '', 0]]],
+          ['li', '桌子上有什么？', 'zhuōzi shang yǒu shénme?', ''],
+          ['?', '', [['桌子上有一本书。', 'zhuōzi shang yǒu yì běn shū.', '', 1], ['桌子上有一把书。', 'zhuōzi shang yǒu yì bǎ shū.', '', 0], ['一本书有桌子上。', 'yì běn shū yǒu zhuōzi shang.', '', 0]]],
+          ['li', '你白天做什么？', 'nǐ báitiān zuò shénme?', ''],
+          ['?', '', [['白天我在家里工作。', 'báitiān wǒ zài jiā li gōngzuò.', '', 1], ['我白天家里在工作。', 'wǒ báitiān jiā li zài gōngzuò.', '', 0]]],
+          ['li', '你喜欢唱歌吗？', 'nǐ xǐhuan chàng gē ma?', ''],
+          ['?', '', [['喜欢，这个歌很好听。', 'xǐhuan, zhège gē hěn hǎotīng.', '', 1], ['喜欢，这个歌很好吃。', 'xǐhuan, zhège gē hěn hǎochī.', '', 0]]],
+          ['li', '你明天上午做什么？', 'nǐ míngtiān shàngwǔ zuò shénme?', ''],
+          ['?', '', [['我明天上午在学校学习。', 'wǒ míngtiān shàngwǔ zài xuéxiào xuéxí.', '', 1], ['我明天上午学习在学校。', 'wǒ míngtiān shàngwǔ xuéxí zài xuéxiào.', '', 0]]],
+          ['li', '这是你第几次白天来教室？', 'zhè shì nǐ dì jǐ cì báitiān lái jiàoshì?', ''],
+          ['?', '', [['第一次。', 'dì yī cì.', '', 1], ['一第次。', 'yī dì cì.', '', 0]]],
+          ['li', '非常好！', 'fēicháng hǎo!', '']]
+      },
+      diary: [['白天，我在学校教孩子们读书。', 'báitiān, wǒ zài xuéxiào jiāo háizimen dúshū.', 'Ban ngày tôi dạy bọn trẻ đọc sách ở trường.'], ['孩子们很喜欢唱歌。', 'háizimen hěn xǐhuan chàng gē.', 'Bọn trẻ rất thích hát.'], ['我女儿的手机号，我写在这本书里。', 'wǒ nǚ\'ér de shǒujī hào, wǒ xiě zài zhè běn shū li.', 'Số điện thoại của con gái, tôi ghi vào quyển sách này.'], ['我想我的儿子，也想我的孙子。', 'wǒ xiǎng wǒ de érzi, yě xiǎng wǒ de sūnzi.', 'Tôi nhớ con trai, nhớ cả đứa cháu tôi chưa từng được gặp.']],
+      reward: { gold: 180, item: ['s_luobo', 10], unlock: ['shelf', 'aunt'] }
     }
   ]
 };
