@@ -80,6 +80,11 @@ window.Farm = (() => {
   def('xia', '小虾', 'xiǎoxiā', 'tôm nhỏ', { sell: 25, food: 10, img: 'xia', fish: 1 });
   def('pingguo', '苹果', 'píngguǒ', 'quả táo', { sell: 40, food: 30, shape: 'round', col: '#d62828' });
   def('tang', '糖', 'táng', 'kẹo', { sell: 20, food: 15, shape: 'candy', col: '#e53935' });
+  def('jidan', '鸡蛋', 'jīdàn', 'trứng gà', { sell: 20, food: 12, shape: 'egg', col: '#ecc88e' });
+  def('mianfen', '面粉', 'miànfěn', 'bột mì', { sell: 10, shape: 'sack', col: '#f3ead6' });
+  def('dami', '大米', 'dàmǐ', 'gạo', { sell: 8, shape: 'sack', col: '#fffdf5' });
+  def('buyao', '补药', 'bǔyào', 'thuốc bổ', { sell: 30, food: 100, shape: 'potion', col: '#8a3b12' });
+  def('niunai', '牛奶', 'niúnǎi', 'sữa bò', { sell: 15, food: 20, shape: 'milk', col: '#ffffff' });
   const BAD = ['shitou', 'cao', 'mutou'];
   const XLINES = [['圣诞节快到了！', 'Shèngdànjié kuài dào le', 'Sắp tới Giáng sinh rồi!'], ['你喜欢下雪吗？', 'nǐ xǐhuan xià xuě ma', 'Cháu có thích tuyết rơi không?'], ['外面很冷。', 'wàimiàn hěn lěng', 'Bên ngoài lạnh lắm.'],
     ['你看，那是圣诞树！', 'nǐ kàn, nà shì Shèngdànshù', 'Nhìn kìa, đó là cây thông Noel!'], ['我们一起堆雪人吧！', 'wǒmen yìqǐ duī xuěrén ba', 'Mình cùng đắp người tuyết đi!']];
@@ -235,6 +240,13 @@ window.Farm = (() => {
       case 'flower': p(7, 9, 2, 6, '#3d8f2f'); [[5, 6], [11, 6], [8, 3], [8, 9]].forEach(([x, y]) => ell(x, y, 2.5, 2.5, col)); ell(8, 6, 2, 2, '#ffd23f'); break;
       case 'candy': p(9, 5, 2, 10, '#fff'); p(5, 3, 5, 2, '#fff'); p(4, 4, 2, 3, '#fff'); [6, 9, 12].forEach(y => p(9, y, 2, 1, col)); p(6, 3, 1, 2, col); p(4, 5, 2, 1, col); break;
       case 'cone': ell(8, 9, 4, 6, col); for (let i = 5; i < 15; i += 3) p(5, i, 6, 1, '#5d3a1a'); break;
+      case 'potion': p(6, 2, 4, 3, '#c9a06a'); ell(8, 10, 5, 5, '#dfe9ee'); ell(8, 11, 4, 3.5, col); p(6, 7, 2, 2, 'rgba(255,255,255,.7)'); break;
+      case 'egg': ell(8, 9, 4.2, 5.4, col); p(6, 6, 2, 2, '#fff'); ell(9.5, 12, 2, 1, 'rgba(160,120,60,.25)'); break;
+      case 'sack': c.fillStyle = col; c.beginPath(); c.moveTo(4, 5); c.lineTo(12, 5); c.lineTo(14, 15); c.lineTo(2, 15); c.closePath(); c.fill(); p(5, 3, 6, 2, '#c9a86a'); p(7, 4, 2, 1, '#8a6a3a'); p(5, 9, 6, 3, '#d8c08a'); break;
+      case 'milk': p(5, 4, 6, 11, col); p(5, 2, 6, 2, '#d8e4f0'); p(5, 8, 6, 4, '#4a90d9'); p(7, 9, 2, 2, '#fff'); break;
+      case 'bowl': ell(8, 8, 6, 2.2, col); c.fillStyle = '#e8eef4'; c.beginPath(); c.moveTo(2, 8); c.quadraticCurveTo(8, 18, 14, 8); c.closePath(); c.fill(); p(3, 10, 10, 1, '#3d7bd9'); p(6, 4, 1, 3, 'rgba(255,255,255,.7)'); p(9, 3, 1, 3, 'rgba(255,255,255,.7)'); break;
+      case 'plate': ell(8, 11, 7, 3.2, '#f4f7fa'); ell(8, 11, 5.5, 2.2, '#d6dee6'); ell(8, 9.5, 4.5, 2.6, col); p(6, 8, 2, 1, 'rgba(255,255,255,.6)'); p(9, 9, 1, 1, '#3fa34d'); break;
+      case 'dump': ell(8, 12, 7, 2.6, '#f4f7fa'); [[5, 9], [11, 9], [8, 7]].forEach(([x, y]) => { ell(x, y + 1, 3, 2.2, col); p(x - 2, y, 4, 1, '#e3d6bd'); }); break;
       default: ell(8, 8, 5, 5, col);
     }
   }
@@ -384,7 +396,7 @@ window.Farm = (() => {
   function npcNear(x, y) { if (P.m !== 'out') return null; let best = null, bd = .95; for (const k in NPC) { if (away(k)) continue; const n = NPC[k], d = Math.hypot(n.x - (x + .5), n.y - .5 - (y + .5)); if (d < bd) { bd = d; best = k; } } return best; }
   function initCre() {
     CRE.length = 0; for (let i = 0; i < 3; i++) CRE.push({ t: 'hen', x: 13 + i * 1.5, y: 5.6, vx: 0, vy: 0, wt: 0, f: 0, dir: 1 });
-    CRE.push({ t: 'cat', x: 6.5, y: 7.6, vx: 0, vy: 0, wt: 0, f: 0, dir: 1, sit: 1 });
+    CRE.push({ t: 'cat', x: 6.5, y: 7.6, vx: 0, vy: 0, wt: 0, f: 0, dir: 1, sit: 1 }); try { addHen(); } catch (e) { }
     for (let i = 0; i < 6; i++) CRE.push({ t: 'bf', x: 5 + Math.random() * 45, y: 10 + Math.random() * 20, a: Math.random() * 7, col: ['#fff', '#ffd23f', '#ff9ec7', '#9ad7ff'][i % 4] });
   }
 
@@ -432,7 +444,7 @@ window.Farm = (() => {
   function selTool(id) { const f = F(), i = f.inv.findIndex(x => x && x.id === id); if (i >= 0 && f.sel !== i) { f.sel = i; bar(); } return i >= 0; }
   function bar() {
     if (!el) return; const f = F(), b = el.querySelector('.fw-bar');
-    b.innerHTML = f.inv.map((s, i) => `<button class="sl${i === f.sel ? ' on' : ''}" data-k="slot" data-i="${i}">${s ? `<img src="${icon(s.id)._url}" alt="">${s.n > 1 ? `<b>${s.n}</b>` : ''}${s.id === 'shuihu' ? `<i style="width:${f.can / CAN_MAX * 100}%"></i>` : ''}` : ''}</button>`).join('');
+    b.innerHTML = f.inv.map((s, i) => `<button class="sl${i === f.sel ? ' on' : ''}" data-k="slot" data-i="${i}">${s ? `<img src="${icon(s.id)._url}" alt="">${s.n > 1 ? `<b>${s.n}</b>` : ''}${s.id === 'shuihu' ? `<i style="width:${f.can / CANM() * 100}%"></i>` : ''}` : ''}</button>`).join('');
   }
   function nameTag(id) {
     const it = IT[id], t = el && el.querySelector('.fw-name'); if (!it || !t) return;
@@ -612,8 +624,10 @@ window.Farm = (() => {
     const r = c.reward || {}; f.gold += r.gold || 0; let it = ''; if (r.item && add(r.item[0], r.item[1])) it = ` · 🎁 ${IT[r.item[0]].hz} ${IT[r.item[0]].py} ×${r.item[1]}`;
     const stars = c.kind === 'hsk' ? (tries <= 0 ? 3 : tries <= 2 ? 2 : 1) : 0; if (stars) { s.stars = s.stars || {}; s.stars[c.id] = Math.max(s.stars[c.id] || 0, stars); }
     s.i++; s.ph = 'open'; s.t = {}; s.clsTold = 0; s.fd = c.kind === 'hsk' ? f.day : 0; xp(c.kind === 'hsk' ? 10 : 4); fr(c.npc, 40); H.save(); snd('lvl'); confetti(); try { H.cheer(); } catch (e) { }
+    const UN = { hen: '🐔 Thím Bàn tặng thêm 1 con gà mái · giờ có 4 con, thêm trứng mỗi sáng', cook2: '🥟 Mở công thức 饺子, 面条儿 ở bếp · thím Bàn có bán 面粉 bột mì', bus: '🚌 Xe lên thị trấn đã chạy (bến xe phía đông, 8:00–17:00): 超市 bán 大米, 牛奶, 鸡蛋…', phone: '📱 Bạn có 手机 điện thoại! Nút 📱 góc trên bên phải: đặt bánh bao, mua hạt, hỏi thời tiết' };
+    const un = (r.unlock || []).filter(u => UN[u]); un.forEach(u => { f.q[u] = 1; if (u === 'hen') addHen(); }); H.save();
     const nx = curCh(); voiceFor(nx); bar();
-    modal(`<h3>🎉 Xong ${esc(chName(c))}</h3>${stars ? `<p class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} · chọn sai ${tries} lần</p>` : ''}<p>+${r.gold || 0}元${it}</p>${c.diary ? '<p>📔 <b>Nhật ký của bà vừa rõ thêm một trang!</b> Về nhà đọc nhé.</p>' : ''}${nx ? `<p>📖 Tiếp theo: <b>${esc(chName(nx))}</b>${nx.kind === 'hsk' && c.kind === 'hsk' ? ' · mở vào sáng mai' : ` · ${esc(nx.hint || '')} (người có dấu ❗)`}</p>` : '<p>🎓 Bạn đã đi hết các chương hiện có! Chương mới đang được viết.</p>'}<button class="fw-btn" data-k="x">Tiếp tục ▸</button>`);
+    modal(`<h3>🎉 Xong ${esc(chName(c))}</h3>${stars ? `<p class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)} · chọn sai ${tries} lần</p>` : ''}<p>+${r.gold || 0}元${it}</p>${un.map(u => `<p><b>${UN[u]}</b></p>`).join('')}${c.diary ? '<p>📔 <b>Nhật ký của bà vừa rõ thêm một trang!</b> Về nhà đọc nhé.</p>' : ''}${nx ? `<p>📖 Tiếp theo: <b>${esc(chName(nx))}</b>${nx.kind === 'hsk' && c.kind === 'hsk' ? ' · mở vào sáng mai' : ` · ${esc(nx.hint || '')} (người có dấu ❗)`}</p>` : '<p>🎓 Bạn đã đi hết các chương hiện có! Chương mới đang được viết.</p>'}<button class="fw-btn" data-k="x">Tiếp tục ▸</button>`);
   }
 
   /* ================= hành động ================= */
@@ -627,6 +641,7 @@ window.Farm = (() => {
       const nk = npcNear(tx, ty); if (nk) return { adj: 1, run: () => talk(nk) };
       const o = f.obj[k]; if (o) return { adj: 1, run: () => clearObj(k, o) };
       if (f.fg[k]) return { adj: 1, run: () => forage(k) };
+      const hc = henNear(tx, ty); if (hc >= 0) return { adj: 1, run: () => feedHen(hc) };
       const c = f.crop[k];
       if (c) { if (cropStage(c) === 4) return { adj: 1, run: () => harvest(k) }; if (f.til[k].w !== f.day) return { adj: 1, run: () => water(k) }; return { adj: 1, run: () => look(k) }; }
       if (f.til[k]) { if (hi && hi.seedOf) return { adj: 1, run: () => plant(k) }; if (hi && hi.id === 'chutou') return null; if (f.til[k].w !== f.day && hi && hi.id === 'shuihu') return { adj: 1, run: () => water(k) }; return { walk: 1 }; }
@@ -668,7 +683,8 @@ window.Farm = (() => {
   function water(k) {
     const f = F(); if (!selTool('shuihu')) return; if (f.can <= 0) return toast('Bình hết nước. Chạm vào ao/sông để múc <b>水 shuǐ</b>');
     if (!canWork(1)) return; f.en -= 1; f.can--; swing('shuihu'); f.til[k].w = f.day; const [tx, ty] = k.split(',').map(Number);
-    burst(tx + .5, ty + .4, ['#6bb2ee', '#bfe3ff', '#ffffff'], 12, { up: 45, sp: 55 }); snd('water'); dProg('water'); bar(); H.save();
+    burst(tx + .5, ty + .4, ['#6bb2ee', '#bfe3ff', '#ffffff'], 12, { up: 45, sp: 55 }); snd('water'); dProg('water');
+    if (f.q.can2) { let ex = 0; for (const [a, b2] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k2 = K(tx + a, ty + b2), t2 = f.til[k2]; if (ex >= 2 || f.can <= 0 || !t2 || t2.w === f.day) continue; t2.w = f.day; f.can--; ex++; burst(tx + a + .5, ty + b2 + .4, ['#6bb2ee', '#bfe3ff'], 8, { up: 40, sp: 50 }); } if (ex) dProg('water', ex); } bar(); H.save();
   }
   function clearObj(k, o) {
     const f = F(), tool = TOOLFOR[o], cost = tool === 'liandao' ? 0 : 2; if (!canWork(cost)) return; selTool(tool); f.en -= cost; swing(tool);
@@ -689,18 +705,18 @@ window.Farm = (() => {
       case 'exit': return goOut();
       case 'bed': return askSleep();
       case 'diary': return diary(0);
-      case 'stove': return toast('🔥 炉子 lúzi · cái bếp · (nấu ăn sẽ mở ở giai đoạn sau)');
+      case 'stove': return cookView();
       case 'bin': { const h = held(), hi = h && IT[h.id]; if (hi && !hi.tool && hi.sell) return ship(); return binView(); }
       case 'mail': return mail();
       case 'board': return board();
-      case 'bus': return toast('🚌 车站 chēzhàn · bến xe. Xe lên thị trấn mở khi sửa xong sân khấu làng');
+      case 'bus': return busView();
       case 'stage': return stage();
       case 'tree': return xmasTree();
       case 'snowman': FLOATS.push({ t: '⛄ 雪人 xuěrén', s: 'người tuyết', x: P.x, y: P.y - 1.4, life: 2 }); say('雪人'); see('雪人', 'xuěrén', 'người tuyết'); snd('pick'); return;
       case 'treeN': FLOATS.push({ t: '树 shù', s: 'cái cây', x: P.x, y: P.y - 1.4, life: 1.8 }); say('树'); see('树', 'shù', 'cái cây'); return;
       case 'water': {
         const h = held(); if (h && h.id === 'yugan') return cast(tx, ty);
-        if (!f.inv.some(x => x && x.id === 'shuihu')) return; selTool('shuihu'); f.can = CAN_MAX; snd('water'); FLOATS.push({ t: '水 shuǐ', s: 'nước · đầy bình', x: P.x, y: P.y - 1.4, life: 1.8 }); say('水'); see('水', 'shuǐ', 'nước'); bar(); H.save(); return;
+        if (!f.inv.some(x => x && x.id === 'shuihu')) return; selTool('shuihu'); f.can = CANM(); snd('water'); FLOATS.push({ t: '水 shuǐ', s: 'nước · đầy bình', x: P.x, y: P.y - 1.4, life: 1.8 }); say('水'); see('水', 'shuǐ', 'nước'); bar(); H.save(); return;
       }
     }
   }
@@ -726,6 +742,7 @@ window.Farm = (() => {
   /* nhà, cửa */
   function goIn() { const f = F(); FADE = 1; snd('open'); P.m = 'home'; P.x = 4.5; P.y = 6.5; P.dir = 'u'; P.path = null; QUEUE = []; if (!f.q.home) { f.q.home = 1; setTimeout(() => toast('📔 Trên bàn có cuốn 日记 rìjì (nhật ký) của bà. Chạm để đọc'), 600); } H.save(); }
   function goOut() { FADE = 1; snd('open'); P.m = 'out'; P.x = 8.5; P.y = 7.7; P.dir = 'd'; P.path = null; QUEUE = []; H.save(); }
+  const CANM = () => F().q.can2 ? 80 : CAN_MAX;
   const OPEN = { liu: [540, 1020], pang: [420, 1140], zhou: [540, 900], zhang: [540, 1020] };
   function door(k) {
     const f = F(), b = BLDS.find(x => x.k === k), t = f.t;
@@ -735,8 +752,8 @@ window.Farm = (() => {
     if (o && (t < o[0] || t >= o[1])) { say('关门了'); see('关门', 'guānmén', 'đóng cửa'); return toast(`🔒 关门了 guānmén le · đóng cửa rồi. ${b.nm[0]} mở ${o[0] / 60}:00–${o[1] / 60}:00`); }
     if (k === 'liu') return shop();
     if (k === 'pang') return bunShop();
-    if (k === 'zhou') return dialog('zhou', [ln('你身体好吗？', 'nǐ shēntǐ hǎo ma', 'Cháu có khoẻ không?'), ln('累了就睡觉。', 'lèi le jiù shuìjiào', 'Mệt thì đi ngủ.', { note: '🌿 Tiệm thuốc sẽ bán thuốc bổ ở giai đoạn sau.' })]);
-    if (k === 'zhang') return dialog('zhang', [ln('我很忙！', 'wǒ hěn máng', 'Tôi bận lắm!', { note: '⚒️ Lò rèn: nâng cấp dụng cụ sẽ mở ở giai đoạn sau.' })]);
+    if (k === 'zhou') return medShop();
+    if (k === 'zhang') return smithView();
     sign(k);
   }
   function sign(k) {
@@ -805,7 +822,7 @@ window.Farm = (() => {
     const r = hn('wx' + f.day) % 100; f.wx = f.day === 2 ? 'sun' : r < 22 ? 'rain' : r < 40 ? 'cloud' : 'sun';
     if (f.wx === 'rain') Object.values(f.til).forEach(t => t.w = f.day);
     Object.keys(f.til).forEach(k => { if (!f.crop[k] && hn(k + f.day) % 6 === 0) delete f.til[k]; });
-    genDebris(f, 3); spawnForage(f);
+    genDebris(f, 3); spawnForage(f); const eggs = layEggs(f, f.day - 1); if (eggs) setTimeout(() => toast(`🥚 Gà đẻ ${eggs} quả 鸡蛋 jīdàn cạnh chuồng! Ra nhặt nhé`, 5000), 4200);
     if (!f.req || f.req.done || (!f.req.acc && f.req.d < f.day) || (f.req.acc && f.day - f.req.d > 3)) newReq(f);
     f.mail = { d: f.day, read: false, story: f.day === 2 && !f.q.rod ? 'chen' : null }; f.newT = [];
     P.m = 'home'; P.x = 3.5; P.y = 4.7; P.dir = 'd'; P.path = null; f.pos = { m: 'home', x: P.x, y: P.y };
@@ -860,7 +877,7 @@ window.Farm = (() => {
   function gift(k) {
     const f = F(), h = held(), it = IT[h.id]; f.gift[k] = f.day; take(f.sel, 1);
     const love = LOVE[k] === it.id, bad = BAD.includes(it.id), like = !bad && (it.crop || it.fg || it.food);
-    const r = love ? ['太好了！我很喜欢！', 'tài hǎo le! wǒ hěn xǐhuan', 'Tuyệt quá! Tôi rất thích!', 80] : bad ? ['我不喜欢这个。', 'wǒ bù xǐhuan zhège', 'Tôi không thích cái này.', -20] : like ? ['谢谢你！', 'xièxie nǐ', 'Cảm ơn cháu!', 45] : ['谢谢。', 'xièxie', 'Cảm ơn.', 20];
+    const r = it.dish && !love ? ['真好吃！谢谢你！', 'zhēn hǎochī! xièxie nǐ', 'Ngon thật! Cảm ơn cháu!', 70] : love ? ['太好了！我很喜欢！', 'tài hǎo le! wǒ hěn xǐhuan', 'Tuyệt quá! Tôi rất thích!', 80] : bad ? ['我不喜欢这个。', 'wǒ bù xǐhuan zhège', 'Tôi không thích cái này.', -20] : like ? ['谢谢你！', 'xièxie nǐ', 'Cảm ơn cháu!', 45] : ['谢谢。', 'xièxie', 'Cảm ơn.', 20];
     fr(k, r[3]); xp(1); dProg('gift'); H.save(); snd(love ? 'lvl' : bad ? 'no' : 'ok');
     dialog(k, [ln(r[0], r[1], r[2], { note: `${love ? '💖 Đúng món yêu thích nhất! ' : ''}❤️ ${r[3] > 0 ? '+' : ''}${r[3]}` })]);
   }
@@ -884,10 +901,20 @@ window.Farm = (() => {
   }
   function buy(id, n) { const f = F(), s = IT[id]; if (f.gold < s.price * n) return; if (!add(id, n)) return; f.gold -= s.price * n; snd('coin'); say(`我要买${NUM[n][0]}个${IT[s.seedOf].hz}种子`); see('我要买', 'wǒ yào mǎi', 'tôi muốn mua'); H.save(); shop(); }
   function bunShop() {
-    const f = F(); modal(`<div class="fw-shead"><img src="${BASE}f/pang.png"><div><h3>🥟 包子铺 <span class="py">bāozipù</span> · 💰 ${f.gold}元</h3>${sayL(['包子！热乎乎的包子！', 'bāozi! rèhūhū de bāozi', 'Bánh bao! Bánh bao nóng hổi đây!'])}</div></div><div class="fw-shop"><div class="fw-it"><img src="${icon('baozi')._url}"><div><b class="zh">包子</b> <span class="py">bāozi</span><small>bánh bao · +50 thể lực (体力)</small></div><button data-k="bun" ${f.gold < 30 ? 'disabled' : ''}>30元</button></div></div><button class="fw-btn alt" data-k="x">再见 · Tạm biệt</button>`);
+    const f = F(); modal(`<div class="fw-shead"><img src="${BASE}f/pang.png"><div><h3>🥟 包子铺 <span class="py">bāozipù</span> · 💰 ${f.gold}元</h3>${sayL(['包子！热乎乎的包子！', 'bāozi! rèhūhū de bāozi', 'Bánh bao! Bánh bao nóng hổi đây!'])}</div></div><div class="fw-shop"><div class="fw-it"><img src="${icon('baozi')._url}"><div><b class="zh">包子</b> <span class="py">bāozi</span><small>bánh bao · +50 thể lực (体力)</small></div><button data-k="bun" ${f.gold < 30 ? 'disabled' : ''}>30元</button></div>${f.q.cook2 ? `<div class="fw-it"><img src="${icon('mianfen')._url}"><div><b class="zh">面粉</b> <span class="py">miànfěn</span><small>bột mì · để nấu 饺子, 面条儿, 包子</small></div><button data-k="flour" ${f.gold < 25 ? 'disabled' : ''}>25元</button></div>` : ''}</div><button class="fw-btn alt" data-k="x">再见 · Tạm biệt</button>`);
     say('包子');
   }
   function bun() { const f = F(); if (f.gold < 30) return toast('Không đủ tiền'); if (!add('baozi', 1)) return; f.gold -= 30; snd('coin'); say('我要一个包子'); H.save(); bunShop(); toast('🥟 包子 bāozi +1 · chọn nó trên thanh đồ rồi chạm lần nữa để ăn (吃 chī)'); }
+  function flour() { const f = F(); if (f.gold < 25 || !add('mianfen', 1)) return; f.gold -= 25; snd('coin'); say('我要面粉'); see('面粉', 'miànfěn', 'bột mì'); H.save(); bunShop(); }
+  function medShop() {
+    const f = F(); modal(`<div class="fw-shead"><img src="${BASE}f/zhou.png"><div><h3>🌿 药店 <span class="py">yàodiàn</span> · Hiệu thuốc thầy Chu · 💰 ${f.gold}元</h3>${sayL(['累了吗？喝补药吧。', 'lèi le ma? hē bǔyào ba', 'Mệt rồi à? Uống thuốc bổ đi.'])}</div></div><div class="fw-shop"><div class="fw-it"><img src="${icon('buyao')._url}"><div><b class="zh">补药</b> <span class="py">bǔyào</span><small>thuốc bổ · +100 体力 (gần đầy thể lực)</small></div><button data-k="med" ${f.gold < 80 ? 'disabled' : ''}>80元</button></div></div><button class="fw-btn alt" data-k="x">谢谢 · Cảm ơn</button>`); say('累了吗？喝补药吧。', 'zhou');
+  }
+  function med() { const f = F(); if (f.gold < 80 || !add('buyao', 1)) return; f.gold -= 80; snd('coin'); see('补药', 'bǔyào', 'thuốc bổ'); H.save(); medShop(); toast('🌿 补药 +1 · chạm 2 lần trên thanh đồ để uống'); }
+  function smithView() {
+    const f = F(), st = have('shitou'), mu = have('mutou'), ok = !f.q.can2 && f.gold >= 400 && st >= 5 && mu >= 5;
+    modal(`<div class="fw-shead"><img src="${BASE}f/zhang.png"><div><h3>⚒️ 铁匠铺 <span class="py">tiějiangpù</span> · Lò rèn lão Trương · 💰 ${f.gold}元</h3>${sayL(['我会做工具！', 'wǒ huì zuò gōngjù', 'Tôi biết làm dụng cụ!'])}</div></div><div class="fw-shop"><div class="fw-it${f.q.can2 ? ' lock' : ''}"><img src="${icon('shuihu')._url}"><div><b class="zh">大水壶</b> <span class="py">dà shuǐhú</span><small>bình tưới lớn · một lần tưới 3 ô · chứa 80 nước</small><div class="ing"><span class="${f.gold >= 400 ? 'ok' : 'no'}">400元</span> + <span class="${st >= 5 ? 'ok' : 'no'}"><b class="zh">石头</b>×5<small>(${st})</small></span> + <span class="${mu >= 5 ? 'ok' : 'no'}"><b class="zh">木头</b>×5<small>(${mu})</small></span></div></div><button data-k="smith" ${ok ? '' : 'disabled'}>${f.q.can2 ? '✅' : '升级'}</button></div></div><p class="py">升级 shēngjí = nâng cấp. 石头 đá và 木头 gỗ có được khi dọn ruộng bằng cuốc chim, rìu.</p><button class="fw-btn alt" data-k="x">再见 · Tạm biệt</button>`); say('我会做工具！', 'zhang');
+  }
+  function smith() { const f = F(); if (f.q.can2 || f.gold < 400 || have('shitou') < 5 || have('mutou') < 5) return; f.gold -= 400; useUp('shitou', 5); useUp('mutou', 5); f.q.can2 = 1; f.can = 80; snd('lvl'); confetti(); say('升级'); see('升级', 'shēngjí', 'nâng cấp'); bar(); H.save(); smithView(); toast('💧 Bình tưới lớn! Mỗi lần tưới thêm 2 ô bên cạnh, chứa 80 nước', 5000); }
   function askEat() { const it = heldIt(); modal(`<h3>吃 <span class="py">chī</span> · Ăn</h3><div class="fw-row"><img class="ic48" src="${icon(it.id)._url}"><div><span class="zh big2">${it.hz}</span> <span class="py">${it.py}</span><div>${esc(it.vi)} · +${it.food} 体力 tǐlì (thể lực)</div></div></div><div class="fw-row"><button class="fw-btn" data-k="eat">吃！ Ăn</button><button class="fw-btn alt" data-k="x">Thôi</button></div>`); }
   function eat() { const f = F(), it = heldIt(); if (!it || !it.food) return modal(''); f.en = Math.min(EN_MAX, f.en + it.food); take(f.sel, 1); snd('pick'); say('好吃'); FLOATS.push({ t: '好吃！ hǎochī', s: 'ngon quá!', x: P.x, y: P.y - 1.4, life: 2 }); see('好吃', 'hǎochī', 'ngon'); H.save(); modal(''); }
   function ship() { snd('coin'); const f = F(), h = held(), it = IT[h.id]; const b = f.bin.find(x => x.id === h.id); if (b) b.n += h.n; else f.bin.push({ id: h.id, n: h.n }); f.inv[f.sel] = null; bar(); toast(`📦 ${it.hz} ×${h.n} vào thùng · tiền về khi bạn đi ngủ`); say(it.hz); burst(11.5, 6.3, ['#ffd23f', '#fff'], 8, { g: 60 }); dProg('ship'); H.save(); }
@@ -1112,7 +1139,7 @@ window.Farm = (() => {
     g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z); g.imageSmoothingEnabled = false;
     g.drawImage(m.cache, 0, 0);
     if (m.id === 'out') {
-      drawSoil(g, m); drawGroundFx(g, now);
+      drawCoop(g); drawSoil(g, m); drawGroundFx(g, now);
       const w = Math.sin(now / 300) * 1; if (FISH) { const bx = FISH.tx * TS + 8, by = FISH.ty * TS + 9 + (FISH.ph === 'bite' ? Math.sin(now / 40) * 2 : w); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = .5; g.beginPath(); g.moveTo(P.x * TS + (P.dir === 'l' ? -8 : 8), P.y * TS - 18); g.lineTo(bx, by); g.stroke(); g.fillStyle = '#fff'; g.fillRect(bx - 1.5, by - 1.5, 3, 3); g.fillStyle = '#e53935'; g.fillRect(bx - 1.5, by - 1.5, 3, 1.5); }
       for (const k in f.fg) { const [x, y] = k.split(',').map(Number), ic = icon(f.fg[k]); g.drawImage(ic, x * TS + 2, y * TS + 2 + Math.sin(now / 400 + x) * 1, 12, 12); if (Math.floor(now / 300 + x) % 6 === 0) { g.fillStyle = '#fff'; g.fillRect(x * TS + 12, y * TS + 2, 2, 2); } }
     }
@@ -1162,14 +1189,127 @@ window.Farm = (() => {
   }
   const questFor = k => { const f = F(); if (!f.q.arrived) return false; if (storyFor(k)) return true; if (!f.met[k]) return true; if (k === 'chen' && f.day >= 2 && !f.q.rod) return true; const r = f.req; return !!(r && r.acc && !r.done && r.k === k); };
 
+  /* ================= nấu ăn · gà · điện thoại · thị trấn ================= */
+  // công thức: [món, chữ, pinyin, nghĩa, nguyên liệu [[id|@fish, số]], thể lực, giá bán, mở khi (f.q), hình, màu]
+  const RCP = [
+    ['luobotang', '萝卜汤', 'luóbo tāng', 'canh củ cải', [['luobo', 2]], 60, 95, 0, 'bowl', '#f1e7c9'],
+    ['mogutang', '蘑菇汤', 'mógu tāng', 'canh nấm', [['mogu', 2]], 60, 110, 0, 'bowl', '#b9764a'],
+    ['jidantang', '鸡蛋汤', 'jīdàn tāng', 'canh trứng', [['jidan', 1], ['yecai', 1]], 50, 75, 0, 'bowl', '#ffd76a'],
+    ['tudousi', '土豆丝', 'tǔdòu sī', 'khoai tây sợi xào', [['tudou', 2]], 70, 200, 0, 'plate', '#f0c75e'],
+    ['chaobaicai', '炒白菜', 'chǎo báicài', 'cải thảo xào', [['baicai', 2]], 70, 175, 0, 'plate', '#9fd06a'],
+    ['xhscd', '西红柿炒鸡蛋', 'xīhóngshì chǎo jīdàn', 'cà chua xào trứng', [['xihongshi', 1], ['jidan', 2]], 80, 180, 0, 'plate', '#ef6b3a'],
+    ['kaohongshu', '烤红薯', 'kǎo hóngshǔ', 'khoai lang nướng', [['hongshu', 1]], 55, 130, 0, 'plate', '#c2185b'],
+    ['yutang', '鱼汤', 'yú tāng', 'canh cá', [['@fish', 2]], 70, 150, 0, 'bowl', '#e9eef2'],
+    ['jiaozi', '饺子', 'jiǎozi', 'sủi cảo', [['mianfen', 1], ['baicai', 1], ['jidan', 1]], 100, 240, 'cook2', 'dump', '#fbf4e4'],
+    ['miantiao', '面条儿', 'miàntiáor', 'mì sợi', [['mianfen', 1], ['jidan', 1]], 80, 110, 'cook2', 'bowl', '#f6dd8f'],
+    ['mifan', '米饭', 'mǐfàn', 'cơm', [['dami', 1]], 45, 35, 'bus', 'bowl', '#ffffff'],
+    ['danchaofan', '蛋炒饭', 'dàn chǎofàn', 'cơm rang trứng', [['dami', 1], ['jidan', 1]], 90, 95, 'bus', 'plate', '#ffe08a'],
+    ['caomeinn', '草莓牛奶', 'cǎoméi niúnǎi', 'sữa dâu', [['caomei', 1], ['niunai', 1]], 60, 230, 'bus', 'milk', '#ffb3c7']
+  ];
+  const UNL = { cook2: 'Chương 5 · Hôm nay ngày mấy?', bus: 'Chương 6 · lên thị trấn mua 大米, 牛奶' };
+  const ingN = id => id === '@fish' ? ['鱼', 'yú', 'cá (loại nào cũng được)'] : [IT[id].hz, IT[id].py, IT[id].vi];
+  function have(id) { const f = F(); return f.inv.reduce((s, x) => s + (x && (id === '@fish' ? IT[x.id].fish : x.id === id) ? x.n : 0), 0); }
+  function useUp(id, n) { const f = F(); for (let i = 0; i < f.inv.length && n > 0; i++) { const x = f.inv[i]; if (!x || !(id === '@fish' ? IT[x.id].fish : x.id === id)) continue; const t = Math.min(n, x.n); take(i, t); n -= t; } }
+  const roomFor = id => { const f = F(); return !!f.inv.find(x => x && x.id === id) || f.inv.some(x => !x); };
+  const rcpOpen = r => !r[7] || !!F().q[r[7]];
+  function cookView() {
+    const f = F();
+    const rows = RCP.map((r, i) => {
+      const it = IT[r[0]], open = rcpOpen(r), ok = open && r[4].every(([id, n]) => have(id) >= n);
+      const ing = r[4].map(([id, n]) => { const g = ingN(id), h = have(id); return `<span class="${h >= n ? 'ok' : 'no'}"><b class="zh">${g[0]}</b>×${n}<small>(${h})</small></span>`; }).join(' + ');
+      return `<div class="fw-it${open ? '' : ' lock'}"><img src="${icon(it.id)._url}"><div><b class="zh">${r[1]}</b> <span class="py">${r[2]}</span><small class="rv" data-k="rv"><em>👁 nghĩa?</em><span>${esc(r[3])} · +${r[5]} 体力 · bán ${it.sell}元</span></small><div class="ing">${open ? ing : '🔒 ' + esc(UNL[r[7]] || '')}</div></div><button data-k="cook" data-i="${i}" ${ok ? '' : 'disabled'}>做</button></div>`;
+    });
+    modal(`<div class="fw-shead"><div class="ph">🍳</div><div><h3>做菜 <span class="py">zuò cài</span> · Nấu ăn · ⏰ ${clock()}</h3>${sayL(['我会做菜！', 'wǒ huì zuò cài', 'Tôi biết nấu ăn!'])}</div></div><div class="fw-shop">${rows.join('')}</div><p class="py">Mỗi món nấu mất 20 phút. Món ăn hồi nhiều 体力, bán giá cao hơn rau sống, tặng ai cũng thích.</p><button class="fw-btn alt" data-k="x">Xong · 好了</button>`);
+  }
+  function cook(i) {
+    const f = F(), r = RCP[i]; if (!r || !rcpOpen(r) || !r[4].every(([id, n]) => have(id) >= n)) return;
+    if (!roomFor(r[0])) return toast('🎒 Túi đầy! Bỏ bớt vào thùng bán 📦');
+    r[4].forEach(([id, n]) => useUp(id, n)); add(r[0], 1); f.t = Math.min(f.t + 20, DAYEND - 30);
+    f.q.cooked = (f.q.cooked || 0) + 1; snd('pick'); setTimeout(() => snd('coin'), 250); say(r[1]); see(r[1], r[2], r[3]); xp(1); dProg('cook');
+    burst(4.5, 2, ['#fff', '#ddd', '#ffd23f'], 10, { up: 60, g: -20, life: 1 });
+    FLOATS.push({ t: '做好了！ zuò hǎo le', s: `${r[1]} · ${r[3]}`, x: P.x, y: P.y - 1.4, life: 2.2 });
+    if (f.q.cooked === 1) setTimeout(() => toast(`🍳 Món đầu tiên! Chạm 2 lần vào món trên thanh đồ để ăn, cầm nó chạm dân làng để tặng, hoặc bỏ thùng 📦 bán ${IT[r[0]].sell}元`, 6500), 600);
+    H.save(); cookView();
+  }
+  /* ---- gà ---- */
+  const HENS = () => 3 + (F().q.hen ? 1 : 0);
+  function henNear(tx, ty) { let best = -1, bd = 1; CRE.forEach((cr, i) => { if (cr.t !== 'hen') return; const d = Math.hypot(cr.x - (tx + .5), cr.y - .4 - (ty + .5)); if (d < bd) { bd = d; best = i; } }); return best; }
+  function feedHen(ci) {
+    const f = F(), cr = CRE[ci]; if (!cr) return; f.hen = f.hen || {}; const hi = CRE.filter(c => c.t === 'hen').indexOf(cr);
+    cr.vx = cr.vy = 0; cr.wt = 2.5; cr.dir = P.x > cr.x ? 1 : -1;
+    if (f.hen[hi] === f.day) { FLOATS.push({ t: '咕咕咕！ gūgūgū', s: 'gà no rồi, mai nhặt trứng nhé', x: cr.x, y: cr.y - 1.2, life: 1.6 }); burst(cr.x, cr.y - .8, ['#ff6b9a', '#ffd1dc'], 4, { up: 40, g: 20, life: .8 }); snd('tap'); return; }
+    f.hen[hi] = f.day; snd('grass'); burst(cr.x, cr.y - .2, ['#ffd23f', '#e0b040', '#fff2a8'], 10, { up: 30, g: 120 }); burst(cr.x, cr.y - .9, ['#ff6b9a'], 3, { up: 50, g: 10, life: .9 });
+    FLOATS.push({ t: '喂鸡 wèi jī', s: 'cho gà ăn', x: cr.x, y: cr.y - 1.2, life: 1.8 }); say('喂鸡'); see('喂鸡', 'wèi jī', 'cho gà ăn'); see('鸡', 'jī', 'con gà');
+    dProg('hen'); xp(1);
+    const fed = CRE.filter(c => c.t === 'hen').filter((c, j) => f.hen[j] === f.day).length;
+    if (!f.q.fed1) { f.q.fed1 = 1; setTimeout(() => toast('🐔 Gà được ăn hôm nay thì sáng mai đẻ 1 quả 鸡蛋 jīdàn (trứng) quanh chuồng. Cho cả đàn ăn nhé!', 6500), 500); }
+    else if (fed === HENS()) toast(`🐔 Cả ${fed} con gà đã no · sáng mai có ${fed} quả 鸡蛋`);
+    H.save();
+  }
+  function layEggs(f, prevDay) {
+    f.hen = f.hen || {}; const n = Array.from({ length: HENS() }, (_, j) => f.hen[j] === prevDay).filter(Boolean).length; if (!n) return 0;
+    const R = rnd(hn('egg' + f.day)), m = MAPS.out; let put = 0;
+    for (let t = 0; t < 80 && put < n; t++) { const x = 12 + Math.floor(R() * 10), y = 5 + Math.floor(R() * 2), k = K(x, y); if (!walk(m, x, y, true) || f.fg[k] || m.int[k]) continue; f.fg[k] = 'jidan'; put++; }
+    return put;
+  }
+  function addHen() { if (CRE.filter(c => c.t === 'hen').length < HENS()) CRE.splice(3, 0, { t: 'hen', x: 18, y: 6, vx: 0, vy: 0, wt: 0, f: 0, dir: -1 }); }
+  /* ---- điện thoại (chương 6) ---- */
+  const tomorrowWx = () => { const d = F().day + 1, r = hn('wx' + d) % 100; return d === 2 ? 'sun' : r < 22 ? 'rain' : r < 40 ? 'cloud' : 'sun'; };
+  function phoneView() {
+    const f = F(), c = (k, t, s) => `<button class="fw-call" data-k="call" data-c="${k}">${NPCS[k] ? `<img src="${BASE}f/${k}.png">` : '<span class="ph">❓</span>'}<div><b>${t}</b><small>${s}</small></div><i>📞</i></button>`;
+    modal(`<h3>📱 手机 <span class="py">shǒujī</span> · Điện thoại</h3>${sayL(['喂，你好！', 'wèi, nǐ hǎo', 'A lô, xin chào!'])}<div class="fw-calls">
+      ${c('pang', '胖婶 · 包子铺', 'Đặt 2 包子 giao tận tay · 60元')}${c('liu', '刘奶奶 · 商店', 'Mua hạt giống không cần ra tiệm')}${c('you', '小邮 · 天气', 'Hỏi thời tiết ngày mai')}${c('mei', '小美', 'Gọi hỏi thăm (❤️ mỗi ngày 1 lần)')}${c('aunt', '135 026 …', 'Số trên mẩu giấy của Tiểu Bưu')}
+      </div><button class="fw-btn alt" data-k="x">挂了 guà le · Cúp máy</button>`);
+  }
+  async function call(k) {
+    const f = F(); modal(''); snd('tap'); const me = (a, b, c) => ln(a, b, c, { me: 1 });
+    if (k === 'pang') {
+      if (f.gold < 60) return dialog('pang', [me('喂，胖婶！我想买包子。', 'wèi, Pàng shěn! wǒ xiǎng mǎi bāozi.', 'A lô, thím Bàn! Cháu muốn mua bánh bao.'), ln('六十块！你的钱不够。', 'liùshí kuài! nǐ de qián bú gòu.', '60 đồng! Tiền của cháu không đủ rồi.')]);
+      if (!roomFor('baozi')) return toast('🎒 Túi đầy!');
+      await dialog('pang', [me('喂，胖婶！我想买包子。', 'wèi, Pàng shěn! wǒ xiǎng mǎi bāozi.', 'A lô, thím Bàn! Cháu muốn mua bánh bao.'), ln('好！你要几个？', 'hǎo! nǐ yào jǐ gè?', 'Được! Cháu lấy mấy cái?'), me('两个！谢谢！', 'liǎng gè! xièxie!', 'Hai cái ạ! Cảm ơn thím!'), ln('小虎马上给你送去！', 'Xiǎo Hǔ mǎshàng gěi nǐ sòng qù!', 'Tiểu Hổ mang tới cho cháu ngay!')]);
+      f.gold -= 60; add('baozi', 2); snd('coin'); pop('baozi', '🎁 '); H.save(); return;
+    }
+    if (k === 'liu') { await dialog('liu', [me('喂，刘奶奶！我想买种子。', 'wèi, Liú nǎinai! wǒ xiǎng mǎi zhǒngzi.', 'A lô, bà Lưu! Cháu muốn mua hạt giống.'), ln('好！你要买什么？', 'hǎo! nǐ yào mǎi shénme?', 'Được! Cháu muốn mua gì?')]); return shop(); }
+    if (k === 'you') {
+      const w = tomorrowWx(), a = { rain: XMAS ? ['明天下雪。', 'míngtiān xià xuě', 'Mai tuyết rơi. Không cần tưới cây đâu!'] : ['明天下雨。', 'míngtiān xià yǔ', 'Mai trời mưa. Không cần tưới cây đâu!'], cloud: ['明天多云。', 'míngtiān duōyún', 'Mai nhiều mây.'], sun: ['明天是晴天。', 'míngtiān shì qíngtiān', 'Mai trời nắng. Nhớ tưới cây nhé!'] }[w];
+      return dialog('you', [me('喂，小邮！明天天气怎么样？', 'wèi, Xiǎo Yóu! míngtiān tiānqì zěnmeyàng?', 'A lô, Tiểu Bưu! Thời tiết ngày mai thế nào?'), ln(a[0], a[1], a[2])]);
+    }
+    if (k === 'mei') {
+      const first = f.mc !== f.day; f.mc = f.day; if (first) fr('mei', 15);
+      const L = [['我在家。你呢？', 'wǒ zài jiā. nǐ ne?', 'Mình ở nhà. Còn bạn?'], ['我姐姐给我打电话了！', 'wǒ jiějie gěi wǒ dǎ diànhuà le!', 'Chị mình vừa gọi điện cho mình!'], ['明天我们一起去钓鱼吧！', 'míngtiān wǒmen yìqǐ qù diàoyú ba!', 'Mai tụi mình cùng đi câu cá nhé!'], ['我很想吃饺子！', 'wǒ hěn xiǎng chī jiǎozi!', 'Mình thèm sủi cảo quá!']][hn('m' + f.day) % 4];
+      return dialog('mei', [me('喂，小美！你好！', 'wèi, Xiǎo Měi! nǐ hǎo!', 'A lô, Tiểu Mỹ! Chào bạn!'), ln('喂？阮明！你好！', 'wèi? Ruǎn Míng! nǐ hǎo!', 'A lô? Nguyễn Minh! Chào bạn!'), ln(L[0], L[1], L[2], { note: first ? '❤️ +15 · gọi điện mỗi ngày cũng làm thân' : '' })]);
+    }
+    if (k === 'aunt') return dialog(null, [me('喂？你好！', 'wèi? nǐ hǎo!', 'A lô? Xin chào!'), ln('对不起，您拨打的号码不完整。', 'duìbuqǐ, nín bōdǎ de hàomǎ bù wánzhěng.', 'Xin lỗi, số máy quý khách vừa gọi không đầy đủ.', { who: '📞 Tổng đài', icon: '📞', note: 'Chỉ có 6 số đầu. Phải tìm ra những số còn lại… (truyện còn tiếp ở các chương sau)' })]);
+  }
+  /* ---- xe buýt lên thị trấn (chương 6) ---- */
+  const TOWN = [['mianfen', 20], ['dami', 15], ['niunai', 25], ['jidan', 30], ['pingguo', 45], ['tang', 20]];
+  function busView() {
+    const f = F(); if (!f.q.bus) return toast('🚌 车站 chēzhàn · bến xe. Xe lên thị trấn mở ở chương 6 (số điện thoại)');
+    if (f.t < 480 || f.t >= 1020) return toast('🚌 Xe chạy 8:00–17:00 · 车站 chēzhàn');
+    modal(`<h3>🚌 车站 <span class="py">chēzhàn</span> · Bến xe</h3>${sayL(['我想去超市。', 'wǒ xiǎng qù chāoshì', 'Tôi muốn đi siêu thị.'])}<p>Vé xe 10元 · đi mất 1 giờ · siêu thị bán 面粉, 大米, 牛奶, 鸡蛋… để nấu ăn.</p><div class="fw-row"><button class="fw-btn" data-k="bus" ${f.gold < 10 ? 'disabled' : ''}>坐车去 · Đi (10元)</button><button class="fw-btn alt" data-k="x">Thôi</button></div>`);
+  }
+  function goTown() { const f = F(); if (f.gold < 10) return; f.gold -= 10; f.t += 60; f.town = 1; snd('coin'); say('坐车去'); see('坐车', 'zuò chē', 'đi xe'); FADE = 1; townView(); }
+  function townView() {
+    const f = F();
+    modal(`<div class="fw-shead"><div class="ph">🏪</div><div><h3>超市 <span class="py">chāoshì</span> · Siêu thị thị trấn · 💰 ${f.gold}元 · ⏰ ${clock()}</h3>${sayL(['欢迎！你想买什么？', 'huānyíng! nǐ xiǎng mǎi shénme', 'Chào mừng! Bạn muốn mua gì?'])}</div></div><div class="fw-shop">${TOWN.map(([id, p]) => { const it = IT[id]; return `<div class="fw-it"><img src="${icon(id)._url}"><div><b class="zh">${it.hz}</b> <span class="py">${it.py}</span><small class="rv" data-k="rv"><em>👁 nghĩa?</em><span>${esc(it.vi)}</span></small></div><button data-k="tbuy" data-id="${id}" data-n="1" ${f.gold < p ? 'disabled' : ''}>${p}元</button><button data-k="tbuy" data-id="${id}" data-n="5" ${f.gold < p * 5 ? 'disabled' : ''}>×5</button></div>`; }).join('')}</div>
+      <p><b>Về làng:</b></p><div class="fw-row"><button class="fw-btn" data-k="home2" data-v="bus">🚌 坐车 · xe buýt (miễn phí, 1 giờ)</button><button class="fw-btn alt" data-k="home2" data-v="taxi" ${f.gold < 40 ? 'disabled' : ''}>🚕 出租车 · taxi (40元, 20 phút)</button></div>`);
+  }
+  function tbuy(id, n) { const f = F(), p = (TOWN.find(x => x[0] === id) || [])[1]; if (!p || f.gold < p * n || !add(id, n)) return; f.gold -= p * n; snd('coin'); say(`我想买${IT[id].hz}`); see('我想买', 'wǒ xiǎng mǎi', 'tôi muốn mua'); H.save(); townView(); }
+  function backHome(v) {
+    const f = F(); if (v === 'taxi') { if (f.gold < 40) return; f.gold -= 40; f.t += 20; say('坐出租车'); see('出租车', 'chūzūchē', 'taxi'); } else { f.t += 60; say('坐车'); }
+    f.town = 0; modal(''); FADE = 1; P.m = 'out'; P.x = 58.5; P.y = 6.7; P.path = null; snd('open'); H.save();
+    toast(v === 'taxi' ? '🚕 出租车 chūzūchē · về tới làng' : '🚌 Về tới bến xe làng'); }
+
+  RCP.forEach(r => { if (!IT[r[0]]) def(r[0], r[1], r[2], r[3], { dish: 1, food: r[5], sell: r[6], shape: r[8], col: r[9] }); });
+
   /* ================= việc hôm nay ================= */
   const DTK = {
     talk: [n => `🗣️ Nói chuyện với ${n} người · 说话 shuōhuà`, 3], forage: [n => `✨ Nhặt ${n} đồ quanh làng (hoa, nấm, quả…)`, 2],
     clear: [n => `🪓 Dọn ${n} cỏ/đá/cành trên ruộng`, 5], ship: [n => `📦 Bỏ ${n} món vào thùng bán (cạnh nhà)`, 1],
     gift: [n => `🎁 Tặng quà cho ${n} người (cầm đồ rồi chạm họ)`, 1], fish: [n => `🎣 Câu ${n} con 鱼 yú ở sông`, 1],
-    water: [n => `💧 Tưới cây ${n} lần · 水 shuǐ`, 3], word: [n => `👆 Chạm ${n} chữ Hán (trong hội thoại) để nghe nghĩa`, 5], harvest: [n => `🧺 Thu hoạch ${n} cây chín`, 1]
+    water: [n => `💧 Tưới cây ${n} lần · 水 shuǐ`, 3], hen: [n => `🐔 Cho ${n} con gà ăn (chạm gà cạnh nhà) · 喂鸡 wèi jī`, 3], cook: [n => `🍳 Nấu ${n} món ở bếp trong nhà · 做菜 zuò cài`, 1], word: [n => `👆 Chạm ${n} chữ Hán (trong hội thoại) để nghe nghĩa`, 5], harvest: [n => `🧺 Thu hoạch ${n} cây chín`, 1]
   };
-  function DT() { const f = F(); if (!f.dt || f.dt.d !== f.day) { const pool = ['talk', 'forage', 'clear', 'word', 'ship', 'gift']; if (f.q.rod) pool.push('fish', 'fish'); if (Object.keys(f.crop).length) pool.push('water'); if (Object.values(f.crop).some(c => cropStage(c) === 4)) pool.push('harvest', 'harvest');
+  function DT() { const f = F(); if (!f.dt || f.dt.d !== f.day) { const pool = ['talk', 'forage', 'clear', 'word', 'ship', 'gift', 'hen', 'hen']; if (f.q.cooked || f.day >= 5) pool.push('cook'); if (f.q.rod) pool.push('fish', 'fish'); if (Object.keys(f.crop).length) pool.push('water'); if (Object.values(f.crop).some(c => cropStage(c) === 4)) pool.push('harvest', 'harvest');
       const R = rnd(hn('dt' + f.day)), L = []; while (L.length < 3) { const k = pool[Math.floor(R() * pool.length)]; if (!L.some(t => t.k === k)) L.push({ k, n: DTK[k][1], c: 0 }); } f.dt = { d: f.day, L, all: 0 }; } return f.dt; }
   function dProg(k, n) { const f = F(); if (!f.q.arrived) return; const d = DT(), t = d.L.find(t => t.k === k); if (!t || t.c >= t.n) return; t.c = Math.min(t.n, t.c + (n || 1));
     if (t.c >= t.n) { f.gold += 25; xp(2); snd('coin'); toast(`✅ Xong việc: ${DTK[k][0](t.n)} · +25元`, 3500); FLOATS.push({ t: '+25元', s: 'xong việc', x: P.x, y: P.y - 1.6, life: 1.6 });
@@ -1179,7 +1319,7 @@ window.Farm = (() => {
   function dtLine() { const d = DT(), dn = d.L.filter(t => t.c >= t.n).length, nx = d.L.find(t => t.c < t.n); return nx ? `📋 Việc hôm nay ${dn}/3 · ${DTK[nx.k][0](nx.n).replace(/ · .*$/, '').replace(/ \(.*?\)/, '')} (${nx.c}/${nx.n})` : '📋 Xong 3/3 việc hôm nay 🎉 · chạm xem gợi ý'; }
   function dtView() { const f = F(), d = DT();
     modal(`<h3>📋 Việc hôm nay · 今天 jīntiān</h3><div class="fw-list">${d.L.map(t => `<div>${t.c >= t.n ? '✅' : '⬜'} ${DTK[t.k][0](t.n)} <small>${t.c}/${t.n} · +25元</small></div>`).join('')}</div><p>Xong cả 3: thưởng thêm <b>+60元</b>. Sáng mai có 3 việc mới.</p>
-      <p><b>Còn muốn chơi thêm?</b></p><div class="fw-list"><div>🌱 Cây chỉ lớn qua đêm: tưới xong thì đi làm việc khác</div>${f.q.rod ? '<div>🎣 Câu cá ở sông phía đông (cầm cần, chạm mặt nước)</div>' : '<div>🎣 Sáng mai chú Trần ở bờ sông tặng cần câu</div>'}<div>🎁 Tặng quà để thân với dân làng (❤️ tăng, có quà đáp lễ)</div><div>📌 Bảng tin cạnh nhà ông Vương có việc nhờ, trả tiền cao</div><div>🏫 18:00–21:00 lớp cô Lý mở</div><div>🛏️ Hết việc? Về nhà ngủ lúc nào cũng được, sang ngày mới ngay</div></div>
+      <p><b>Còn muốn chơi thêm?</b></p><div class="fw-list"><div>🌱 Cây chỉ lớn qua đêm: tưới xong thì đi làm việc khác</div>${f.q.rod ? '<div>🎣 Câu cá ở sông phía đông (cầm cần, chạm mặt nước)</div>' : '<div>🎣 Sáng mai chú Trần ở bờ sông tặng cần câu</div>'}<div>🎁 Tặng quà để thân với dân làng (❤️ tăng, có quà đáp lễ)</div><div>🐔 Cho gà cạnh nhà ăn mỗi ngày → sáng mai nhặt 鸡蛋 trứng</div><div>🍳 Nấu ăn ở bếp trong nhà: món ăn bán giá cao, hồi nhiều thể lực, tặng ai cũng thích</div>${f.q.phone ? '<div>📱 Gọi điện: đặt bánh bao, mua hạt, hỏi thời tiết mai</div>' : ''}${f.q.bus ? '<div>🚌 Đi xe lên thị trấn mua 大米, 牛奶 để nấu món mới</div>' : ''}<div>⚒️ Gom 5 石头 + 5 木头 + 400元 → lò rèn lão Trương làm bình tưới lớn (tưới 3 ô một lần)</div><div>📌 Bảng tin cạnh nhà ông Vương có việc nhờ, trả tiền cao</div><div>🏫 18:00–21:00 lớp cô Lý mở</div><div>🛏️ Hết việc? Về nhà ngủ lúc nào cũng được, sang ngày mới ngay</div></div>
       <button class="fw-btn" data-k="x">Đi làm thôi ▸</button>`); }
 
   /* ================= sinh động ================= */
@@ -1230,6 +1370,15 @@ window.Farm = (() => {
       for (let i = 0; i < n; i++) BIRDS.push({ x: L ? -30 - i * 26 * Z / 3 : cv.width + 30 + i * 26 * Z / 3, y: y0 + (i % 2) * 14 * Z / 3 + i * 4, vx: L ? sp : -sp, ph: Math.random() * 6 });
       if (Math.random() < .6) snd('bird'); } }
     for (let i = BIRDS.length - 1; i >= 0; i--) { const b = BIRDS[i]; b.x += b.vx * dt; b.y += Math.sin(now / 400 + b.ph) * dt * 6; if (!cv || b.x < -400 || b.x > cv.width + 400) BIRDS.splice(i, 1); }
+  }
+  function drawCoop(g) { // bãi rơm cho gà (chuồng 鸡窝) để gà trắng không lẫn vào tuyết
+    const x0 = 12.6 * TS, x1 = 21.4 * TS, y0 = 5 * TS + 3, y1 = 7 * TS - 1;
+    g.fillStyle = '#c9a24c'; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.fillStyle = '#e2c271';
+    for (let y = y0 + 2; y < y1; y += 4) for (let x = x0 + ((y / 4) % 2 ? 2 : 0); x < x1; x += 7) g.fillRect(x, y, 3, 1);
+    g.fillStyle = '#a8803a'; for (let y = y0 + 4; y < y1; y += 6) for (let x = x0 + ((y / 6) % 2 ? 5 : 1); x < x1; x += 9) g.fillRect(x, y, 2, 1);
+    g.fillStyle = '#7a4a22'; g.fillRect(x0, y0 - 1, x1 - x0, 2); g.fillRect(x0, y1 - 2, x1 - x0, 2);
+    for (let x = x0; x <= x1 - 2; x += TS) { g.fillStyle = '#5e3818'; g.fillRect(x, y0 - 5, 2, 7); g.fillRect(x, y1 - 6, 2, 7); }
+    g.fillStyle = '#8d5a2b'; g.fillRect(x1 - 22, y0 + 1, 18, 10); g.fillStyle = '#b5783c'; g.fillRect(x1 - 24, y0 - 2, 22, 4); g.fillStyle = '#3b220f'; g.fillRect(x1 - 16, y0 + 5, 6, 6);
   }
   function drawGroundFx(g, now) { // sau khi vẽ nền: dấu chân + nước lấp lánh
     STEPS.forEach(s => { g.fillStyle = `rgba(150,160,190,${.55 * (1 - s.t / 8)})`; if (s.v) g.fillRect(s.x * TS - 1, s.y * TS - 1, 2, 3); else g.fillRect(s.x * TS - 1.5, s.y * TS - 1, 3, 2); });
@@ -1329,6 +1478,7 @@ window.Farm = (() => {
       hudS = s; const c = el.querySelector('.fw-clock');
       c.innerHTML = `<div class="d"><span class="zh">${SEASONS[se.i][0]}</span> ${se.n} · <span class="zh">周${WD[se.wd][0] === '日' ? '日' : WD[se.wd][0]}</span> <small>${WD[se.wd][1]}</small></div><div class="t">${wx} ${clock()}</div><div class="g">💰 ${f.gold}<small>元</small></div>`;
       const e = el.querySelector('.fw-en'), p = f.en / EN_MAX; e.querySelector('i').style.height = Math.max(0, p * 100) + '%'; e.classList.toggle('low', p < .25);
+      { const pe = el.querySelector('.fw-ph'); if (pe) pe.hidden = !F().q.phone; }
       { const de = el.querySelector('.fw-dt'); if (de) { const on = !!F().q.arrived, t2 = on ? dtLine() : ''; de.hidden = !on; if (de._s !== t2) { de._s = t2; de.textContent = t2; } } }
       const q = objectives(), qe = el.querySelector('.fw-q2'); const qs = q.join('<br>'); if (qe._s !== qs) { qe._s = qs; qe.querySelector('span').innerHTML = q.slice(0, el._qOpen ? 4 : 1).join('<br>'); }
     }
@@ -1419,6 +1569,10 @@ window.Farm = (() => {
 #farm .fw-it img{width:32px;height:32px;image-rendering:pixelated}#farm .fw-it div{flex:1;font-size:14px}#farm .fw-it b.zh{font-size:18px}#farm .fw-it small{display:block;color:#7a6440;font-size:12px}
 #farm .fw-it button{min-height:40px;border:0;border-radius:10px;padding:0 9px;font-weight:800;background:#ffd34d;color:#5a3b00}
 #farm .fw-it button:disabled{background:#e9e3d2;color:#9a8f72}
+#farm .fw-it.lock{opacity:.6}#farm .fw-it .ing{font-size:12.5px;margin-top:2px;display:flex;flex-wrap:wrap;gap:3px 6px}#farm .fw-it .ing span{white-space:nowrap}#farm .fw-it .ing .ok{color:#2e7d32}#farm .fw-it .ing .no{color:#b23b2b}#farm .fw-it .ing small{display:inline;font-size:11px;color:inherit;opacity:.8}
+#farm .fw-shead .ph{width:56px;height:56px;flex:none;display:grid;place-items:center;font-size:34px;border:3px solid #7a4a22;border-radius:6px;background:#f3d9a4}
+#farm .fw-x[hidden]{display:none}#farm .fw-calls{display:flex;flex-direction:column;gap:6px;margin:8px 0}#farm .fw-call{display:flex;align-items:center;gap:10px;text-align:left;background:#fffaf0;border:2px solid #e6d7aa;border-radius:10px;padding:6px 10px;min-height:52px;font:inherit;color:inherit}
+#farm .fw-call img,#farm .fw-call .ph{width:40px;height:40px;image-rendering:pixelated;border-radius:6px;background:#f3d9a4;display:grid;place-items:center;font-size:22px;flex:none}#farm .fw-call div{flex:1}#farm .fw-call b{display:block;font-size:15px}#farm .fw-call small{color:#7a6440;font-size:12px}#farm .fw-call i{font-style:normal;font-size:22px}
 #farm .fw-list{display:grid;gap:4px;max-height:34vh;overflow:auto}#farm .fw-list div{display:flex;align-items:center;gap:6px;background:#fffaf0;border-radius:8px;padding:3px 8px}#farm .fw-list img{width:24px;height:24px;image-rendering:pixelated}#farm .fw-list b,#farm .fw-list small{margin-left:auto}
 #farm .fw-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:46vh;overflow:auto}
 #farm .fw-chips button{border:2px solid #e6d7aa;background:#fffaf0;border-radius:10px;padding:4px 9px;text-align:center;min-height:44px}
@@ -1504,6 +1658,15 @@ body.gameonly{background:#1e3d1f}
     if (k === 'dpg') return diary(+b.dataset.i);
     if (k === 'buy') return buy(b.dataset.id, +b.dataset.n || 1);
     if (k === 'bun') return bun();
+    if (k === 'flour') return flour();
+    if (k === 'med') return med();
+    if (k === 'smith') return smith();
+    if (k === 'cook') return cook(+b.dataset.i);
+    if (k === 'phone') return modalOpen || DLG || LOCK ? null : phoneView();
+    if (k === 'call') return call(b.dataset.c);
+    if (k === 'bus') return goTown();
+    if (k === 'tbuy') return tbuy(b.dataset.id, +b.dataset.n || 1);
+    if (k === 'home2') return backHome(b.dataset.v);
     if (k === 'acc') { const f = F(); f.req.acc = 1; f.req.d = f.day; H.save(); snd('ok'); say('接受'); see('接受', 'jiēshòu', 'nhận, chấp nhận'); return board(); }
     if (k === 'eat') return eat();
     if (k === 'sleep') return endDay(false);
@@ -1543,7 +1706,7 @@ body.gameonly{background:#1e3d1f}
     if (!el) {
       el = document.createElement('div'); el.id = 'farm';
       el.innerHTML = `<canvas></canvas><div class="fw-tl"><button class="fw-q2" data-k="quest">📜 <span></span></button><button class="fw-dt" data-k="dtv" hidden></button></div>
-        <div class="fw-tr"><div class="fw-clock"></div><div class="fw-btns"><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="mus" aria-label="Nhạc">🎵</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div></div>
+        <div class="fw-tr"><div class="fw-clock"></div><div class="fw-btns"><button class="fw-x fw-ph" data-k="phone" aria-label="Điện thoại" hidden>📱</button><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="mus" aria-label="Nhạc">🎵</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div></div>
         <div class="fw-name"></div><div class="fw-bar"></div><div class="fw-en"><b>体力</b><i></i></div><div class="fw-joy" hidden><i></i></div>
         <div class="fw-toast"></div><div class="fw-tip" hidden></div><div class="fw-dlg" hidden></div><div class="fw-m" hidden></div>
         <div class="fw-rot" hidden><div class="ph">📱</div><b>Xoay ngang điện thoại để chơi</b><button class="fw-btn alt" style="width:auto" data-k="rotok">Vẫn chơi màn dọc</button></div>`;
@@ -1588,6 +1751,6 @@ body.gameonly{background:#1e3d1f}
   }
   return {
     open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _juice: () => ({ smoke: SMOKE.length, s0: SMOKE[0], bubs: BUBS.length, birds: BIRDS.length, steps: STEPS.length, cam: [camX, camY] }), _maps: MAPS, _fish: () => FISH, _sc: () => SCs(), _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, idx: VB.idx && Object.keys(VB.idx.k).length, bins: Object.keys(VB.bins), dec: VB.dec.size, lat: VB.lat }), _talk: k => talk(k),
-    _next: () => dlgNext(), _ch: i => dlgChoice(i), _plan: (x, y) => { const p = plan(x, y); return p && (p.walk ? 'walk' : 'act'); }, _skip: () => { if (CUT) cutEnd(); }
+    _next: () => dlgNext(), _ch: i => dlgChoice(i), _plan: (x, y) => { const p = plan(x, y); return p && (p.walk ? 'walk' : 'act'); }, _skip: () => { if (CUT) cutEnd(); }, _cre: CRE, _feed: i => feedHen(i), _cookV: () => cookView(), _cook: i => cook(i), _phone: () => phoneView(), _call: k => call(k), _bus: () => busView(), _town: () => goTown(), _home2: v => backHome(v), _day: () => newDay(false), _fin: t => finishCh(t), _add: (id, n) => add(id, n)
   };
 })();
