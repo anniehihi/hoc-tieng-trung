@@ -674,7 +674,7 @@ window.Farm = (() => {
       p(150, h - 100, 300, 12, '#5b3a22'); p(165, h - 88, 8, 88, '#4a2f1a'); p(430, h - 88, 8, 88, '#4a2f1a');
       const bx = 250, by = h - 134; x.globalAlpha = .2 + Math.sin(t * 3) * .04; x.fillStyle = '#ffe9a8'; x.beginPath(); x.arc(bx + 50, by + 20, 90, 0, 7); x.fill(); x.globalAlpha = 1;
       p(bx, by, 100, 34, '#7a2a1e'); p(bx + 48, by, 4, 34, '#4a160f'); p(bx + 4, by + 3, 42, 28, '#f3e7c8'); p(bx + 54, by + 3, 42, 28, '#f3e7c8');
-      x.fillStyle = '#3a2a1a'; x.font = '6px serif'; ['我叫阿花', '青山村', '我很想'].forEach((s, i) => x.fillText(s, bx + 8, by + 11 + i * 8)); ['春天', '萝卜', '朋友'].forEach((s, i) => x.fillText(s, bx + 58, by + 11 + i * 8));
+      x.fillStyle = '#3a2a1a'; const dl = (L, x0) => L.forEach((s, i) => { x.font = '5.5px serif'; x.fillText(s, x0, by + 9 + i * 9); x.font = '3px sans-serif'; x.fillText(PYX(s), x0, by + 12.5 + i * 9); }); dl(['我叫阿花', '青山村', '我很想'], bx + 6); dl(['春天', '萝卜', '朋友'], bx + 56);
       p(400, h - 118, 14, 18, '#e9e2d0'); for (let i = 0; i < 3; i++) { x.globalAlpha = .3; x.fillStyle = '#fff'; x.beginPath(); x.arc(407 + Math.sin(t * 2 + i) * 3, h - 126 - ((t * 12 + i * 8) % 24), 3, 0, 7); x.fill(); x.globalAlpha = 1; }
       x.fillStyle = '#11101a'; x.beginPath(); x.arc(205, h - 150, 17, 0, 7); x.fill(); p(183, h - 135, 44, 70, '#11101a'); p(175, h - 70, 60, 70, '#1d1a28');
     } else {
@@ -1289,15 +1289,16 @@ window.Farm = (() => {
     if (e.xtree) { const cx = e.x * TS + (e.small ? 12 : 16), cy = e.y * TS + (e.small ? 6 : 4), sc = e.small ? .75 : 1; [[-8, 14], [6, 12], [-3, 20], [8, 22], [-10, 24], [1, 7], [4, 17], [-6, 9]].forEach(([dx, dy], i) => { c.fillStyle = ['#ff3b30', '#ffd23f', '#34c3ff', '#ff9ec7'][(i + Math.floor(now / 400)) % 4]; c.fillRect(cx + dx * sc, cy + dy * sc, 2, 2); }); c.fillStyle = '#ffd23f'; c.fillRect(cx - 2, cy - 4, 4, 4); c.fillRect(cx - 1, cy - 6, 2, 8); c.fillRect(cx - 3, cy - 3, 6, 2); if (!e.small) { c.fillStyle = '#d62828'; c.fillRect(cx - 14, cy + 25, 7, 6); c.fillStyle = '#ffd23f'; c.fillRect(cx - 11, cy + 25, 1, 6); c.fillStyle = '#2e7dd1'; c.fillRect(cx + 8, cy + 26, 6, 5); } }
     if (e.chest) { const X = e.x * TS, Y = e.y * TS; c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(X + 1, Y + 13, 14, 3); c.fillStyle = '#7a4a22'; c.fillRect(X + 1, Y + 4, 14, 10); c.fillStyle = '#a0683a'; c.fillRect(X + 1, Y + 2, 14, 4); c.fillStyle = '#5a3414'; c.fillRect(X + 1, Y + 6, 14, 1); c.fillRect(X + 4, Y + 2, 1, 12); c.fillRect(X + 11, Y + 2, 1, 12); c.fillStyle = '#ffd23f'; c.fillRect(X + 7, Y + 6, 2, 3); }
     if (e.torch) { const X = e.x * TS + 8, Y = e.y * TS + 6, fl = Math.sin(now / 90 + e.x * 3); c.fillStyle = '#4a2c14'; c.fillRect(X - 1, Y + 2, 2, 7); c.fillStyle = '#7a4a22'; c.fillRect(X - 2, Y + 1, 4, 2); c.fillStyle = '#ff7a1a'; c.fillRect(X - 2, Y - 3 + fl * .4, 4, 4); c.fillStyle = '#ffd23f'; c.fillRect(X - 1, Y - 2 + fl * .4, 2, 3); }
-    if (e.ins) { const X = e.x * TS, Y = e.y * TS, got = (F().ins || {})[e.ins]; c.fillStyle = '#6f6b66'; c.fillRect(X + 2, Y + 1, 12, 14); c.fillStyle = '#918c85'; c.fillRect(X + 2, Y + 1, 12, 1); c.fillRect(X + 2, Y + 1, 1, 14); c.fillStyle = '#45423e'; c.fillRect(X + 2, Y + 14, 12, 1); c.font = 'bold 10px "Noto Serif SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = got ? '#ffd23f' : '#2b2926'; c.fillText(e.ins, X + 8, Y + 8.5); if (!got && Math.floor(now / 250 + e.x) % 10 === 0) { c.fillStyle = '#fff6c8'; c.fillRect(X + 12, Y + 2, 1, 1); } }
+    if (e.ins) { const X = e.x * TS, Y = e.y * TS, got = (F().ins || {})[e.ins]; c.fillStyle = '#6f6b66'; c.fillRect(X + 2, Y + 1, 12, 14); c.fillStyle = '#918c85'; c.fillRect(X + 2, Y + 1, 12, 1); c.fillRect(X + 2, Y + 1, 1, 14); c.fillStyle = '#45423e'; c.fillRect(X + 2, Y + 14, 12, 1); c.font = 'bold 10px "Noto Serif SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = got ? '#ffd23f' : '#2b2926'; c.fillText(e.ins, X + 8, Y + 8.5); c.font = '5px system-ui'; c.fillStyle = got ? '#ffd23f' : '#e8dccb'; c.fillText(INS[e.ins][0], X + 8, Y + 19); if (!got && Math.floor(now / 250 + e.x) % 10 === 0) { c.fillStyle = '#fff6c8'; c.fillRect(X + 12, Y + 2, 1, 1); } }
     if (e.snowman) { const X = e.x * TS + 8, Y = e.y * TS + 8; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y + 3, 6, 0, 7); c.fill(); c.beginPath(); c.arc(X, Y - 5, 4, 0, 7); c.fill(); c.fillStyle = '#222'; c.fillRect(X - 2, Y - 6, 1, 1); c.fillRect(X + 1, Y - 6, 1, 1); c.fillStyle = '#ff8a1f'; c.fillRect(X, Y - 5, 3, 1); c.fillStyle = '#d62828'; c.fillRect(X - 4, Y - 2, 8, 2); }
   }
   function drawBld(c, e) {
     const b = e.b; c.drawImage(A.house, b.sx * TS, b.sy * TS, b.w * TS, b.h * TS, b.x * TS, b.y * TS, b.w * TS, b.h * TS);
     if (XMAS) { c.fillStyle = '#f4f8ff'; const y0 = b.y * TS + 2; for (let i = 2; i < b.w * TS - 2; i += 1) { const h = 3 + ((i * 7) % 5 === 0 ? 2 : 0) + Math.round(Math.sin(i * .7) * .8); c.fillRect(b.x * TS + i, y0 + (i < 5 || i > b.w * TS - 6 ? 2 : 0), 1, h); } }
     // biển hiệu chữ Hán
-    const cx = (b.x + b.dx + .5) * TS, cy = (b.y + b.h - 1) * TS - 3; c.font = '7px "Noto Serif SC",serif'; const w = c.measureText(b.nm[0]).width + 6;
-    c.fillStyle = '#5a341a'; c.fillRect(Math.round(cx - w / 2) - 1, cy - 7, Math.round(w) + 2, 10); c.fillStyle = '#f6e3b4'; c.fillRect(Math.round(cx - w / 2), cy - 6, Math.round(w), 8); c.fillStyle = '#7a1f1f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.nm[0], cx, cy - 1.5);
+    const cx = (b.x + b.dx + .5) * TS, cy = (b.y + b.h - 1) * TS - 3; c.font = '7px "Noto Serif SC",serif'; const w1 = c.measureText(b.nm[0]).width; c.font = '5px system-ui'; const w = Math.max(w1, c.measureText(b.nm[1]).width) + 6;
+    c.fillStyle = '#5a341a'; c.fillRect(Math.round(cx - w / 2) - 1, cy - 11, Math.round(w) + 2, 15); c.fillStyle = '#f6e3b4'; c.fillRect(Math.round(cx - w / 2), cy - 10, Math.round(w), 13); c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#7a1f1f'; c.font = '7px "Noto Serif SC",serif'; c.fillText(b.nm[0], cx, cy - 6); c.fillStyle = '#6b4a2a'; c.font = '5px system-ui'; c.fillText(b.nm[1], cx, cy);
   }
   function drawSoil(c, m) {
     const f = F();
@@ -1342,7 +1343,7 @@ window.Farm = (() => {
     if (MARK) { g.strokeStyle = MARK.ok ? 'rgba(255,240,120,' + MARK.t + ')' : 'rgba(255,80,60,' + MARK.t + ')'; g.lineWidth = 1; g.strokeRect(MARK.x * TS + .5, MARK.y * TS + .5, TS - 1, TS - 1); }
     FX.forEach(p => { if (p.icon) g.drawImage(icon(p.icon), p.x - 6, p.y - 6, 12, 12); else { g.globalAlpha = Math.max(0, 1 - p.t / p.life); g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s); g.globalAlpha = 1; } });
     if (FISH && FISH.ph === 'bite') { g.fillStyle = '#fff'; g.fillRect(P.x * TS - 4, P.y * TS - 34, 8, 11); g.fillStyle = '#e53935'; g.fillRect(P.x * TS - 1, P.y * TS - 32, 2, 5); g.fillRect(P.x * TS - 1, P.y * TS - 26, 2, 2); }
-    FLOATS.forEach(fl => { const a = Math.min(1, fl.life * 1.5); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = 'bold 8px "Noto Serif SC",system-ui'; g.lineWidth = 2.5; g.strokeStyle = '#3a2410'; g.strokeText(fl.t, fl.x * TS, fl.y * TS); g.fillStyle = '#fff6c8'; g.fillText(fl.t, fl.x * TS, fl.y * TS); if (fl.s) { g.font = '6px system-ui'; g.strokeText(fl.s, fl.x * TS, fl.y * TS + 8); g.fillStyle = '#fff'; g.fillText(fl.s, fl.x * TS, fl.y * TS + 8); } g.globalAlpha = 1; });
+    FLOATS.forEach(fl => { const a = Math.min(1, fl.life * 1.5); if (!fl.p1) { fl.p1 = 1; fl.t = pyStr(fl.t); if (fl.s) fl.s = pyStr(fl.s); } g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = 'bold 8px "Noto Serif SC",system-ui'; g.lineWidth = 2.5; g.strokeStyle = '#3a2410'; g.strokeText(fl.t, fl.x * TS, fl.y * TS); g.fillStyle = '#fff6c8'; g.fillText(fl.t, fl.x * TS, fl.y * TS); if (fl.s) { g.font = '6px system-ui'; g.strokeText(fl.s, fl.x * TS, fl.y * TS + 8); g.fillStyle = '#fff'; g.fillText(fl.s, fl.x * TS, fl.y * TS + 8); } g.globalAlpha = 1; });
     if (m.id === 'out') drawSkyFx(g, now);
     // trời
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1720,6 +1721,101 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
   const SEEDP = s => perk('liu') ? Math.round(s.price * .8) : s.price, BUNP = () => perk('pang') ? 15 : 30, MEDP = () => perk('zhou') ? 40 : 80, se2wd = () => season().wd;
   function sprRow() { const f = F(), c = SPRC(), st = have('shitou'), mu = have('mutou'), ok = f.gold >= c && st >= 5 && mu >= 3; return `<div class="fw-it"><img src="${icon('sasui')._url}"><div><b class="zh">洒水器</b> <span class="py">sǎshuǐqì</span><small>bình phun nước · đặt trên ruộng, sáng nào cũng tự tưới 8 ô quanh nó</small><div class="ing"><span class="${f.gold >= c ? 'ok' : 'no'}">${c}元</span> + <span class="${st >= 5 ? 'ok' : 'no'}"><b class="zh">石头</b>×5<small>(${st})</small></span> + <span class="${mu >= 3 ? 'ok' : 'no'}"><b class="zh">木头</b>×3<small>(${mu})</small></span></div></div><button data-k="sprb" ${ok ? '' : 'disabled'}>做 Làm</button></div>`; }
 
+  /* ================= pinyin bên cạnh mọi chữ Hán (21/12) ================= */
+  // Chữ Hán nào hiện lên màn hình cũng phải có pinyin. pyDom() dò cụm chữ Hán chưa có pinyin đi kèm và chèn <span class="pyx">;
+  // pyWatch() theo dõi mọi thay đổi giao diện (MutationObserver) nên cả phần làm sau này cũng tự có pinyin. Chữ vẽ trên canvas: pyStr().
+  const TONEM = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+  function numPy(s) {
+    const m = /^([a-zü:v]+)([1-5])$/i.exec(String(s || '').trim()); if (!m) return String(s || ''); const w = m[1].toLowerCase().replace(/u:|v/g, 'ü'), t = +m[2]; if (t === 5) return w;
+    let i = w.indexOf('a'); if (i < 0) i = w.indexOf('e'); if (i < 0 && w.includes('ou')) i = w.indexOf('o'); if (i < 0) for (let k = w.length - 1; k >= 0; k--) if ('aeiouü'.includes(w[k])) { i = k; break; }
+    return i < 0 ? w : w.slice(0, i) + TONEM[w[i]][t - 1] + w.slice(i + 1);
+  }
+  let PYD = null;
+  const HZ1 = /[㐀-鿿]/;
+  function pyChar(c) {
+    const d = dict()[c]; if (d && d.py && !/\s/.test(d.py.trim())) return d.py.trim();
+    if (!PYD) { PYD = {}; String(window.PY_DATA || '').split(';').forEach(e => { const ch = e[0]; if (ch && !PYD[ch]) PYD[ch] = e.slice(1).split(',')[0]; }); }
+    return PYD[c] ? numPy(PYD[c]) : '';
+  }
+  function PYX(hz) { // pinyin của chuỗi chữ Hán: từ ghép trong từ điển game trước, rồi từng chữ
+    const D = dict(), a = [...String(hz || '')], out = []; let i = 0;
+    while (i < a.length) { if (!HZ1.test(a[i])) { i++; continue; } let hit = null;
+      for (let L = Math.min(6, a.length - i); L >= 2; L--) { const w = a.slice(i, i + L).join(''); if (D[w] && D[w].py) { hit = w; break; } }
+      if (hit) { out.push(D[hit].py.trim()); i += hit.length; } else { out.push(pyChar(a[i])); i++; } }
+    return out.filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  }
+  const tl = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const PUN = '，。！？、：；…—·「」“”‘’（）～';
+  function pyRuns(txt) {
+    const out = []; for (let i = 0; i < txt.length; i++) { if (!HZ1.test(txt[i])) continue; let j = i + 1, last = i;
+      while (j < txt.length) { if (HZ1.test(txt[j])) { last = j; j++; } else if (PUN.includes(txt[j])) j++; else break; }
+      out.push({ s: i, e: last + 1 }); i = last; }
+    return out;
+  }
+  function pyHas(txt, e, run) { // ngay sau cụm chữ Hán (bỏ qua dấu, khoảng trắng, emoji) đã có pinyin đúng chưa
+    let k = e; while (k < txt.length && !HZ1.test(txt[k]) && !/\p{L}/u.test(txt[k])) k++;
+    if (k >= txt.length || HZ1.test(txt[k])) return false;
+    const want = tl(PYX(run)); if (!want) return true; const n = Math.min(4, want.length);
+    return tl(txt.slice(k, k + want.length * 2 + 12)).slice(0, n) === want.slice(0, n);
+  }
+  function pyBefore(txt, s0, run) { // pinyin đặt phía trên / phía trước chữ Hán
+    let k = s0 - 1; while (k >= 0 && !HZ1.test(txt[k]) && !/\p{L}/u.test(txt[k])) k--;
+    if (k < 0 || HZ1.test(txt[k])) return false;
+    const want = tl(PYX(run)); if (!want) return true; const n = Math.min(4, want.length), got = tl(txt.slice(Math.max(0, k + 1 - want.length * 2 - 12), k + 1));
+    return got.slice(-n) === want.slice(-n) && got.length >= want.length;
+  }
+  function pyStr(s) {
+    s = String(s == null ? '' : s); if (!HZ1.test(s)) return s; const R = pyRuns(s).filter(r => !pyHas(s, r.e, s.slice(r.s, r.e)) && !pyBefore(s, r.s, s.slice(r.s, r.e)));
+    for (let q = R.length - 1; q >= 0; q--) { const r = R[q], py = PYX(s.slice(r.s, r.e)); if (py) s = s.slice(0, r.e) + ' ' + py + s.slice(r.e); }
+    return s;
+  }
+  const INL = /^(SPAN|B|STRONG|EM|I|SMALL|A|U|MARK)$/;
+  function pyScan(root, skipHidden, raw) {
+    const nodes = [], starts = []; let txt = '', lastBlk = null;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => { const p = n.parentElement; return !p || p.closest('script,style,svg,textarea,[data-nopy]') || (raw && p.closest('.pyx')) || (skipHidden && p.closest('[hidden]') && root.contains(p.closest('[hidden]'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    for (let n; (n = tw.nextNode());) { let b = n.parentElement; while (b && b !== root && INL.test(b.tagName)) b = b.parentElement; if (b !== lastBlk) { txt += '\n'; lastBlk = b; } nodes.push(n); starts.push(txt.length); txt += n.nodeValue; }
+    return { nodes, starts, txt };
+  }
+  function pyMiss(root, skipHidden, raw) { if (!root) return []; const S = pyScan(root, skipHidden, raw); if (!HZ1.test(S.txt)) return []; return pyRuns(S.txt).filter(r => !pyHas(S.txt, r.e, S.txt.slice(r.s, r.e)) && !pyBefore(S.txt, r.s, S.txt.slice(r.s, r.e))).map(r => Object.assign(r, { S, hz: S.txt.slice(r.s, r.e) })); }
+  function pyDom(root) {
+    const R = pyMiss(root); let added = 0;
+    for (let q = R.length - 1; q >= 0; q--) { const r = R[q], py = PYX(r.hz); if (!py) continue; const { nodes, starts } = r.S;
+      let ni = nodes.length - 1; while (ni > 0 && starts[ni] > r.e - 1) ni--; const node = nodes[ni], off = r.e - starts[ni];
+      const sp = document.createElement('span'); sp.className = 'pyx'; sp.textContent = py;
+      if (off < node.nodeValue.length) { const rest = node.splitText(off); rest.parentNode.insertBefore(sp, rest); }
+      else { let cur = node; while (cur.parentElement && cur.parentElement !== root && cur === cur.parentElement.lastChild && INL.test(cur.parentElement.tagName)) cur = cur.parentElement; cur.parentNode.insertBefore(sp, cur.nextSibling); }
+      added++; }
+    return added;
+  }
+  let PYMO = null, PYOFF = 0;
+  const PYBOX = '.fw-card,.fw-dlg,.fw-toast,.fw-title,.fw-tl,.fw-tr,.fw-tip,.fw-cut,.fw-name,.fw-en,.fw-rot';
+  function pyWatch(root) {
+    if (!root || PYMO || !window.MutationObserver) return; if (!PYOFF) pyDom(root);
+    PYMO = new MutationObserver(ms => { if (PYOFF) return; const Q = new Set();
+      for (const m of ms) { if (m.type === 'childList' && m.addedNodes.length && [...m.addedNodes].every(n => n.nodeType === 1 && n.classList.contains('pyx'))) continue;
+        const t = m.type === 'characterData' ? m.target.parentElement : m.target; if (!t || !t.closest || t.closest('.pyx')) continue; Q.add(t.closest(PYBOX) || t); }
+      Q.forEach(x => x.isConnected && pyDom(x)); });
+    PYMO.observe(root, { childList: true, subtree: true, characterData: true });
+  }
+  // phần học cũ: chỉ những ô để xem (không chèn vào câu mẫu #tHz mà code đọc lại để phát âm/chấm)
+  const OLDBOX = '#game,#gameCard,#bub,#path,#revCard,#miniRev,.brand,#grid,.pg[data-pg=more]';
+  let PYMO2 = null;
+  function pyOld() {
+    if (PYMO2 || !window.MutationObserver || !document.body) return;
+    if (!document.getElementById('pyCss')) { const st = document.createElement('style'); st.id = 'pyCss'; st.textContent = '.pyx{font-family:system-ui,sans-serif;font-size:max(9px,.5em);font-weight:600;opacity:.8;margin-left:.3em;letter-spacing:0;white-space:nowrap;font-style:normal}.grid .c .pyx{font-size:8.5px;margin:0;line-height:1}.fc .hz .pyx,.gmc-logo .pyx,.gm-logo .pyx{display:block;margin:0;font-size:12px}.tbadge .pyx{display:block;margin:-4px 0 0;font-size:11px}'; document.head.appendChild(st); }
+    const one = b => { if (b.isConnected && !b.closest('#farm')) pyDom(b); };
+    document.querySelectorAll(OLDBOX).forEach(one);
+    PYMO2 = new MutationObserver(ms => { if (PYOFF) return; const Q = new Set();
+      for (const m of ms) { if (m.type === 'childList' && m.addedNodes.length && [...m.addedNodes].every(n => n.nodeType === 1 && n.classList.contains('pyx'))) continue;
+        const t = m.type === 'characterData' ? m.target.parentElement : m.target; if (!t || !t.closest || t.closest('#farm,.pyx,#gStart')) continue;
+        const b = t.closest(OLDBOX); if (b) Q.add(b); else if (t.querySelectorAll) t.querySelectorAll(OLDBOX).forEach(x => Q.add(x)); }
+      Q.forEach(one); });
+    PYMO2.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pyOld); else setTimeout(pyOld, 0);
+  function pyAudit(raw) { // cho test: các cụm chữ Hán đang hiện mà chưa có pinyin
+    const out = []; [el, document.getElementById('gStart')].forEach(r => r && !r.hidden && pyMiss(r, 1, raw).forEach(x => out.push(x.hz))); return out;
+  }
   /* ================= học quanh làng (20/12 · 6): gọi tên cảnh vật · con vật · 找一找 · chim hót thanh điệu · bảng đen · chữ tượng hình ================= */
   // Chạm đồ vật (đứng sát bên) để nghe tên: [chữ, pinyin, nghĩa]
   const LB = {
@@ -1760,12 +1856,12 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
     const X = e.x * TS, Y = e.y * TS; c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(X + 2, Y + 29, 28, 3);
     c.fillStyle = '#5a3418'; c.fillRect(X + 4, Y + 16, 2, 14); c.fillRect(X + 26, Y + 16, 2, 14);
     c.fillStyle = '#8a5a2b'; c.fillRect(X + 1, Y + 2, 30, 20); c.fillStyle = '#2f4f3a'; c.fillRect(X + 3, Y + 4, 26, 16); c.fillStyle = '#3d6449'; c.fillRect(X + 3, Y + 4, 26, 1);
-    c.font = 'bold 8px "Noto Serif SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f4f1e8'; c.fillText('黑板', X + 16, Y + 12);
+    c.font = 'bold 8px "Noto Serif SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f4f1e8'; c.fillText('黑板', X + 16, Y + 10); c.font = '5px system-ui'; c.fillText('hēibǎn', X + 16, Y + 16.5);
     c.fillStyle = '#f4f1e8'; c.fillRect(X + 22, Y + 21, 4, 1);
   }
   function drawSign2(c, e) {
-    const X = e.x * TS, Y = e.y * TS; c.fillStyle = '#5a3418'; c.fillRect(X + 7, Y + 6, 2, 10); c.fillStyle = '#8a5a2b'; c.fillRect(X, Y, 16, 8); c.fillStyle = '#f6e3b4'; c.fillRect(X + 1, Y + 1, 14, 6);
-    c.font = '6px "Noto Serif SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#7a1f1f'; c.fillText(e.sign2, X + 8, Y + 4.3);
+    const X = e.x * TS, Y = e.y * TS; c.fillStyle = '#5a341a'; c.fillRect(X + 7, Y + 9, 2, 8); c.fillStyle = '#8a5a2b'; c.fillRect(X - 4, Y - 3, 24, 13); c.fillStyle = '#f6e3b4'; c.fillRect(X - 3, Y - 2, 22, 11);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#7a1f1f'; c.font = '6px "Noto Serif SC",serif'; c.fillText(e.sign2, X + 8, Y + 1.5); c.fillStyle = '#6b4a2a'; c.font = '4px system-ui'; c.fillText(PYX(e.sign2), X + 8, Y + 6.5);
   }
   /* --- cây: rung cây, rơi 苹果 --- */
   function treeTap(it, tx, ty) {
@@ -2000,7 +2096,7 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
   }
   function wrOne() {
     const w = WR, c = w.L[w.i], d = dict()[c] || {}, p = PICTO.find(x => x[0] === c);
-    modal(`<h3>✍️ 写字 · chữ ${w.i + 1}/${w.L.length}</h3><div class="fw-two"><div class="fw-wr" id="fwWr"></div><div><div class="big">${esc(c)}</div><div class="py">${esc(d.py || (p && p[1]) || '')}</div><div class="vi">${esc(d.vi || (p && p[2]) || '')}</div>${hv(c)}
+    modal(`<h3>✍️ 写字 · chữ ${w.i + 1}/${w.L.length}</h3><div class="fw-two"><div class="fw-wr" id="fwWr"></div><div><div class="big">${esc(c)}</div><div class="py">${esc(d.py || (p && p[1]) || PYX(c))}</div><div class="vi">${esc(d.vi || (p && p[2]) || '')}</div>${hv(c)}
       <p class="tip" id="fwWs">Xem thứ tự nét, rồi tự viết bằng ngón tay vào ô.</p><div class="fw-row"><button class="fw-btn alt sm" data-k="wran">▶ Xem lại cách viết</button><button class="fw-say sm" data-k="sayw" data-hz="${esc(c)}">🔊</button><button class="fw-btn alt sm" data-k="x">Đóng</button></div></div></div>`);
     say(c); const box = el.querySelector('#fwWr'); w.hw = HanziWriter.create(box, c, hwOpt(w.D, wrSz(), 0)); w.hw.animateCharacter({ onComplete: () => wrQuiz() });
   }
@@ -2306,6 +2402,7 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
 #farm .fw-tiles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#farm .fw-opt.tile{width:auto;font-size:20px;padding:6px 12px}#farm .fw-opt.tile.used{opacity:.3}#farm .fw-opt.tile.bad{animation:fwshake .3s;border-color:#d62828}
 @keyframes fwshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #farm .fw-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin:6px 0}#farm .fw-pics button{background:#fff8e1;border:2px solid #c9a66b;border-radius:8px;padding:4px;font:inherit;cursor:pointer;color:#2b2112}#farm .fw-pics button b{display:block;font-size:26px;font-family:"Noto Serif SC",serif}#farm .fw-pics button small{font-size:10px;line-height:1.2;display:block}#farm .fw-pics button.lk{opacity:.6;background:#eee}#farm .pc-em{font-size:26px}
+#farm .pyx,#gStart .pyx{font-family:system-ui,sans-serif;font-size:max(10px,.5em);font-weight:600;opacity:.8;margin-left:.3em;letter-spacing:0;white-space:nowrap;font-style:normal}#farm .fw-opt.tile .pyx,#farm .big .pyx,#farm .big2 .pyx{display:block;margin:0;font-size:max(11px,.45em)}#farm .fw-en b small{display:block;font-size:8px;font-weight:600;opacity:.85}
 #farm .fw-dt{${WOOD};display:block;margin-top:4px;font-size:12px;font-weight:700;padding:3px 9px;text-align:left;background:#fff3c4}#farm .fw-dt[hidden]{display:none}
 #farm .fw-q2{${WOOD};font-size:12.5px;line-height:1.45;text-align:left;padding:4px 9px;font-weight:700;min-height:34px}
 #farm .fw-tr{position:absolute;top:calc(6px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:5px}
@@ -2551,10 +2648,10 @@ body.gameonly{background:#1e3d1f}
       el = document.createElement('div'); el.id = 'farm';
       el.innerHTML = `<canvas></canvas><div class="fw-tl"><button class="fw-q2" data-k="quest">📜 <span></span></button><button class="fw-dt" data-k="dtv" hidden></button></div>
         <div class="fw-tr"><div class="fw-clock" data-k="clock"></div><div class="fw-btns"><button class="fw-x fw-ph" data-k="phone" aria-label="Điện thoại" hidden>📱</button><button class="fw-x fw-hu" data-k="hunt" aria-label="Tìm đồ" hidden>🔍<small></small></button><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="mus" aria-label="Nhạc">🎵</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div></div>
-        <div class="fw-name"></div><div class="fw-bar"></div><div class="fw-en"><b>体力</b><i></i></div><div class="fw-joy" hidden><i></i></div>
+        <div class="fw-name"></div><div class="fw-bar"></div><div class="fw-en"><b>体力<small>tǐlì</small></b><i></i></div><div class="fw-joy" hidden><i></i></div>
         <div class="fw-toast"></div><div class="fw-tip" hidden></div><div class="fw-dlg" hidden></div><div class="fw-m" hidden></div>
         <div class="fw-rot" hidden><div class="ph">📱</div><b>Xoay ngang điện thoại để chơi</b><button class="fw-btn alt" style="width:auto" data-k="rotok">Vẫn chơi màn dọc</button></div>`;
-      document.body.appendChild(el); cv = el.querySelector('canvas'); g = cv.getContext('2d'); bind();
+      document.body.appendChild(el); cv = el.querySelector('canvas'); g = cv.getContext('2d'); bind(); pyWatch(el);
     }
     el.hidden = false; document.body.style.overflow = 'hidden';
     try { if (matchMedia('(pointer:coarse)').matches && el.requestFullscreen) el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { }); } catch (e) { }
@@ -2585,6 +2682,7 @@ body.gameonly{background:#1e3d1f}
       <div class="cast">${['wang', 'liu', 'li', 'chen', 'mei', 'pang'].map(k => `<img src="${BASE}f/${k}.png" alt="">`).join('')}</div>
       <p>${begun ? `Mùa ${SEASONS[se.i][1]} · ngày ${se.n} · 💰 ${f.gold}元 · 📖 ${Object.keys(f.seen).length} từ · bài học ${Math.min(f.st.ch, CH.length)}/${CH.length}` : 'Bà ngoại để lại cho bạn một căn nhà, mảnh ruộng ở ngôi làng giữa núi bên Trung Quốc… và cuốn nhật ký viết toàn chữ Hán. Trồng rau, làm quen dân làng, học tiếng Trung để đọc được nhật ký của bà.'}</p>
       <button class="go" id="gGo">${begun ? '▶ Chơi tiếp' : '▶ Bắt đầu'}</button><p style="font-size:12px">Chơi màn hình ngang · bật tiếng</p><button class="old" id="gOld">Mở phần học cũ</button><div class="cr">Hình & nhạc: Ninja Adventure (CC0) · Pixel-boy & AAA</div></div>`;
+    pyDom(s);
     s.querySelector('#gGo').onclick = () => { unlockAudio(); open(); };
     s.querySelector('#gOld').onclick = () => { H.S.classic = 1; H.save(); start(); };
     load();
@@ -2598,6 +2696,6 @@ body.gameonly{background:#1e3d1f}
   return {
     open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _juice: () => ({ smoke: SMOKE.length, s0: SMOKE[0], bubs: BUBS.length, birds: BIRDS.length, steps: STEPS.length, cam: [camX, camY] }), _maps: MAPS, _fish: () => FISH, _sc: () => SCs(), _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, idx: VB.idx && Object.keys(VB.idx.k).length, bins: Object.keys(VB.bins), dec: VB.dec.size, lat: VB.lat }), _talk: k => talk(k),
     _next: () => dlgNext(), _ch: i => dlgChoice(i), _plan: (x, y) => { const p = plan(x, y); return p && (p.walk ? 'walk' : 'act'); }, _skip: () => { if (CUT) cutEnd(); }, _cre: CRE, _feed: i => feedHen(i), _cookV: () => cookView(), _cook: i => cook(i), _phone: () => phoneView(), _call: k => call(k), _bus: () => busView(), _town: () => goTown(), _home2: v => backHome(v), _day: () => newDay(false), _fin: t => finishCh(t), _add: (id, n) => add(id, n), _st: k => storyTalk(k), _catTap: () => catTap(CRE.find(c => c.t === 'cat')), _catLost: () => catLost(), _clock: () => sayTime(), _tz: t => timeZh(t), _movie: () => movie(), _shelf: () => shelf(), _int: (a) => interact({ a }, 0, 0), _stk: () => streakView(), _stkC: () => streakClaim(), _fv: () => friendsView(), _sv: () => stageView(), _don: b => donate(b), _chest: () => chestView(), _cin: i => cin(i), _mk: () => market(), _fest: () => festival(), _sprW: () => sprWater(F()), _stw: () => { STKW = 0; }, _warp: (to, x, y) => warp({ to, tx: x, ty: y }), _mres: id => mres(MAPS[id]), _maps: MAPS, _qian: () => qian(), _ins: ch => insTap(ch),
-    _hunt: () => hunt(), _found: hz => found(hz), _hv: () => huntView(), _tg: () => toneGame(CRE.find(c => c.t === 'sp' && c.m === 'out')), _tgs: () => TG, _tans: i => tAns(i), _hb: () => hbView(), _wr: () => wrStart(), _wrs: () => WR, _sent: () => sentStart(), _sp: () => SP, _spt: i => spTap(i), _pic: () => pictoView(), _picc: c => picCard(c), _cre2: t => CRE.find(c => c.t === t), _creTap: t => creTap(CRE.find(c => c.t === t)), _spl: () => SPL, _lbl: k => label(k), _tree: (x, y) => treeTap(M().int[K(x, y)] || {}, x, y)
+    _hunt: () => hunt(), _found: hz => found(hz), _hv: () => huntView(), _tg: () => toneGame(CRE.find(c => c.t === 'sp' && c.m === 'out')), _tgs: () => TG, _tans: i => tAns(i), _hb: () => hbView(), _wr: () => wrStart(), _wrs: () => WR, _sent: () => sentStart(), _sp: () => SP, _spt: i => spTap(i), _pic: () => pictoView(), _picc: c => picCard(c), _cre2: t => CRE.find(c => c.t === t), _creTap: t => creTap(CRE.find(c => c.t === t)), _spl: () => SPL, _lbl: k => label(k), _tree: (x, y) => treeTap(M().int[K(x, y)] || {}, x, y), _pyAudit: r => pyAudit(r), _cut: () => playCut(), _pyRoot: (q, r) => pyMiss(document.querySelector(q), 1, r).map(x => { const S = x.S; let i = S.nodes.length - 1; while (i > 0 && S.starts[i] > x.s) i--; const e = S.nodes[i].parentElement; return [x.hz, e.checkVisibility ? e.checkVisibility() : !!e.offsetParent, (e.closest('[id]') || {}).id || '', String(e.className || e.tagName)]; }), _pyOff: v => { PYOFF = v ? 1 : 0; }, _PYX: t => PYX(t), _pyStr: t => pyStr(t), _modal: h => modal(h), _floats: () => FLOATS.map(f => f.t + ' | ' + (f.s || ''))
   };
 })();
