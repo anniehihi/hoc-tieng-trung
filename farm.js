@@ -102,13 +102,13 @@ window.Farm = (() => {
 
   /* ================= dân làng ================= */
   const NPCS = {
-    wang: { n: '王大爷', py: 'Wáng dàye', vi: 'Ông Vương · trưởng thôn', x: 28.5, y: 9.7, intro: ['我是王大爷，是村长。', 'wǒ shì Wáng dàye, shì cūnzhǎng', 'Ta là ông Vương, trưởng thôn.'] },
-    liu: { n: '刘奶奶', py: 'Liú nǎinai', vi: 'Bà Lưu · tiệm hạt giống', x: 32.5, y: 9.7, intro: ['我是刘奶奶。你奶奶是我的好朋友。', 'wǒ shì Liú nǎinai. nǐ nǎinai shì wǒ de hǎo péngyou', 'Bà là bà Lưu. Bà của cháu là bạn thân của bà.'] },
-    pang: { n: '胖婶', py: 'Pàng shěn', vi: 'Thím Bàn · bánh bao', x: 36.5, y: 9.7, intro: ['我是胖婶。我的包子很好吃！', 'wǒ shì Pàng shěn. wǒ de bāozi hěn hǎochī', 'Thím là thím Bàn. Bánh bao của thím ngon lắm!'] },
-    zhou: { n: '周大夫', py: 'Zhōu dàifu', vi: 'Thầy Chu · thầy thuốc', x: 40.5, y: 9.7, intro: ['我是周大夫。你身体好吗？', 'wǒ shì Zhōu dàifu. nǐ shēntǐ hǎo ma', 'Ta là thầy thuốc Chu. Cháu có khoẻ không?'] },
-    li: { n: '李老师', py: 'Lǐ lǎoshī', vi: 'Cô Lý · cô giáo', x: 44.5, y: 9.7, intro: ['我是李老师。晚上来学校学中文吧！', 'wǒ shì Lǐ lǎoshī. wǎnshang lái xuéxiào xué Zhōngwén ba', 'Cô là cô Lý. Buổi tối đến trường học tiếng Trung nhé!'] },
-    zhang: { n: '老张', py: 'Lǎo Zhāng', vi: 'Lão Trương · thợ rèn', x: 49.5, y: 9.7, intro: ['我是老张，我是铁匠。', 'wǒ shì Lǎo Zhāng, wǒ shì tiějiang', 'Tôi là lão Trương, thợ rèn.'] },
-    he: { n: '何师傅', py: 'Hé shīfu', vi: 'Bác Hà · thợ mộc', x: 53.5, y: 9.7, intro: ['我是何师傅。我会做房子。', 'wǒ shì Hé shīfu. wǒ huì zuò fángzi', 'Tôi là bác Hà. Tôi biết làm nhà.'] },
+    wang: { n: '王大爷', py: 'Wáng dàye', vi: 'Ông Vương · trưởng thôn', x: 25.5, y: 6.7, intro: ['我是王大爷，是村长。', 'wǒ shì Wáng dàye, shì cūnzhǎng', 'Ta là ông Vương, trưởng thôn.'] },
+    liu: { n: '刘奶奶', py: 'Liú nǎinai', vi: 'Bà Lưu · tiệm hạt giống', x: 23.5, y: 14.7, intro: ['我是刘奶奶。你奶奶是我的好朋友。', 'wǒ shì Liú nǎinai. nǐ nǎinai shì wǒ de hǎo péngyou', 'Bà là bà Lưu. Bà của cháu là bạn thân của bà.'] },
+    pang: { n: '胖婶', py: 'Pàng shěn', vi: 'Thím Bàn · bánh bao', x: 34.5, y: 9.7, intro: ['我是胖婶。我的包子很好吃！', 'wǒ shì Pàng shěn. wǒ de bāozi hěn hǎochī', 'Thím là thím Bàn. Bánh bao của thím ngon lắm!'] },
+    zhou: { n: '周大夫', py: 'Zhōu dàifu', vi: 'Thầy Chu · thầy thuốc', x: 45.5, y: 8.7, intro: ['我是周大夫。你身体好吗？', 'wǒ shì Zhōu dàifu. nǐ shēntǐ hǎo ma', 'Ta là thầy thuốc Chu. Cháu có khoẻ không?'] },
+    li: { n: '李老师', py: 'Lǐ lǎoshī', vi: 'Cô Lý · cô giáo', x: 39.5, y: 7.7, intro: ['我是李老师。晚上来学校学中文吧！', 'wǒ shì Lǐ lǎoshī. wǎnshang lái xuéxiào xué Zhōngwén ba', 'Cô là cô Lý. Buổi tối đến trường học tiếng Trung nhé!'] },
+    zhang: { n: '老张', py: 'Lǎo Zhāng', vi: 'Lão Trương · thợ rèn', x: 49.5, y: 24.7, intro: ['我是老张，我是铁匠。', 'wǒ shì Lǎo Zhāng, wǒ shì tiějiang', 'Tôi là lão Trương, thợ rèn.'] },
+    he: { n: '何师傅', py: 'Hé shīfu', vi: 'Bác Hà · thợ mộc', x: 39.5, y: 24.7, intro: ['我是何师傅。我会做房子。', 'wǒ shì Hé shīfu. wǒ huì zuò fángzi', 'Tôi là bác Hà. Tôi biết làm nhà.'] },
     chen: { n: '陈叔', py: 'Chén shū', vi: 'Chú Trần · quán trà, câu cá', x: 55.4, y: 16.7, intro: ['我是陈叔。我喜欢喝茶，也喜欢钓鱼。', 'wǒ shì Chén shū. wǒ xǐhuan hē chá, yě xǐhuan diàoyú', 'Chú là chú Trần. Chú thích uống trà, cũng thích câu cá.'] },
     mei: { n: '小美', py: 'Xiǎo Měi', vi: 'Tiểu Mỹ · cô gái trong làng', x: 41.5, y: 16.7, wander: 3, intro: ['你好！我叫小美。你叫什么名字？', 'nǐ hǎo! wǒ jiào Xiǎo Měi. nǐ jiào shénme míngzi', 'Chào! Mình tên Tiểu Mỹ. Bạn tên gì?'] },
     hu: { n: '小虎', py: 'Xiǎo Hǔ', vi: 'Tiểu Hổ · cậu bé', x: 20.5, y: 8.7, wander: 4, intro: ['我叫小虎，我八岁！', 'wǒ jiào Xiǎo Hǔ, wǒ bā suì', 'Em tên Tiểu Hổ, em tám tuổi!'] },
@@ -365,16 +365,17 @@ window.Farm = (() => {
   // nhà: ô trên tấm house.png (sx,sy,w,h), vị trí (x,y), cửa ở cột dx của hàng dưới cùng
   const BLDS = [
     { k: 'home', sx: 0, sy: 0, w: 4, h: 3, x: 7, y: 4, dx: 1, nm: ['家', 'jiā', 'nhà của bà (giờ là của bạn)'] },
-    { k: 'wang', sx: 8, sy: 0, w: 4, h: 3, x: 24, y: 4, dx: 1, nm: ['村长', 'cūnzhǎng', 'nhà trưởng thôn'] },
-    { k: 'liu', sx: 12, sy: 0, w: 4, h: 3, x: 29, y: 4, dx: 1, nm: ['商店', 'shāngdiàn', 'cửa hàng (hạt giống)'] },
-    { k: 'pang', sx: 16, sy: 0, w: 3, h: 3, x: 34, y: 4, dx: 1, nm: ['包子铺', 'bāozipù', 'tiệm bánh bao'] },
-    { k: 'zhou', sx: 23, sy: 0, w: 3, h: 3, x: 38, y: 4, dx: 1, nm: ['药店', 'yàodiàn', 'hiệu thuốc'] },
-    { k: 'li', sx: 4, sy: 0, w: 4, h: 3, x: 42, y: 4, dx: 1, nm: ['学校', 'xuéxiào', 'trường học'] },
-    { k: 'zhang', sx: 19, sy: 0, w: 4, h: 3, x: 47, y: 4, dx: 2, nm: ['铁匠铺', 'tiějiangpù', 'lò rèn'] },
-    { k: 'he', sx: 26, sy: 0, w: 3, h: 3, x: 52, y: 4, dx: 1, nm: ['木匠', 'mùjiang', 'xưởng mộc'] },
-    { k: 'chen', sx: 29, sy: 1, w: 2, h: 3, x: 52, y: 11, dx: 1, nm: ['茶馆', 'cháguǎn', 'quán trà'] }
+    { k: 'wang', sx: 8, sy: 0, w: 4, h: 3, x: 23, y: 3, dx: 1, nm: ['村长', 'cūnzhǎng', 'nhà trưởng thôn'] },
+    { k: 'liu', sx: 12, sy: 0, w: 4, h: 3, x: 24, y: 11, dx: 1, nm: ['商店', 'shāngdiàn', 'cửa hàng (hạt giống)'] },
+    { k: 'pang', sx: 16, sy: 0, w: 3, h: 3, x: 32, y: 6, dx: 1, nm: ['包子铺', 'bāozipù', 'tiệm bánh bao'] },
+    { k: 'zhou', sx: 23, sy: 0, w: 3, h: 3, x: 43, y: 5, dx: 1, nm: ['药店', 'yàodiàn', 'hiệu thuốc'] },
+    { k: 'li', sx: 4, sy: 0, w: 4, h: 3, x: 37, y: 3, dx: 1, nm: ['学校', 'xuéxiào', 'trường học'] },
+    { k: 'zhang', sx: 19, sy: 0, w: 4, h: 3, x: 45, y: 21, dx: 2, nm: ['铁匠铺', 'tiějiangpù', 'lò rèn'] },
+    { k: 'he', sx: 26, sy: 0, w: 3, h: 3, x: 35, y: 21, dx: 1, nm: ['木匠', 'mùjiang', 'xưởng mộc'] },
+    { k: 'chen', sx: 29, sy: 0, w: 4, h: 4, x: 52, y: 18, dx: 1, nm: ['茶馆', 'cháguǎn', 'quán trà'] }
   ];
   const FARM = { x0: 3, y0: 10, x1: 21, y1: 24 };
+  const LAMPS = [[12, 5], [22, 5], [30, 7], [35, 8], [46, 7], [29, 17], [43, 19], [52, 22], [34, 22], [53, 5]];
   const inFarm = (x, y) => x >= FARM.x0 && x <= FARM.x1 && y >= FARM.y0 && y <= FARM.y1;
   const MAPS = {};
   function mk(id, W, Hh) { const m = { id, W, H: Hh, G: [], sol: new Uint8Array(W * Hh), ent: [], int: {}, deco: [], lights: [] }; for (let y = 0; y < Hh; y++) m.G.push(Array(W).fill('g')); return m; }
@@ -383,8 +384,12 @@ window.Farm = (() => {
     const m = mk('out', 60, 40), R = rnd(77);
     const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inB(m, x, y)) m.G[y][x] = c; };
     const solid = (x, y) => { if (inB(m, x, y)) m.sol[y * m.W + x] = 1; };
-    rect(7, 7, 59, 8, 'p'); rect(30, 10, 46, 18, 'p'); rect(36, 9, 40, 9, 'p'); rect(46, 14, 55, 15, 'p'); rect(58, 5, 59, 9, 'p');
-    rect(56, 0, 57, 39, 'w'); rect(56, 7, 57, 8, 'b'); rect(3, 27, 8, 30, 'w');
+    rect(7, 7, 25, 8, 'p'); rect(24, 8, 29, 9, 'p'); rect(28, 9, 30, 11, 'p'); // đường từ nhà uốn xuống quảng trường
+    for (let y = 9; y <= 19; y++) for (let x = 27; x <= 48; x++) { const a = (x + .5 - 38) / 9.4, b = (y + .5 - 14.2) / 4.7; if (a * a + b * b <= 1) m.G[y][x] = 'p'; } // quảng trường tròn
+    rect(45, 10, 48, 11, 'p'); rect(47, 9, 51, 10, 'p'); rect(50, 8, 53, 9, 'p'); rect(52, 7, 55, 8, 'p'); rect(58, 5, 59, 9, 'p'); // đường chéo ra cầu
+    rect(41, 18, 42, 24, 'p'); rect(33, 24, 54, 25, 'p'); rect(31, 16, 32, 19, 'p'); // ngõ xuống xóm ven sông, nối vòng sang lối lên núi
+    [[24, 6, 24, 6], [25, 14, 28, 14], [33, 9, 33, 9], [38, 6, 38, 9], [44, 8, 44, 10], [53, 22, 53, 23]].forEach(([a, b, c, d]) => rect(a, b, c, d, 'p')); // lối mòn vào cửa
+    rect(56, 0, 57, 39, 'w'); rect(56, 7, 57, 8, 'b'); rect(3, 27, 8, 30, 'w'); rect(4, 26, 7, 26, 'w'); rect(5, 31, 9, 31, 'w'); rect(9, 28, 9, 30, 'w');
     for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.G[y][x] === 'w') solid(x, y);
     BLDS.forEach(b => {
       m.ent.push({ t: 'bld', b, x: b.x, y: b.y, w: b.w, h: b.h, by: b.y + b.h });
@@ -398,8 +403,19 @@ window.Farm = (() => {
     obj('elem', 0, 2, 1, 1, 31, 10, { a: 'board' });
     obj('elem', 0, 2, 1, 1, 59, 5, { a: 'bus' });
     const st = obj('aband', 12, 6, 4, 6, 36, 11, { a: 'stage' }); for (let y = 13; y <= 16; y++) for (let x = 36; x <= 39; x++) { solid(x, y); m.int[K(x, y)] = { a: 'stage' }; }
-    st.by = 17;
-    [[12, 5], [22, 5], [33, 5], [41, 5], [46, 5], [29, 17]].forEach(([x, y]) => { obj('elem', 6, 3, 1, 2, x, y); m.lights.push([x + .5, y + .3, 3]); });
+    st.by = 17; st.stg = 1;
+    LAMPS.forEach(([x, y]) => { obj('elem', 6, 3, 1, 2, x, y); m.lights.push([x + .5, y + .3, 3]); });
+    const prop = (sheet, sx, sy, w, h, x, y, k) => { const e = { t: 'spr', sheet, sx, sy, w, h, x, y, by: y + h }; m.ent.push(e); const ry = Math.floor(y + h - .01); for (let i = 0; i < w; i++) { solid(x + i, ry); for (let j = Math.floor(y); j <= ry; j++) if (k) m.int[K(x + i, j)] = { a: 'lbl', k: [].concat(k) }; } return e; };
+    prop('elem', 6, 2, 1, 1, 28, 6, 'jing'); prop('elem', 11, 2.5, 5, 1.5, 27, 3.5, 'yifu'); // nhà trưởng thôn: giếng, dây phơi
+    prop('house', 17, 13, 1, 1, 26, 15, 'cai'); prop('house', 18, 13, 1, 1, 27, 15, 'shuiguo'); prop('house', 18, 11, 1, 1, 23, 12, 'tong'); prop('house', 16, 15, 1, 1, 23, 13, 'tong'); // tiệm bà Lưu
+    prop('house', 29, 10, 2, 1, 35, 6, ['table', 'baozi']); // bàn bánh bao
+    prop('house', 21, 12, 1, 1, 42, 7, 'yao'); prop('house', 21, 14, 1, 1, 42, 6, 'yao'); // hiệu thuốc
+    for (let x = 46; x <= 49; x++) { m.ent.push({ t: 'spr', sheet: 'none', sx: 0, sy: 0, w: 1, h: 1, x, y: 6, by: 7, fence: 'h' }); solid(x, 6); m.int[K(x, 6)] = { a: 'lbl', k: ['yao'] }; for (const y of [4, 5]) { m.deco.push(['nature', [4, 5, 9, 10, 11][Math.floor(R() * 5)], 10, x, y]); m.int[K(x, y)] = { a: 'lbl', k: ['yao'] }; } } // vườn thuốc có rào
+    prop('house', 23, 20, 1, 2, 36, 3.5, 'qizi'); // cờ trường học
+    prop('house', 29, 13, 2, 2, 49, 22, 'tie'); prop('house', 29, 15, 1, 1, 44, 23, 'tie'); // lò rèn
+    prop('house', 29, 8, 2, 1, 38, 21, ['table', 'mutou']); prop('house', 31, 16, 2, 1, 38, 23, 'mutou'); prop('elem', 0, 3, 2, 2, 38, 19, 'che'); prop('house', 31, 18, 1, 1, 34, 20, 'mutou'); // xưởng mộc
+    prop('elem', 14, 0, 1, 1, 50, 20, ['table', 'cup']); prop('elem', 11, 0, 1, 1, 49, 20, 'chair'); prop('elem', 11, 0, 1, 1, 51, 20, 'chair'); // bàn trà ngoài hiên
+    prop('elem', 2, 10, 3, 1, 33, 18, 'chair'); prop('elem', 2, 10, 3, 1, 44, 16, 'chair'); prop('elem', 12, 4.4, 1, 1.6, 30, 25, 'grass'); prop('house', 22, 20, 1, 2, 35, 12.5, 'qizi'); prop('house', 23, 20, 1, 2, 41, 12.5, 'qizi'); // ghế dài, rơm, cờ hai bên sân khấu
     if (XMAS) { obj('nature', 2, 0, 2, 2, 43, 11, { a: 'tree' }, { xtree: 1 }); m.int[K(43, 11)] = m.int[K(44, 11)] = { a: 'tree' }; m.lights.push([44, 12, 3.2]); obj('none', 0, 0, 1, 1, 5, 9, { a: 'snowman' }, { snowman: 1 }); }
     // cây
     const free = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { if (!inB(m, i, j) || m.G[j][i] !== 'g' || m.sol[j * m.W + i] || inFarm(i, j) || m.int[K(i, j)]) return false; } return true; };
@@ -408,12 +424,16 @@ window.Farm = (() => {
       if (big) { const s = XMAS ? [8, 2] : [[0, 2], [4, 2], [16, 2], [20, 2]][Math.floor(R() * 4)]; if (!free(x, y, 4, 3)) return; m.ent.push({ t: 'spr', sheet: 'nature', tr: 1, sx: s[0], sy: s[1], w: 4, h: 3, x, y, by: y + 3 }); for (let i = 0; i < 4; i++) solid(x + i, y + 2); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) m.int[K(x + i, y + j)] = { a: 'treeN' }; return; }
       if (!free(x, y, 2, 2)) return; const s = green[Math.floor(R() * green.length)]; m.ent.push({ t: 'spr', sheet: 'nature', tr: 1, sx: s[0], sy: s[1], w: 2, h: 2, x, y, by: y + 2 }); solid(x, y + 1); solid(x + 1, y + 1); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) m.int[K(x + i, y + j)] = { a: 'treeN' };
     };
-    for (let x = 0; x < 60; x += 2) { tree(x + (R() < .5 ? 0 : 1) * 0, 0); tree(x, 2); }
-    for (let y = 4; y < 40; y += 2) tree(0, y);
-    for (let y = 33; y < 40; y += 2) for (let x = 2; x < 56; x += 2) tree(x + (y % 4 ? 1 : 0), y);
+    for (let x = 0; x < 58; x += 2) { tree(x, 0); if (R() < .8) tree(x + (R() < .4 ? 1 : 0), 2 + (R() < .3 ? 1 : 0)); }
+    for (let y = 4; y < 40; y += 2) { tree(0, y); if (R() < .3) tree(2, y + 1); }
+    for (let x = 2; x < 56; x += 2) { const top = 30 + Math.floor(R() * 4); if (R() < .22) tree(x, top - 2, 1); for (let y = top; y < 40; y += 2) tree(x + Math.floor(R() * 2), y + (R() < .25 ? 1 : 0)); } for (let i = 0; i < 90; i++) tree(2 + Math.floor(R() * 54), 31 + Math.floor(R() * 8)); // rừng phía nam mọc so le
     for (let y = 11; y < 40; y += 2) tree(58, y);
     const keep = new Set(); Object.values(NPCS).forEach(n => { for (let j = -2; j <= 1; j++) for (let i = -2; i <= 2; i++) keep.add(K(Math.floor(n.x) + i, Math.floor(n.y) + j)); });
-    for (let i = 0; i < 160; i++) { const x = 1 + Math.floor(R() * 56), y = 11 + Math.floor(R() * 22); if (keep.has(K(x, y)) || keep.has(K(x + 1, y + 1)) || keep.has(K(x + 2, y + 2))) continue; if (R() < .3) tree(x, y, 1); else tree(x, y); }
+    const kp = (x, y, w) => { for (let j = 0; j <= w; j++) for (let i = 0; i <= w; i++) if (keep.has(K(x + i, y + j))) return true; return false; };
+    const GROVE = [[48, 16], [52, 27], [44, 29], [36, 28], [26, 30], [15, 28], [23, 17], [48, 4]]; for (let g = 0; g < 24; g++) { const [cx, cy] = g < GROVE.length ? GROVE[g] : [3 + R() * 52, 12 + R() * 19], n = 4 + Math.floor(R() * 4); for (let i = 0; i < n; i++) { const x = Math.round(cx + (R() * 2 - 1) * 2.6), y = Math.round(cy + (R() * 2 - 1) * 2); if (kp(x, y, 3)) continue; if (R() < .25) tree(x, y, 1); else tree(x, y); } } // lùm cây
+    for (let i = 0; i < 26; i++) { const x = 1 + Math.floor(R() * 56), y = 11 + Math.floor(R() * 21); if (!kp(x, y, 2)) tree(x, y); }
+    for (let i = 0; i < 70; i++) { const x = 2 + Math.floor(R() * 54), y = 9 + Math.floor(R() * 23), r = R(); if (kp(x, y, 1) || !free(x, y, 1, 1) || (x > 27 && x < 49 && y > 8 && y < 20)) continue; const sp = r < .5 ? (XMAS ? [12, 12] : [10, 9]) : r < .75 ? [18, 9] : r < .9 ? [15, 9] : [4, 8]; m.ent.push({ t: 'spr', sheet: 'nature', sx: sp[0], sy: sp[1], w: 1, h: 1, x, y, by: y + 1 }); solid(x, y); m.int[K(x, y)] = r < .5 ? { a: 'lbl', k: ['grass'] } : r < .9 ? { a: 'lbl', k: ['shitou'] } : { a: 'lbl', k: ['mutou'] }; } // bụi cây, hòn đá, gốc cây
+    BLDS.forEach(b => { for (let j = b.y + b.h - 2; j <= b.y + b.h; j++) for (const i of [b.x - 1, b.x + b.w]) if (inB(m, i, j) && m.G[j][i] === 'g' && !m.sol[j * m.W + i] && !m.int[K(i, j)] && !inFarm(i, j) && R() < .6) m.deco.push(['nature', [0, 1, 3, 6][Math.floor(R() * 4)], 11, i, j]); }); // luống hoa cạnh nhà
     // trang trí phẳng
     for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) {
       if (m.G[y][x] !== 'g' || m.sol[y * m.W + x] || m.sol[(y + 1) * m.W + x] || inFarm(x, y) || m.int[K(x, y)]) continue; const r = R();
@@ -424,6 +444,7 @@ window.Farm = (() => {
     for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if ((m.G[y][x] === 'w') && !m.int[K(x, y)]) m.int[K(x, y)] = { a: 'water' };
     m.int[K(56, 7)] = m.int[K(57, 7)] = m.int[K(56, 8)] = m.int[K(57, 8)] = undefined;
     carveOut(m); carveMeadow(m);
+    { const W = m.W, seen = new Uint8Array(W * m.H), q = [[8, 7]]; seen[7 * W + 8] = 1; while (q.length) { const [x, y] = q.pop(); for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (inB(m, u, v) && !m.sol[v * W + u] && !seen[v * W + u]) { seen[v * W + u] = 1; q.push([u, v]); } } for (let i = 0; i < seen.length; i++) if (!seen[i]) m.sol[i] = 1; } // ô cỏ bị cây vây kín: chặn luôn để đồ hái không mọc vào chỗ không tới được
     return m;
   }
   function buildHome() {
@@ -463,7 +484,9 @@ window.Farm = (() => {
     const rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inB(m, x, y)) m.G[y][x] = c; };
     const solid = (x, y) => { if (inB(m, x, y)) m.sol[y * m.W + x] = 1; };
     rect(21, 0, 23, 5, 'w'); rect(17, 9, 27, 12, 'w'); rect(16, 10, 28, 11, 'w'); rect(18, 13, 26, 13, 'w');
-    rect(22, 14, 23, 31, 'p'); rect(14, 9, 15, 15, 'p'); rect(29, 9, 30, 15, 'p'); rect(6, 16, 38, 17, 'p'); rect(6, 12, 7, 15, 'p'); rect(4, 9, 9, 12, 'p'); rect(14, 16, 15, 16, 'p'); rect(36, 9, 37, 15, 'p');
+    rect(22, 26, 23, 31, 'p'); rect(21, 21, 22, 26, 'p'); rect(22, 14, 23, 21, 'p'); // lối vào uốn lượn (21/12)
+    rect(15, 16, 22, 17, 'p'); rect(10, 15, 16, 16, 'p'); rect(6, 13, 11, 14, 'p'); rect(4, 9, 9, 12, 'p'); rect(14, 9, 15, 15, 'p'); // đường vòng lên miếu
+    rect(23, 16, 29, 17, 'p'); rect(29, 15, 35, 16, 'p'); rect(34, 12, 35, 15, 'p'); rect(35, 9, 37, 12, 'p'); rect(29, 9, 30, 15, 'p'); // lên bậc tới hang đá
     for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (y <= 8 || m.G[y][x] === 'w') solid(x, y);
     for (let x = 0; x < m.W; x++) for (let j = 0; j < 3; j++) m.deco.push(['relief', x === 0 ? 4 : x === m.W - 1 ? 6 : 5, j, x, 6 + j]);
     for (let x = 21; x <= 23; x++) m.wf.push([x, 6, 't'], [x, 7, 'm'], [x, 8, 'm'], [x, 9, 'b']);
@@ -474,11 +497,11 @@ window.Farm = (() => {
     obj('temple', 0, 13, 1, 2, 4, 10); obj('temple', 0, 13, 1, 2, 9, 10); m.lights.push([4.5, 10.4, 2.6], [9.5, 10.4, 2.6]);
     obj('elem', 0, 2, 1, 1, 24, 29, { a: 'note', t: ['后山', 'hòushān', 'núi sau làng · ↓ về làng'] });
     const ST = { a: 'note', t: ['石头', 'shítou', 'đá'] }; obj('nature', 16, 5, 4, 3, 39, 11, ST, 1); obj('nature', 12, 5, 4, 3, 10, 21, ST, 1);
-    obj('nature', 15, 14, 2, 2, 11, 13, ST, 1); obj('nature', 15, 10, 2, 2, 32, 11, ST, 1); obj('nature', 15, 14, 2, 2, 28, 22, ST, 1);
+    obj('nature', 15, 14, 2, 2, 11, 11, ST, 1); obj('nature', 15, 10, 2, 2, 32, 11, ST, 1); obj('nature', 15, 14, 2, 2, 28, 22, ST, 1);
     for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) if (m.G[y][x] === 'w' && y > 8) m.int[K(x, y)] = { a: 'water' };
     // cây trên đỉnh vách (chỉ để nhìn)
     const pine = XMAS ? [[4, 5], [8, 5]] : [[0, 2], [0, 2], [4, 2]];
-    for (let row = 0; row < 2; row++) for (let x = -1 + row * 2; x < m.W; x += 4) { if (x + 3 >= 20 && x <= 24) continue; const s = pine[Math.floor(R() * pine.length)]; m.ent.push({ t: 'spr', sheet: 'nature', tr: 1, sx: s[0], sy: s[1], w: 4, h: 3, x, y: row * 2 - 1, by: row * 2 + 2 }); }
+    for (let row = 0; row < 2; row++) for (let x0 = -1 + row * 2; x0 < m.W; x0 += 4) { const x = x0 + Math.floor(R() * 2) - (row ? 0 : 1); if (x + 3 >= 20 && x <= 24 || R() < .12) continue; const s = pine[Math.floor(R() * pine.length)]; m.ent.push({ t: 'spr', sheet: 'nature', tr: 1, sx: s[0], sy: s[1], w: 4, h: 3, x, y: row * 2 - 1, by: row * 2 + 2 }); }
     // rừng
     const green = XMAS ? [[8, 0], [10, 0], [12, 0]] : [[0, 0], [2, 0], [16, 0], [18, 0], [6, 0]];
     const free = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (!inB(m, i, j) || m.G[j][i] !== 'g' || m.sol[j * m.W + i] || m.int[K(i, j)]) return false; return true; };
@@ -486,8 +509,8 @@ window.Farm = (() => {
       const w = big ? 4 : 2, h = big ? 3 : 2; if (!free(x, y, w, h)) return; const s = big ? pine[Math.floor(R() * pine.length)] : green[Math.floor(R() * green.length)];
       m.ent.push({ t: 'spr', sheet: 'nature', tr: 1, sx: s[0], sy: s[1], w, h, x, y, by: y + h }); for (let i = 0; i < w; i++) solid(x + i, y + h - 1); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) m.int[K(x + i, y + j)] = { a: 'treeN' };
     };
-    for (let y = 9; y < m.H; y += 2) { tree(0, y); tree(2, y + 1); tree(m.W - 2, y); tree(m.W - 4, y + 1); }
-    for (let y = 26; y < m.H; y += 2) for (let x = 4; x < m.W - 4; x += 2) tree(x + (y % 4 ? 1 : 0), y);
+    for (let y = 9; y < m.H; y += 2) { tree(0, y); tree(2 + (R() < .3 ? 1 : 0), y + 1); tree(m.W - 2, y); tree(m.W - 4 - (R() < .3 ? 1 : 0), y + 1); if (R() < .3) tree(R() < .5 ? 4 : m.W - 6, y); }
+    for (let x = 4; x < m.W - 4; x += 2) { const top = 25 + Math.floor(R() * 3); for (let y = top; y < m.H; y += 2) tree(x + Math.floor(R() * 2), y + (R() < .25 ? 1 : 0)); } for (let i = 0; i < 50; i++) tree(4 + Math.floor(R() * 38), 24 + Math.floor(R() * 7)); // rừng so le
     for (let i = 0; i < 70; i++) { const x = 4 + Math.floor(R() * 38), y = 18 + Math.floor(R() * 8); if (R() < .35) tree(x, y, 1); else tree(x, y); }
     for (let i = 0; i < 30; i++) { const x = 10 + Math.floor(R() * 30), y = 9 + Math.floor(R() * 7); if (Math.abs(x - 22) > 7) tree(x, y); }
     for (let y = 9; y < m.H; y++) for (let x = 0; x < m.W; x++) {
@@ -495,6 +518,7 @@ window.Farm = (() => {
       if (r < .08) m.deco.push(['fdetail', Math.floor(R() * 8), XMAS ? 3 : 2, x, y]); else if (r < .1 && !XMAS) m.deco.push(['nature', [0, 1, 3, 6][Math.floor(R() * 4)], 11, x, y]); else if (r < .12) m.deco.push(['nature', [0, 1, 2, 6][Math.floor(R() * 4)], 10, x, y]);
     }
     shanExtra(m);
+    { const W = m.W, seen = new Uint8Array(W * m.H), q = [[22, 30]]; seen[30 * W + 22] = 1; while (q.length) { const [x, y] = q.pop(); for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (inB(m, u, v) && !m.sol[v * W + u] && !seen[v * W + u]) { seen[v * W + u] = 1; q.push([u, v]); } } for (let i = 0; i < seen.length; i++) if (!seen[i] && !m.sol[i]) m.sol[i] = 1; }
     return m;
   }
   function buildDong() {
@@ -1375,6 +1399,7 @@ window.Farm = (() => {
     if (hat) { const hx = X + 3, hy = Y - 1; c.fillStyle = '#d62828'; c.beginPath(); c.moveTo(hx, hy + 4); c.lineTo(hx + 10, hy + 4); c.lineTo(hx + 8, hy - 3); c.fill(); c.fillStyle = '#fff'; c.fillRect(hx - 1, hy + 3, 12, 2); c.fillRect(hx + 7, hy - 4, 3, 3); }
   }
   function drawEnt(c, e, now) {
+    if (e.stg && F().q.stage) return drawStage(c, e, now);
     const s = A[e.sheet]; if (e.paint) return drawPaint(c, e); if (e.fence) return drawFence(c, e); if (e.hbd) return drawHb(c, e); if (e.sign2) return drawSign2(c, e);
     if (!s) { } else if (e.small) { c.drawImage(s, e.sx * TS, e.sy * TS, e.w * TS, e.h * TS, e.x * TS + 4, e.y * TS + 4, e.w * TS * .75, e.h * TS * .75); }
     else { const wb = e.shk && now - e.shk < 500 ? Math.sin((now - e.shk) / 28) * (1 - (now - e.shk) / 500) * 1.6 : 0, sw = e.tr && !LITE ? swayAt(e.x, e.y, now) : 0; if (sw) { const Wp = e.w * TS, Hp = e.h * TS, c1 = Math.round(Hp * .42), c2 = Math.round(Hp * .74), X = e.x * TS + wb, Y = e.y * TS, sx = e.sx * TS, sy = e.sy * TS; c.drawImage(s, sx, sy, Wp, c1, X + sw, Y, Wp, c1); c.drawImage(s, sx, sy + c1, Wp, c2 - c1, X + Math.round(sw * .5 * Z) / Z, Y + c1, Wp, c2 - c1); c.drawImage(s, sx, sy + c2, Wp, Hp - c2, X, Y + c2, Wp, Hp - c2); } else c.drawImage(s, e.sx * TS, e.sy * TS, e.w * TS, e.h * TS, e.x * TS + wb, e.y * TS, e.w * TS, e.h * TS); }
@@ -1383,6 +1408,9 @@ window.Farm = (() => {
     if (e.torch) { const X = e.x * TS + 8, Y = e.y * TS + 6, fl = Math.sin(now / 90 + e.x * 3); c.fillStyle = '#4a2c14'; c.fillRect(X - 1, Y + 2, 2, 7); c.fillStyle = '#7a4a22'; c.fillRect(X - 2, Y + 1, 4, 2); c.fillStyle = '#ff7a1a'; c.fillRect(X - 2, Y - 3 + fl * .4, 4, 4); c.fillStyle = '#ffd23f'; c.fillRect(X - 1, Y - 2 + fl * .4, 2, 3); }
     if (e.ins) { const X = e.x * TS, Y = e.y * TS, got = (F().ins || {})[e.ins]; c.fillStyle = '#6f6b66'; c.fillRect(X + 2, Y + 1, 12, 14); c.fillStyle = '#918c85'; c.fillRect(X + 2, Y + 1, 12, 1); c.fillRect(X + 2, Y + 1, 1, 14); c.fillStyle = '#45423e'; c.fillRect(X + 2, Y + 14, 12, 1); c.font = 'bold 10px "Noto Serif SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = got ? '#ffd23f' : '#2b2926'; c.fillText(e.ins, X + 8, Y + 8.5); c.font = '5px system-ui'; c.fillStyle = got ? '#ffd23f' : '#e8dccb'; c.fillText(INS[e.ins][0], X + 8, Y + 19); if (!got && Math.floor(now / 250 + e.x) % 10 === 0) { c.fillStyle = '#fff6c8'; c.fillRect(X + 12, Y + 2, 1, 1); } }
     if (e.snowman) { const X = e.x * TS + 8, Y = e.y * TS + 8; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y + 3, 6, 0, 7); c.fill(); c.beginPath(); c.arc(X, Y - 5, 4, 0, 7); c.fill(); c.fillStyle = '#222'; c.fillRect(X - 2, Y - 6, 1, 1); c.fillRect(X + 1, Y - 6, 1, 1); c.fillStyle = '#ff8a1f'; c.fillRect(X, Y - 5, 3, 1); c.fillStyle = '#d62828'; c.fillRect(X - 4, Y - 2, 8, 2); }
+  }
+  function drawStage(c, e, now) { // 21/12: sửa xong sân khấu thì vẽ nhà gỗ còn nguyên (trước đây vẫn hiện bản đổ nát); đèn lồng + băng rôn ở drawStageFx
+    const X = e.x * TS, Y = (e.y + 1) * TS; c.drawImage(A.house, 25 * TS, 14 * TS, 4 * TS, 5 * TS, X, Y, 4 * TS, 5 * TS);
   }
   function drawBld(c, e) {
     const b = e.b; c.drawImage(A.house, b.sx * TS, b.sy * TS, b.w * TS, b.h * TS, b.x * TS, b.y * TS, b.w * TS, b.h * TS);
@@ -1768,10 +1796,10 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
   }
   function drawStageFx(g, now) {
     const f = F(), n = stDone(), night = f.t >= 1080 || f.t < 360;
-    for (let i = 0; i < n; i++) { const x = (36.35 + i * .66) * TS, y = 13.8 * TS + (i % 2) * 3 + Math.sin(now / 700 + i) * .8;
+    for (let i = 0; i < n; i++) { const x = (36.35 + i * .66) * TS, y = (f.q.stage ? 14.75 : 13.8) * TS + (i % 2) * 3 + Math.sin(now / 700 + i) * .8;
       if (night) { g.fillStyle = 'rgba(255,120,60,.22)'; g.beginPath(); g.arc(x, y + 3, 7, 0, 7); g.fill(); }
       g.fillStyle = '#5a3b00'; g.fillRect(x - .5, y - 4, 1, 3); g.fillStyle = '#d62828'; g.beginPath(); g.ellipse(x, y + 2, 3, 3.6, 0, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.fillRect(x - 2, y - 1.5, 4, 1); g.fillRect(x - 2, y + 5, 4, 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x - 1.5, y, 1, 2); }
-    if (f.q.stage) { g.fillStyle = '#b71c1c'; g.fillRect(36.4 * TS, 13.3 * TS, 3.2 * TS, 5); g.fillStyle = '#ffd23f'; g.fillRect(36.4 * TS, 13.3 * TS + 5, 3.2 * TS, 1); }
+    if (f.q.stage) { g.fillStyle = '#b71c1c'; g.fillRect(36.55 * TS, 14.35 * TS, 2.9 * TS, 5); g.fillStyle = '#ffd23f'; g.fillRect(36.55 * TS, 14.35 * TS + 5, 2.9 * TS, 1); }
   }
   async function festival() {
     const f = F(); if (f.fest === f.day) return toast('🏮 Đêm hội tối nay xong rồi, thứ Bảy tuần sau nhé!');
@@ -2042,7 +2070,8 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
   const LB = {
     flower: ['花', 'huā', 'bông hoa'], grass: ['草', 'cǎo', 'cỏ'], lamp: ['灯', 'dēng', 'cái đèn'], cliff: ['山', 'shān', 'núi'], wf: ['瀑布', 'pùbù', 'thác nước'],
     table: ['桌子', 'zhuōzi', 'cái bàn'], chair: ['椅子', 'yǐzi', 'cái ghế'], cup: ['杯子', 'bēizi', 'cái cốc'], pot: ['花', 'huā', 'chậu hoa'], paint: ['画', 'huà', 'bức tranh Tiểu Mỹ vẽ'],
-    dog: ['狗', 'gǒu', 'con chó'], horse: ['马', 'mǎ', 'con ngựa'], cow: ['牛', 'niú', 'con bò'], frog: ['青蛙', 'qīngwā', 'con ếch'], bird: ['鸟', 'niǎo', 'con chim'], fish: ['鱼', 'yú', 'con cá']
+    dog: ['狗', 'gǒu', 'con chó'], horse: ['马', 'mǎ', 'con ngựa'], cow: ['牛', 'niú', 'con bò'], frog: ['青蛙', 'qīngwā', 'con ếch'], bird: ['鸟', 'niǎo', 'con chim'], fish: ['鱼', 'yú', 'con cá'],
+    jing: ['井', 'jǐng', 'cái giếng'], yifu: ['衣服', 'yīfu', 'quần áo'], cai: ['菜', 'cài', 'rau'], shuiguo: ['水果', 'shuǐguǒ', 'hoa quả'], tong: ['桶', 'tǒng', 'cái thùng'], baozi: ['包子', 'bāozi', 'bánh bao'], yao: ['药', 'yào', 'thuốc'], qizi: ['旗子', 'qízi', 'lá cờ'], tie: ['铁', 'tiě', 'sắt'], mutou: ['木头', 'mùtou', 'gỗ'], shitou: ['石头', 'shítou', 'hòn đá'], che: ['车', 'chē', 'cái xe']
   };
   function label(key) {
     const L = LB[key]; if (!L) return; FLOATS.push({ t: L[0] + ' ' + L[1], s: L[2], x: P.x, y: P.y - 1.4, life: 2.2 }); say(L[0]); see(L[0], L[1], L[2]); found(L[0]);
@@ -2061,9 +2090,9 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
       m.sol[y * m.W + x] = 1; m.ent.push({ t: 'spr', sheet: 'none', sx: 0, sy: 0, w: 1, h: 1, x, y, by: y + 1, fence: (y === Y0 || y === Y1) ? 'h' : 'v' }); }
     m.ent.push({ t: 'spr', sheet: 'none', sx: 0, sy: 0, w: 1, h: 1, x: 30, y: 21, by: 22, sign2: '牧场' }); m.sol[21 * m.W + 30] = 1; m.int[K(30, 21)] = { a: 'note', t: ['牧场', 'mùchǎng', 'đồng cỏ (ngựa 马, bò 牛)'] };
     // bảng đen 黑板 cạnh trường
-    m.ent.push({ t: 'spr', sheet: 'none', sx: 0, sy: 0, w: 2, h: 2, x: 45, y: 11, by: 13, hbd: 1 });
-    for (let x = 45; x <= 46; x++) { m.sol[12 * m.W + x] = 1; m.int[K(x, 11)] = m.int[K(x, 12)] = { a: 'hb' }; }
-    [[12, 5], [22, 5], [33, 5], [41, 5], [46, 5], [29, 17]].forEach(([x, y]) => { for (const yy of [y, y + 1]) if (!m.int[K(x, yy)]) m.int[K(x, yy)] = { a: 'lbl', k: ['lamp'] }; });
+    m.ent.push({ t: 'spr', sheet: 'none', sx: 0, sy: 0, w: 2, h: 2, x: 40, y: 6, by: 8, hbd: 1 });
+    for (let x = 40; x <= 41; x++) { m.sol[7 * m.W + x] = 1; m.int[K(x, 6)] = m.int[K(x, 7)] = { a: 'hb' }; }
+    LAMPS.forEach(([x, y]) => { for (const yy of [y, y + 1]) if (!m.int[K(x, yy)]) m.int[K(x, yy)] = { a: 'lbl', k: ['lamp'] }; });
   }
   function shanExtra(m) {
     for (let y = 6; y <= 8; y++) for (let x = 0; x < m.W; x++) { if (x >= 36 && x <= 38) continue; if (m.int[K(x, y)]) continue; m.int[K(x, y)] = { a: 'lbl', k: x >= 21 && x <= 23 ? ['wf'] : ['cliff'] }; }
@@ -2118,7 +2147,7 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
     add2('horse', 'out', 25.5, 22.7, [24.4, 21.6, 28.6, 26.7], { sp: .8 });
     add2('cow', 'out', 27.5, 25.7, [24.4, 21.6, 28.6, 26.7], { sp: .5 });
     for (let i = 0; i < 3; i++) add2('sp', 'out', 40, 17, [33, 15.5, 46, 18.6], { hide: .1 + i * .3 });
-    for (let i = 0; i < 3; i++) add2('sp', 'out', 25, 15, [22, 11, 29.5, 18.6], { hide: .1 + i * .3 });
+    for (let i = 0; i < 3; i++) add2('sp', 'out', 25, 16, [22, 15.5, 29.5, 18.6], { hide: .1 + i * .3 });
     for (let i = 0; i < 3; i++) add2('sp', 'shan', 28, 16.8, [24.5, 16.2, 35, 17.9], { hide: .1 + i * .3 });
     add2('frog', 'shan', 19.5, 14.8, [17.3, 14.4, 21.7, 15.8], { sp: 1.2 }); add2('frog', 'shan', 25.5, 14.8, [24.3, 14.4, 27.7, 15.8], { sp: 1.2 });
   }
@@ -2764,7 +2793,7 @@ body.gameonly{background:#1e3d1f}
   function resize() {
     if (!el) return; const dpr = Math.min(3, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    Z = Math.max(1, Math.round(cv.height / (9.5 * TS))); if (cv.width / Z / TS < 13) Z = Math.max(1, Math.floor(cv.width / (13 * TS)));
+    Z = Math.max(1, Math.round(cv.height / (9.5 * TS))); if (cv.width / Z / TS < 13) Z = Math.max(1, Math.floor(cv.width / (13 * TS))); { const zz = /[?&]zz=(\d)/.exec(location.search); if (zz) Z = +zz[1]; };
     g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     const rot = el.querySelector('.fw-rot'); if (rot) rot.hidden = !(h > w * 1.1) || !!el._rotOk;
   }
