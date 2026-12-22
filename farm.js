@@ -29,11 +29,22 @@ window.Farm = (() => {
     const c = ac(); if (!c) return null; const pr = vBin(VB.idx.b[e[0]]).then(bin => bin ? dec(c, bin.slice(e[1], e[1] + e[2])) : null).catch(() => null);
     VB.dec.set(id, pr); if (VB.dec.size > 90) VB.dec.delete(VB.dec.keys().next().value); return pr; }
   function preVoice(t, sp) { const z = String(t || '').trim(); if (/[\u3400-\u9fff]/.test(z)) vBuf(z, sp); }
-  function stopVoice() { try { if (VSRC) VSRC.stop(); } catch (e) { } VSRC = null; try { window.stopSay && window.stopSay(); } catch (e) { } }
-  function say(t, sp) { const z = String(t || '').trim(); if (!z || !/[\u3400-\u9fff]/.test(z)) return; const n = ++SAYN, t0 = Date.now(); stopVoice();
-    if (VB.idx && !vEnt(z, sp)) { try { H.say(z); } catch (e) { } return; } // chưa thu sẵn: đọc ngay trong lúc bấm (iOS chặn nếu gọi trễ)
-    vBuf(z, sp).then(buf => { if (n !== SAYN) return; const c = ac(); if (!buf || !c || Date.now() - t0 > 2500) { try { H.say(z); } catch (e) { } return; }
-      const s = c.createBufferSource(); s.buffer = buf; if (H.S && H.S.slow) s.playbackRate.value = .82; s.connect(c.destination); s.start(); VSRC = s; VB.lat = Date.now() - t0; }); }
+  function stopVoice() { const v = VSRC; VSRC = null; if (v) try { const t = AC.currentTime; v.g.gain.setValueAtTime(1, t); v.g.gain.linearRampToValueAtTime(0, t + .03); v.s.stop(t + .04); } catch (e) { } duckEnd(); try { window.stopSay && window.stopSay(); } catch (e) { } }
+  // cân mọi câu về cùng độ to (-17 dB), chặn đỉnh êm, bỏ tiếng tách ở hai đầu
+  function voNorm(c, b) { const x = b.getChannelData(0), n = x.length, R = b.sampleRate, w = Math.max(1, Math.floor(R * .02)); let q = 0, k = 0; for (let i = 0; i + w <= n; i += w) { let e = 0; for (let j = i; j < i + w; j++) e += x[j] * x[j]; e /= w; if (e > 1e-4) { q += e; k++; } }
+    const g = k ? Math.min(5, Math.max(.4, .141 / Math.sqrt(q / k))) : 1, o = c.createBuffer(1, Math.max(1, n), R), y = o.getChannelData(0), f = Math.min(Math.floor(R * .006), n >> 1);
+    for (let i = 0; i < n; i++) { let v = x[i] * g; const a = Math.abs(v); if (a > .6) v = Math.sign(v) * (.6 + .3 * Math.tanh((a - .6) / .3)); y[i] = v; } for (let i = 0; i < f; i++) { y[i] *= i / f; y[n - 1 - i] *= i / f; } return o; }
+  // đọc chậm mà giữ nguyên cao độ (trước đây chậm là giọng bị trầm, sai cả thanh điệu)
+  function voSlow(c, b, rate) { const x = b.getChannelData(0), R = b.sampleRate, N = Math.floor(R * .04) & ~1, h = N >> 1, S = Math.floor(R * .009), st = Math.max(1, Math.round(R / 12000)); if (x.length < N * 3) return b;
+    const L = Math.floor(x.length / rate), o = c.createBuffer(1, L + N, R), y = o.getChannelData(0), W = new Float32Array(N); for (let i = 0; i < N; i++) W[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+    let pv = 0; for (let i = 0; i < h; i++) y[i] = x[i]; for (let i = h; i < N; i++) y[i] = x[i] * W[i];
+    for (let p = h; p < L; p += h) { const a = Math.floor(p * rate), nat = pv + h; let bs = a, bv = -1e9; for (let d = -S; d <= S; d += st) { const q = a + d; if (q < 0 || q + N > x.length || nat + h > x.length) continue; let r = 0; for (let j = 0; j < h; j += st * 2) r += x[q + j] * x[nat + j]; if (r > bv) { bv = r; bs = q; } } for (let j = 0; j < N && p + j < y.length; j++) y[p + j] += (x[bs + j] || 0) * W[j]; pv = bs; } return o; }
+  const VFX = new WeakMap(); function voPrep(c, b, slow) { let e = VFX.get(b); if (!e) VFX.set(b, e = {}); if (!e.n) e.n = voNorm(c, b); if (slow && !e.s) e.s = voSlow(c, e.n, .8); return slow ? e.s : e.n; }
+  function hSay(z) { duck(z.length * .3 + .6); try { H.say(z); } catch (e) { } }
+  function say(t, sp) { const z = String(t || '').trim(); if (!z || !/[\u3400-\u9fff]/.test(z)) return; const n = ++SAYN, t0 = Date.now(); stopVoice(); if (!vol().v) return; ac();
+    if (VB.idx && !vEnt(z, sp)) return hSay(z); // chưa thu sẵn: đọc ngay trong lúc bấm (iOS chặn nếu gọi trễ)
+    vBuf(z, sp).then(buf => { if (n !== SAYN) return; const c = ac(); if (!buf || !c || Date.now() - t0 > 2500) return hSay(z);
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = voPrep(c, buf, H.S && H.S.slow); s.connect(g); g.connect(BUS.vo); const me = VSRC = { s, g }; s.onended = () => { if (VSRC === me) VSRC = null; }; s.start(); duck(s.buffer.duration); VB.lat = Date.now() - t0; }); }
   function voiceInit() { vIdx().then(() => { const c = curCh(); voiceFor(c); setTimeout(() => ['g0', 'g1', 'w0'].forEach(vBin), 4000); }); }
   function voiceFor(c) { if (!c) return; vBin('c_' + c.id); const L = STC(), i = L.indexOf(c); if (L[i + 1]) setTimeout(() => vBin('c_' + L[i + 1].id), 2000); [c.npc, ...(c.tasks || []).map(t => t.k)].forEach(k => k && vBin('n_' + k)); }
   function nearPrefetch() { if (!VB.idx || P.m !== 'out') return; for (const k in NPC) { const n = NPC[k]; if (Math.abs(n.x - P.x) + Math.abs(n.y - P.y) < 9) vBin('n_' + k); } }
@@ -198,23 +209,52 @@ window.Farm = (() => {
   function load2(prog) { let n = 0; const all = [...SHEETS.map(k => [k, k + '.png']), ...CHARS.map(k => ['c_' + k, 'c/' + k + '.png']), ...ICONS.map(k => ['i_' + k, 'i/' + k + '.png'])];
     return Promise.all(all.map(([k, s]) => img(s).then(i => { A[k] = i; n++; prog && prog(n / all.length); }))).then(() => { LOADED = true; });
   }
-  let MUS = null, musK = '';
   // Âm thanh: Web Audio (phát tức thì, đúng nhịp). Tệp mp3 nạp sẵn vào bộ nhớ; nếu không nạp được thì tự tổng hợp tiếng.
   const SFX = ['tap', 'ok', 'no', 'coin', 'water', 'hoe', 'stone', 'grass', 'wood', 'voice', 'cast', 'bite', 'pick', 'done', 'lvl', 'bird', 'open'];
   let AC = null, BUFLOAD = false; const BUF = {};
-  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === 'suspended') AC.resume().catch(() => { }); return AC; }
-  function unlockAudio() { const c = ac(); if (!c) return; try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) { } loadSfx(); }
+  function ac() { if (!AC) { try { const K = window.AudioContext || window.webkitAudioContext; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } try { AC = new K({ latencyHint: 'balanced' }); } catch (e) { AC = new K(); } mixer(AC); } catch (e) { AC = null; return null; } } if (AC.state !== 'running' && !document.hidden) AC.resume().catch(() => { }); return AC; }
+  /* ===== bộ trộn (22/12): giọng đọc / nhạc / tiếng động / tiếng nền là 4 đường riêng, tắt riêng; có người nói thì ba đường kia tự nhỏ lại ===== */
+  let BUS = null; const VLV = { v: [0, .6, 1, 1.4], m: [0, .5, 1, 1.9], s: [0, .5, 1, 1.7], n: [0, .15, .3, .55] };
+  function vol() { const f = H && H.S && H.S.farm; if (!f) return { v: 2, m: 2, s: 2, n: 2 }; if (!f.vol) f.vol = { v: 2, m: f.music === 0 ? 0 : 2, s: 2, n: 2 }; return f.vol; }
+  function mixer(c) { const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F1 = (t, q, g, Q) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = q; if (g) b.gain.value = g; if (Q) b.Q.value = Q; return b; };
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; lim.connect(c.destination);
+    const vo = G(1), mu = G(1), fx = G(1), bg = G(1), dk = G(1), dfx = G(1), eq = F1('peaking', 2400, -6, .6), lp = F1('lowpass', 7000);
+    vo.connect(lim); mu.connect(eq); eq.connect(dk); bg.connect(dk); dk.connect(lim); fx.connect(lp); lp.connect(dfx); dfx.connect(lim); BUS = { vo, mu, fx, bg, dk, dfx, lim }; volApply(); }
+  function volApply() { if (!BUS) return; const v = vol(), t = AC.currentTime; [['vo', 'v'], ['mu', 'm'], ['fx', 's'], ['bg', 'n']].forEach(([b, k]) => BUS[b].gain.setTargetAtTime(VLV[k][v[k]], t, .05)); }
+  function duckTo(g, v, t, tc) { const x = g.gain.value; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(x, t); g.gain.setTargetAtTime(v, t, tc); }
+  function duck(sec) { if (!BUS) return; const t = AC.currentTime; duckTo(BUS.dk, .3, t, .05); duckTo(BUS.dfx, .4, t, .03); BUS.dk.gain.setTargetAtTime(1, t + sec + .3, .4); BUS.dfx.gain.setTargetAtTime(1, t + sec, .1); }
+  function duckEnd() { if (!BUS) return; const t = AC.currentTime; duckTo(BUS.dk, 1, t + .01, .4); duckTo(BUS.dfx, 1, t + .01, .1); }
+  function volView() { const v = vol(), R = [['v', '🗣️', '说话', 'shuōhuà', 'Giọng đọc'], ['m', '🎵', '音乐', 'yīnyuè', 'Nhạc'], ['s', '🔔', '声音', 'shēngyīn', 'Tiếng động (bước chân, cuốc đất…)'], ['n', '🌿', '风雨鸟叫', 'fēng yǔ niǎo jiào', 'Tiếng nền (gió, mưa, chim)']];
+    modal('<h3>🔊 <span class="zh">声音</span> <span class="py">shēngyīn</span> · Âm thanh</h3>' + R.map(r => '<div class="fw-vol"><span>' + r[1] + ' <span class="zh">' + r[2] + '</span> <span class="py">' + r[3] + '</span><br><b>' + r[4] + '</b></span><span class="lv">' + ['Tắt', 'Nhỏ', 'Vừa', 'To'].map((x, i) => '<button class="' + (v[r[0]] === i ? 'on' : '') + '" data-k="vol" data-c="' + r[0] + '" data-i="' + i + '" aria-pressed="' + (v[r[0]] === i) + '">' + x + '</button>').join('') + '</span></div>').join('') + '<button class="fw-btn" data-k="x">Xong</button>'); }
+  function volSet(k, i) { const f = F(), v = vol(); if (!(k in VLV) || !(i >= 0 && i < 4)) return; v[k] = i; f.music = v.m ? 1 : 0; ac(); volApply(); if (k === 'm' && !i) musicStop(); H.save(); volView(); if (!i) { if (k === 'v') { ++SAYN; stopVoice(); } return; } if (k === 'v') say('你好！', 'd'); else if (k === 's') snd('coin'); }
+  let SIL = null; function silentKeep() { if (navigator.audioSession || SIL || !/iP(hone|ad|od)/.test(navigator.userAgent)) { if (SIL && SIL.paused) SIL.play().catch(() => { }); return; } // iPhone cũ: gạt nút im lặng thì Web Audio câm, giữ một tệp câm chạy nền để vẫn nghe
+    const n = 4000, a = new Uint8Array(44 + n), d = new DataView(a.buffer), w = (o, x) => { for (let i = 0; i < x.length; i++) a[o + i] = x.charCodeAt(i); }; w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); a.fill(128, 44);
+    try { SIL = new Audio('data:audio/wav;base64,' + btoa(String.fromCharCode(...a))); SIL.loop = true; SIL.play().catch(() => { }); } catch (e) { } }
+  function unlockAudio() { const c = ac(); if (!c) return; try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) { } silentKeep(); loadSfx(); }
   function dec(c, ab) { return new Promise((res, rej) => { const r = c.decodeAudioData(ab, res, rej); if (r && r.then) r.then(res, rej); }); }
   function loadSfx() { if (BUFLOAD) return; const c = ac(); if (!c) return; BUFLOAD = true;
     SFX.forEach(k => { const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => dec(c, ab));
       get(BASE + 'a/' + k + '.mp3').catch(() => get(ALT + 'a/' + k + '.mp3')).then(b => { BUF[k] = b; }).catch(() => { }); }); }
   const SYN = { tap: [[880], .05, 'square', .08], ok: [[660, 990], .09, 'triangle', .2], no: [[220, 165], .12, 'square', .1], coin: [[988, 1319], .08, 'square', .1], pick: [[523, 784, 1047], .07, 'triangle', .2], lvl: [[523, 659, 784, 1047], .1, 'triangle', .22], done: [[784, 1047], .12, 'triangle', .2], open: [[330, 440], .07, 'triangle', .15], voice: [[520, 600], .04, 'square', .06], bird: [[1800, 2400], .06, 'sine', .1], bite: [[700, 700], .08, 'square', .16], cast: [0, .22, 'noise', .2, 2500], hoe: [0, .14, 'noise', .35, 500], stone: [0, .1, 'noise', .3, 1800], wood: [0, .12, 'noise', .3, 900], grass: [0, .16, 'noise', .2, 3500], water: [0, .3, 'noise', .18, 5000] };
-  function synth(c, k, t, vol) { const d = SYN[k]; if (!d) return; const g = c.createGain(); g.connect(c.destination);
+  function synth(c, k, t, vol) { const d = SYN[k]; if (!d) return; const g = c.createGain(); g.connect(BUS.fx);
     if (d[2] === 'noise') { const n = c.createBuffer(1, Math.ceil(c.sampleRate * d[1]), c.sampleRate), x = n.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length); const s = c.createBufferSource(); s.buffer = n; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = d[4]; s.connect(fl); fl.connect(g); g.gain.value = d[3] * vol * 1.6; s.start(t); return; }
     d[0].forEach((fq, i) => { const o = c.createOscillator(), e = c.createGain(), t0 = t + i * d[1]; o.type = d[2]; o.frequency.value = fq; e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(d[3] * vol * 1.6, t0 + .008); e.gain.exponentialRampToValueAtTime(.001, t0 + d[1] * 1.6); o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + d[1] * 1.7); }); }
-  function snd(k, delay) { const f = H && H.S && H.S.farm; if (f && f.snd === 0) return; const c = ac(); if (!c) return; loadSfx(); if (c.state === 'suspended') c.resume().catch(() => { }); try { const t = c.currentTime + (delay || 0), vol = k === 'tap' ? .35 : .6;
-    if (BUF[k]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = BUF[k]; g.gain.value = vol; s.connect(g); g.connect(c.destination); s.start(t); } else synth(c, k, t, vol); } catch (e) { } }
-  const MUSP = {}; let musFT = 0; function musVol() { const f = F(), m = M(); let v = .32; if (m.cave) v = .1; else if (m.home) v = .27; if (f.wx === 'rain' && !m.cave) v *= .75; return v; } function musFade() { if (musFT) return; musFT = setInterval(() => { const tgt = musK ? musVol() : 0; let live = false; for (const k in MUSP) { const a = MUSP[k], want = a === MUS && musK ? tgt : 0, d = want - a._v; if (Math.abs(d) > .004) a._v += Math.sign(d) * Math.min(Math.abs(d), .016); else a._v = want; try { a.volume = a._v; } catch (e) { } if (a._v <= 0 && !a.paused) a.pause(); if (!a.paused) live = true; } if (!live && !musK) { clearInterval(musFT); musFT = 0; } }, 100); } function music(k) { const f = F(); if (f.music === 0 || document.hidden) { if (musK) musicStop(); return; } if (musK === k && MUS && !MUS.paused) return; const n = Date.now(); if (music._t && n - music._t < 4000) return; music._t = n; musK = k; try { let a = MUSP[k]; if (!a) { a = MUSP[k] = new Audio(); a.loop = true; a._v = 0; a.volume = 0; a.onerror = () => { if (!a.src.startsWith(ALT)) { a.src = ALT + 'a/m_' + k + '.mp3'; a.play().catch(() => { }); } }; a.src = BASE + 'a/m_' + k + '.mp3'; } MUS = a; a.play().catch(() => { musK = ''; }); musFade(); } catch (e) { } } /* ===== khoảnh khắc (21/12 vibe đợt 4): pháo hoa Tết, chụp ảnh album, nhật ký trước khi ngủ ===== */
+  // mỗi tiếng động tự đo rồi đưa về cùng độ to, thấp hơn giọng đọc
+  const LVL = new WeakMap(), SVOL = { tap: .5, voice: .45, open: .7, bird: .6, coin: .8, stone: .9 }, SLAST = {};
+  function lvl(b) { let v = LVL.get(b); if (v) return v; const w = Math.max(1, Math.floor(b.sampleRate * .05)); let pk = 0, mx = 0, q = 0, n = 0, tot = 0; const x = b.getChannelData(0); for (let i = 0; i < x.length; i++) { const e = x[i] * x[i]; if (e > pk) pk = e; q += e; tot += e; if (++n >= w) { if (q / n > mx) mx = q / n; q = n = 0; } } v = { pk: Math.sqrt(pk) || 1, mx: Math.sqrt(mx || tot / x.length) || 1, avg: Math.sqrt(tot / x.length) || 1 }; LVL.set(b, v); return v; }
+  function snd(k, delay) { if (!vol().s) return; const c = ac(); if (!c) return; loadSfx(); const now = performance.now(); if (!delay && now - (SLAST[k] || 0) < 70) return; SLAST[k] = now;
+    try { const t = c.currentTime + (delay || 0), q = SVOL[k] || 1; if (BUF[k]) { const s = c.createBufferSource(), g = c.createGain(), l = lvl(BUF[k]); s.buffer = BUF[k]; g.gain.value = q * Math.min(.07 / l.mx, .22 / l.pk); s.connect(g); g.connect(BUS.fx); s.start(t); } else synth(c, k, t, .35 * q); } catch (e) { } }
+  // nhạc chạy qua cùng bộ trộn (iPhone không cho chỉnh to nhỏ thẻ <audio>, trước đây nhạc luôn to hết cỡ)
+  const MBUF = {}; let MUS = null, musK = '', musT = 0;
+  function musVol() { const f = F(), m = M(); return (m.cave ? .35 : m.home ? .8 : 1) * (f.wx === 'rain' && !m.cave ? .75 : 1); }
+  function musLoad(c, k) { if (MBUF[k]) return MBUF[k]; const ks = Object.keys(MBUF).filter(x => !MUS || x !== MUS.k); while (ks.length > 1) delete MBUF[ks.shift()]; const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => dec(c, ab));
+    return MBUF[k] = get(BASE + 'a/m_' + k + '.mp3').catch(() => get(ALT + 'a/m_' + k + '.mp3')).catch(e => { delete MBUF[k]; throw e; }); }
+  function musFade(m, tc) { if (!m) return; try { const t = AC.currentTime; duckTo(m.g, 0, t, tc); m.s.stop(t + tc * 6); } catch (e) { } }
+  const musicStop = () => { musFade(MUS, .12); MUS = null; musK = ''; };
+  function music(k) { if (!vol().m || document.hidden) { if (musK) musicStop(); return; } if (musK === k) { if (MUS) { const v = musVol(); if (Math.abs(v - MUS.v) > .01) { MUS.v = v; duckTo(MUS.g, v * MUS.n, AC.currentTime, .8); } } return; }
+    if (!AC || AC.state !== 'running' || Date.now() < musT) return; const c = AC; musK = k;
+    musLoad(c, k).then(b => { if (musK !== k) return; musFade(MUS, .7); const s = c.createBufferSource(), g = c.createGain(), n = .021 / lvl(b).avg, v = musVol(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(v * n, c.currentTime, .9); s.connect(g); g.connect(BUS.mu); s.start(); MUS = { k, s, g, n, v }; }).catch(() => { if (musK === k) musK = ''; musT = Date.now() + 8000; }); }
+  /* ===== khoảnh khắc (21/12 vibe đợt 4): pháo hoa Tết, chụp ảnh album, nhật ký trước khi ngủ ===== */
   const FWK = []; let fwkT = 0, JNL = [];
   function drawFwk(g, now, W, Hh) { if (CJ !== 2 || LITE) return; if (now > fwkT) { fwkT = now + 600 + Math.random() * 1100; FWK.push({ x: W * (.12 + Math.random() * .76), y: Hh * (.1 + Math.random() * .25), c: ['255,90,90', '255,210,80', '120,220,255', '255,140,230', '160,255,140'][Math.floor(Math.random() * 5)], t0: now, n: 34 + Math.floor(Math.random() * 14) }); if (ASND && ASND.mo) { const t = ASND.c.currentTime + .05; ambPop(t, .22, .5, 250); ambPop(t + .3, .04, .25, 2500); ambPop(t + .42, .03, .2, 2800); } }
     g.globalCompositeOperation = 'lighter'; const sz = Math.max(3, Z * 1.5); for (let i = FWK.length - 1; i >= 0; i--) { const p = FWK[i], a = (now - p.t0) / 1000; if (a > 1.8) { FWK.splice(i, 1); continue; } const R0 = Hh * .26, rr = q => R0 * (1 - Math.exp(-q * 3.2)), r = rr(a), r2 = rr(Math.max(0, a - .12)), al = Math.max(0, 1 - a / 1.8); if (a < .12) { g.fillStyle = 'rgba(255,255,240,' + (1 - a / .12) + ')'; g.beginPath(); g.arc(p.x, p.y, sz * 3, 0, 7); g.fill(); } for (let j = 0; j < p.n; j++) { const an = j / p.n * 6.283 + p.t0, cx = Math.cos(an), cy = Math.sin(an), gy = 26 * a * a; g.fillStyle = 'rgba(' + p.c + ',' + al * .45 + ')'; g.fillRect(p.x + cx * r2, p.y + cy * r2 + gy, sz * .8, sz * .8); g.fillStyle = 'rgba(' + p.c + ',' + al + ')'; g.fillRect(p.x + cx * r, p.y + cy * r + gy, sz, sz); } } g.globalCompositeOperation = 'source-over'; }
@@ -241,15 +281,15 @@ window.Farm = (() => {
   /* ===== cảm giác tay (21/12 vibe đợt 3): bước chân, nảy, rung, vòng tròn mở cảnh ===== */
   let stepS = 0, IRIS = 0; const CROPB = {};
   function slotBump(i) { const b = i >= 0 && el && el.querySelector('.fw-bar .sl[data-i="' + i + '"]'); if (!b) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-  function buzz(p) { try { const f = F(); if (f.snd !== 0 && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
-  function stepNoise(t, dur, type, fq, q, vol, echo) { const c = ASND.c, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = ASND.W; fl.type = type; fl.frequency.value = fq; if (q) fl.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(fl); fl.connect(g); g.connect(ASND.out); if (echo) g.connect(ASND.echo); s.start(t, Math.random() * 2.5, dur + .03); }
-  function stepSnd(dt) { if (!P.moving || !ASND || !ASND.mo || CUT) { stepS = Math.min(stepS, .05); return; } stepS -= dt; if (stepS > 0) return; stepS = .29; const m = M(), c = ASND.c, t = c.currentTime + .01, R = Math.random();
+  function buzz(p) { try { const f = F(); if (vol().s && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+  function stepNoise(t, dur, type, fq, q, vol, echo) { const c = ASND.c, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = ASND.W; fl.type = type; fl.frequency.value = fq; if (q) fl.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(fl); fl.connect(g); g.connect(ASND.st); if (echo) g.connect(ASND.echo); s.start(t, Math.random() * 2.5, dur + .03); }
+  function stepSnd(dt) { if (!P.moving || !ASND || !ASND.mo || CUT || !vol().s) { stepS = Math.min(stepS, .05); return; } stepS -= dt; if (stepS > 0) return; stepS = .29; const m = M(), c = ASND.c, t = c.currentTime + .01, R = Math.random();
     const gt = m.home ? 'wood' : m.cave ? 'stone' : (() => { const g0 = tileAt(m, Math.floor(P.x), Math.floor(P.y)); return g0 === 'b' ? 'wood' : XMAS ? 'snow' : g0 === 'p' ? 'dirt' : 'grass'; })();
     if (gt === 'grass') stepNoise(t, .06, 'bandpass', 900 + R * 300, .8, .55);
     else if (gt === 'dirt') stepNoise(t, .045, 'bandpass', 1500 + R * 300, .9, .5);
     else if (gt === 'snow') { stepNoise(t, .05, 'bandpass', 3000 + R * 500, 1.2, .45); stepNoise(t + .025, .06, 'bandpass', 2400 + R * 400, 1.2, .35); }
     else if (gt === 'stone') stepNoise(t, .03, 'highpass', 2200 + R * 400, 0, .32, true);
-    else { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150 + R * 20, t); o.frequency.exponentialRampToValueAtTime(85, t + .07); g.gain.setValueAtTime(.28, t); g.gain.exponentialRampToValueAtTime(.0005, t + .08); o.connect(g); g.connect(ASND.out); o.start(t); o.stop(t + .1); stepNoise(t, .012, 'highpass', 2500, 0, .07); } }
+    else { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150 + R * 20, t); o.frequency.exponentialRampToValueAtTime(85, t + .07); g.gain.setValueAtTime(.28, t); g.gain.exponentialRampToValueAtTime(.0005, t + .08); o.connect(g); g.connect(ASND.st); o.start(t); o.stop(t + .1); stepNoise(t, .012, 'highpass', 2500, 0, .07); } }
   /* ===== cây lay, nước lấp lánh, chế độ nhẹ cho máy yếu (21/12 vibe đợt 2) ===== */
   let LITE = false, fpsE = 0, fpsN = 0;
   function swayAt(x, y, now) { const w = F().wx, a = w === 'wind' ? 1.7 : w === 'rain' ? .9 : w === 'fog' ? .3 : .55, v = a * (Math.sin(now / 1300 + x * .7) * .6 + Math.sin(now / 2900 + x * .31 + y) * .4) + (w === 'wind' ? .5 : 0); return Math.round(v * Z) / Z; }
@@ -262,7 +302,7 @@ window.Farm = (() => {
   let ASND = null, ambT = 0;
   function ambBuf(c, sec, brown) { const n = c.createBuffer(1, Math.floor(c.sampleRate * sec), c.sampleRate), x = n.getChannelData(0); let l = 0; for (let i = 0; i < x.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + .02 * w) / 1.02; x[i] = l * 3.5; } else x[i] = w; } return n; }
   function ambInit(c) {
-    const out = c.createGain(); out.gain.value = 0; out.connect(c.destination);
+    const out = c.createGain(); out.gain.value = 0; out.connect(BUS.bg); const st = c.createGain(); st.gain.value = .6; st.connect(BUS.fx);
     const W = ambBuf(c, 3), B = ambBuf(c, 4, true), L = {};
     const loop = buf => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.start(c.currentTime, Math.random() * (buf.duration - .1)); return s; };
     const filt = (type, fq, q) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = fq; if (q) b.Q.value = q; return b; };
@@ -275,31 +315,30 @@ window.Farm = (() => {
     L.cave = gain(0); chain(loop(B), filt('lowpass', 220), L.cave, out);
     L.fire = gain(0); chain(loop(B), filt('lowpass', 520), L.fire, out);
     const echo = c.createDelay(1), fb = gain(.38); echo.delayTime.value = .23; echo.connect(fb); fb.connect(echo); echo.connect(out);
-    ASND = { c, out, L, rLP, W, echo, nx: { crk: 0, bird: 0, crack: 0, drip: 0 }, lv: {}, mo: 0 };
+    ASND = { c, out, st, L, rLP, W, echo, nx: { crk: 0, bird: 0, crack: 0, drip: 0 }, lv: {}, mo: 0 };
   }
   function ambChirp(t, f0, f1, dur, vol, pan, echo) { const c = ASND.c, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .15); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); let last = g; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); last = p; } last.connect(ASND.out); if (echo) last.connect(ASND.echo); o.start(t); o.stop(t + dur + .03); }
   function ambPop(t, dur, vol, hp) { const c = ASND.c, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = ASND.W; fl.type = 'highpass'; fl.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(fl); fl.connect(g); g.connect(ASND.out); s.start(t, Math.random() * 2.5, dur + .03); }
-  function ambOff() { if (!ASND) return; ASND.mo = 0; ASND.lv = {}; try { ASND.out.gain.setTargetAtTime(0, ASND.c.currentTime, .06); } catch (e) { } setTimeout(() => { if (ASND && !ASND.mo && ASND.c.state === 'running') ASND.c.suspend().catch(() => { }); }, 500); }
+  function ambOff() { if (!ASND) return; ASND.mo = 0; ASND.lv = {}; try { ASND.out.gain.setTargetAtTime(0, ASND.c.currentTime, .06); } catch (e) { } if (SIL) SIL.pause(); setTimeout(() => { if (ASND && !ASND.mo && ASND.c.state === 'running') ASND.c.suspend().catch(() => { }); }, 500); }
   function ambTick(dt) {
     ambT -= dt; if (ambT > 0) return; ambT = .25;
     const f = H && H.S && H.S.farm; if (!f) return;
-    const on = f.snd !== 0 && f.music !== 0 && !document.hidden && !!el && !el.hidden && LOADED && !CUT && !f._ending;
+    const on = !document.hidden && !!el && !el.hidden && LOADED && !CUT && !f._ending;
     if (!ASND) { if (!on || !AC) return; ambInit(AC); }
-    const c = ASND.c; if (c.state === 'suspended') { if (on) c.resume().catch(() => { }); return; }
+    const c = ASND.c; if (c.state !== 'running') { if (on) c.resume().catch(() => { }); return; }
     const m = M(), t = f.t, now = c.currentTime, out = !m.home && !m.cave, wet = f.wx === 'rain', snow = wet && XMAS, cold = XMAS || season().i === 3;
     let wd = 99; if (out && m.G) { const px = Math.floor(P.x), py = Math.floor(P.y); for (let y = Math.max(0, py - 7); y <= Math.min(m.H - 1, py + 7); y++) for (let x = Math.max(0, px - 7); x <= Math.min(m.W - 1, px + 7); x++) if (m.G[y][x] === 'w') { const d = Math.hypot(x + .5 - P.x, y + .5 - P.y); if (d < wd) wd = d; } }
     const lv = { rain: wet && !snow ? (out ? .55 : m.home ? .32 : 0) : 0, wind: Math.min(1, (out ? (snow ? .9 : cold ? .5 : m.id === 'shan' ? .55 : .28) + (wet ? .1 : 0) : m.home && cold ? .14 : 0) * (f.wx === 'wind' ? 1.9 : f.wx === 'fog' ? .5 : 1)), water: wd < 7 ? Math.pow(1 - wd / 7, 1.5) * (m.id === 'shan' ? .9 : .5) * (cold ? .7 : 1) : 0, cave: m.cave ? .5 : 0, fire: m.home && (cold || t >= 1140) ? .35 : 0 };
-    for (const k in lv) { const v = on ? lv[k] : 0; if (ASND.lv[k] == null || Math.abs(ASND.lv[k] - v) > .005) { ASND.lv[k] = v; ASND.L[k].gain.setTargetAtTime(v, now, .9); } }
+    for (const k in lv) { const v = on ? lv[k] * .5 : 0; if (ASND.lv[k] == null || Math.abs(ASND.lv[k] - v) > .005) { ASND.lv[k] = v; ASND.L[k].gain.setTargetAtTime(v, now, .9); } }
     ASND.rLP.frequency.setTargetAtTime(m.home ? 650 : 2600, now, .3);
-    const mo = on ? .4 : 0; if (ASND.mo !== mo) { ASND.mo = mo; ASND.out.gain.setTargetAtTime(mo, now, on ? .8 : .1); }
-    if (!on) return;
+    const mo = on ? 1 : 0; if (ASND.mo !== mo) { ASND.mo = mo; ASND.out.gain.setTargetAtTime(mo, now, on ? .8 : .1); }
+    if (!on || !vol().n) return;
     const nx = ASND.nx, R = Math.random, T = performance.now() / 1000;
     if (out && t >= 1080 && !wet && !cold && T > nx.crk) { nx.crk = T + .3 + R() * 1.3; const pan = R() * 1.6 - .8, fq = 4300 + R() * 600, n = 3 + (R() * 3 | 0); for (let i = 0; i < n; i++) ambChirp(now + .05 + i * .045, fq, fq * .97, .024, .05, pan); }
     if (out && t >= 330 && t < 660 && !wet && f.wx !== 'fog' && T > nx.bird) { nx.bird = T + (cold ? 7 : 2.5) + R() * 6; const pan = R() * 1.4 - .7, f0 = 2500 + R() * 1800, n = 2 + (R() * 3 | 0), up = R() < .5; for (let i = 0; i < n; i++) ambChirp(now + .05 + i * (.11 + R() * .05), f0 * (1 + i * .04), f0 * (up ? 1.45 : .7), .07 + R() * .06, .045, pan); }
     if (m.home && lv.fire && T > nx.crack) { nx.crack = T + .08 + R() * .5; const k = 1 + (R() * 3 | 0); for (let i = 0; i < k; i++) ambPop(now + R() * .2, .012 + R() * .03, .14 + R() * .16, 1600 + R() * 2000); }
     if (m.cave && T > nx.drip) { nx.drip = T + 1.4 + R() * 3.5; const f0 = 1300 + R() * 700; ambChirp(now + .05, f0, f0 * .38, .09, .13, R() * 1.6 - .8, true); }
   }
-  const musicStop = () => { for (const k in MUSP) { const a = MUSP[k]; try { a.pause(); } catch (e) { } a._v = 0; } musK = ''; };
 
   /* ================= icon 16px ================= */
   const ICC = {};
@@ -1857,11 +1896,12 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
     if (!PYD) { PYD = {}; String(window.PY_DATA || '').split(';').forEach(e => { const ch = e[0]; if (ch && !PYD[ch]) PYD[ch] = e.slice(1).split(',')[0]; }); }
     return PYD[c] ? numPy(PYD[c]) : '';
   }
+  const PYW = { '音乐': 'yīnyuè' }; // chữ nhiều âm: từ ghép không có trong từ điển game
   function PYX(hz) { // pinyin của chuỗi chữ Hán: từ ghép trong từ điển game trước, rồi từng chữ
     const D = dict(), a = [...String(hz || '')], out = []; let i = 0;
     while (i < a.length) { if (!HZ1.test(a[i])) { i++; continue; } let hit = null;
-      for (let L = Math.min(6, a.length - i); L >= 2; L--) { const w = a.slice(i, i + L).join(''); if (D[w] && D[w].py) { hit = w; break; } }
-      if (hit) { out.push(D[hit].py.trim()); i += hit.length; } else { out.push(pyChar(a[i])); i++; } }
+      for (let L = Math.min(6, a.length - i); L >= 2; L--) { const w = a.slice(i, i + L).join(''); if (PYW[w] || (D[w] && D[w].py)) { hit = w; break; } }
+      if (hit) { out.push(PYW[hit] || D[hit].py.trim()); i += hit.length; } else { out.push(pyChar(a[i])); i++; } }
     return out.filter(Boolean).join(' ').replace(/\s+/g, ' ');
   }
   const tl = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
@@ -2739,6 +2779,7 @@ ${f.q.movie ? `<p><b>🎬 电影院 diànyǐngyuàn</b> · rạp phim sau siêu 
 #farm .fw-x[hidden]{display:none}#farm .fw-calls{display:flex;flex-direction:column;gap:6px;margin:8px 0}#farm .fw-call{display:flex;align-items:center;gap:10px;text-align:left;background:#fffaf0;border:2px solid #e6d7aa;border-radius:10px;padding:6px 10px;min-height:52px;font:inherit;color:inherit}
 #farm .fw-call img,#farm .fw-call .ph{width:40px;height:40px;image-rendering:pixelated;border-radius:6px;background:#f3d9a4;display:grid;place-items:center;font-size:22px;flex:none}#farm .fw-call div{flex:1}#farm .fw-call b{display:block;font-size:15px}#farm .fw-call small{color:#7a6440;font-size:12px}#farm .fw-call i{font-style:normal;font-size:22px}
 #farm .fw-list{display:grid;gap:4px;max-height:34vh;overflow:auto}#farm .fw-list div{display:flex;align-items:center;gap:6px;background:#fffaf0;border-radius:8px;padding:3px 8px}#farm .fw-list img{width:24px;height:24px;image-rendering:pixelated}#farm .fw-list b,#farm .fw-list small{margin-left:auto}
+#farm .fw-vol{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:0 0 8px;text-align:left}#farm .fw-vol b{font-size:13px}#farm .fw-vol .lv{display:flex;gap:4px}#farm .fw-vol .lv button{min-width:46px;min-height:36px;border:2px solid #cdb98a;background:#fffaf0;color:#4e3e24;border-radius:9px;font:inherit;font-size:13px}#farm .fw-vol .lv button.on{background:#2f6b3a;border-color:#2f6b3a;color:#fff;font-weight:700}
 #farm .fw-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:46vh;overflow:auto}
 #farm .fw-chips button{border:2px solid #e6d7aa;background:#fffaf0;border-radius:10px;padding:4px 9px;text-align:center;min-height:44px}
 #farm .fw-chips .zh{font-size:20px;display:block}#farm .fw-chips small{font-size:11px;color:#7a6440}
@@ -2812,7 +2853,8 @@ body.gameonly{background:#1e3d1f}
     if (k === 'book') return modalOpen || DLG ? null : book();
     if (k === 'dtv') return dtView();
     if (k === 'quest') { el._qOpen = !el._qOpen; hudS = ''; el.querySelector('.fw-q2')._s = ''; return; }
-    if (k === 'mus') { const f = F(); f.music = f.music === 0 ? 1 : 0; b.textContent = f.music ? '🎵' : '🔇'; if (!f.music) { musicStop(); ambOff(); } H.save(); return toast(f.music ? '🎵 Bật nhạc + âm thanh nền' : '🔇 Tắt nhạc + âm thanh nền'); }
+    if (k === 'mus') return volView();
+    if (k === 'vol') return volSet(b.dataset.c, +b.dataset.i);
     if (k === 'cutskip') { CUT && cutEnd(); return; }
     if (k === 'xgift') return xgift();
     if (k === 'next') { const q = Q; Q = null; return q && q.done && q.done(q.res); }
@@ -2915,7 +2957,7 @@ body.gameonly{background:#1e3d1f}
     if (!el) {
       el = document.createElement('div'); el.id = 'farm';
       el.innerHTML = `<canvas></canvas><div class="fw-tl"><button class="fw-q2" data-k="quest">📜 <span></span></button><button class="fw-dt" data-k="dtv" hidden></button></div>
-        <div class="fw-tr"><div class="fw-clock" data-k="clock"></div><div class="fw-btns"><button class="fw-x fw-ph" data-k="phone" aria-label="Điện thoại" hidden>📱</button><button class="fw-x fw-hu" data-k="hunt" aria-label="Tìm đồ" hidden>🔍<small></small></button><button class="fw-x" data-k="snap" aria-label="Chụp ảnh">📷</button><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="mus" aria-label="Nhạc">🎵</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div></div>
+        <div class="fw-tr"><div class="fw-clock" data-k="clock"></div><div class="fw-btns"><button class="fw-x fw-ph" data-k="phone" aria-label="Điện thoại" hidden>📱</button><button class="fw-x fw-hu" data-k="hunt" aria-label="Tìm đồ" hidden>🔍<small></small></button><button class="fw-x" data-k="snap" aria-label="Chụp ảnh">📷</button><button class="fw-x" data-k="book" aria-label="Sổ từ">📖</button><button class="fw-x" data-k="mus" aria-label="Âm thanh">🔊</button><button class="fw-x" data-k="close" aria-label="Thoát">✕</button></div></div>
         <div class="fw-name"></div><div class="fw-bar"></div><div class="fw-en"><b>体力<small>tǐlì</small></b><i></i></div><div class="fw-joy" hidden><i></i></div>
         <div class="fw-toast"></div><div class="fw-tip" hidden></div><div class="fw-dlg" hidden></div><div class="fw-m" hidden></div>
         <div class="fw-rot" hidden><div class="ph">📱</div><b>Xoay ngang điện thoại để chơi</b><button class="fw-btn alt" style="width:auto" data-k="rotok">Vẫn chơi màn dọc</button></div>`;
@@ -2962,7 +3004,7 @@ body.gameonly{background:#1e3d1f}
     document.getElementById('fmGo').onclick = () => { H.S.classic = 0; H.save(); start(); };
   }
   return {
-    open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _juice: () => ({ smoke: SMOKE.length, s0: SMOKE[0], bubs: BUBS.length, birds: BIRDS.length, steps: STEPS.length, cam: [camX, camY] }), _maps: MAPS, _fish: () => FISH, _sc: () => SCs(), _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, idx: VB.idx && Object.keys(VB.idx.k).length, bins: Object.keys(VB.bins), dec: VB.dec.size, lat: VB.lat }), _wx: d => wxOf(d), _fwk: () => FWK.length, _cropB: k => { CROPB[k] = performance.now(); }, _lite: v => { if (v != null) LITE = v; return LITE; }, _amb: () => { if (!ASND) return null; if (!ASND.an) { ASND.an = ASND.c.createAnalyser(); ASND.an.fftSize = 2048; ASND.out.connect(ASND.an); } const b = new Float32Array(2048); ASND.an.getFloatTimeDomainData(b); let q = 0; b.forEach(x => q += x * x); return { st: ASND.c.state, mo: ASND.mo, lv: ASND.lv, rms: Math.sqrt(q / b.length) }; }, _mus: () => Object.fromEntries(Object.entries(MUSP).map(([k, a]) => [k, { v: +a._v.toFixed(3), p: a.paused }])), _talk: k => talk(k),
+    open, close, card, start, _q: () => Q, _f: () => F(), _p: P, _dlg: () => DLG, _tap: (x, y) => tapTile(x, y), _npc: NPC, _lock: () => LOCK, _juice: () => ({ smoke: SMOKE.length, s0: SMOKE[0], bubs: BUBS.length, birds: BIRDS.length, steps: STEPS.length, cam: [camX, camY] }), _maps: MAPS, _fish: () => FISH, _sc: () => SCs(), _aud: () => ({ buf: Object.keys(BUF).length, ac: AC && AC.state, idx: VB.idx && Object.keys(VB.idx.k).length, bins: Object.keys(VB.bins), dec: VB.dec.size, lat: VB.lat }), _wx: d => wxOf(d), _fwk: () => FWK.length, _cropB: k => { CROPB[k] = performance.now(); }, _lite: v => { if (v != null) LITE = v; return LITE; }, _amb: () => { if (!ASND) return null; if (!ASND.an) { ASND.an = ASND.c.createAnalyser(); ASND.an.fftSize = 2048; ASND.out.connect(ASND.an); } const b = new Float32Array(2048); ASND.an.getFloatTimeDomainData(b); let q = 0; b.forEach(x => q += x * x); return { st: ASND.c.state, mo: ASND.mo, lv: ASND.lv, rms: Math.sqrt(q / b.length) }; }, _mus: () => ({ k: musK, on: !!MUS, v: MUS && MUS.g.gain.value }), _mix: () => ({ AC, BUS, say, snd, music, volSet, vol, busy: () => !!VSRC, step: () => stepNoise(AC.currentTime + .01, .06, 'bandpass', 1000, .8, .55), slow: (b, r) => voSlow(AC, b, r), vBuf }), _talk: k => talk(k),
     _next: () => dlgNext(), _ch: i => dlgChoice(i), _plan: (x, y) => { const p = plan(x, y); return p && (p.walk ? 'walk' : 'act'); }, _skip: () => { if (CUT) cutEnd(); }, _cre: CRE, _feed: i => feedHen(i), _cookV: () => cookView(), _cook: i => cook(i), _phone: () => phoneView(), _call: k => call(k), _bus: () => busView(), _town: () => goTown(), _home2: v => backHome(v), _day: () => newDay(false), _fin: t => finishCh(t), _add: (id, n) => add(id, n), _st: k => storyTalk(k), _catTap: () => catTap(CRE.find(c => c.t === 'cat')), _catLost: () => catLost(), _clock: () => sayTime(), _tz: t => timeZh(t), _movie: () => movie(), _shelf: () => shelf(), _int: (a) => interact({ a }, 0, 0), _stk: () => streakView(), _stkC: () => streakClaim(), _fv: () => friendsView(), _sv: () => stageView(), _don: b => donate(b), _chest: () => chestView(), _cin: i => cin(i), _mk: () => market(), _fest: () => festival(), _sprW: () => sprWater(F()), _stw: () => { STKW = 0; }, _warp: (to, x, y) => warp({ to, tx: x, ty: y }), _mres: id => mres(MAPS[id]), _maps: MAPS, _qian: () => qian(), _ins: ch => insTap(ch),
     _hunt: () => hunt(), _found: hz => found(hz), _hv: () => huntView(), _tg: () => toneGame(CRE.find(c => c.t === 'sp' && c.m === 'out')), _tgs: () => TG, _tans: i => tAns(i), _hb: () => hbView(), _wr: () => wrStart(), _wrs: () => WR, _sent: () => sentStart(), _sp: () => SP, _spt: i => spTap(i), _pic: () => pictoView(), _picc: c => picCard(c), _cre2: t => CRE.find(c => c.t === t), _creTap: t => creTap(CRE.find(c => c.t === t)), _spl: () => SPL, _lbl: k => label(k), _tree: (x, y) => treeTap(M().int[K(x, y)] || {}, x, y), _pyAudit: r => pyAudit(r), _ns: k => npcStory(k), _nsR: (k, t) => nsReady(k, t), _nsP: (k, i) => nsPlay(k, i, 1), _nsv: () => nsView(), _today: () => todayHTML() + tmrHTML(), _end: p => endDay(!!p), _cut: () => playCut(), _pyRoot: (q, r) => pyMiss(document.querySelector(q), 1, r).map(x => { const S = x.S; let i = S.nodes.length - 1; while (i > 0 && S.starts[i] > x.s) i--; const e = S.nodes[i].parentElement; return [x.hz, e.checkVisibility ? e.checkVisibility() : !!e.offsetParent, (e.closest('[id]') || {}).id || '', String(e.className || e.tagName)]; }), _pyOff: v => { PYOFF = v ? 1 : 0; }, _PYX: t => PYX(t), _pyStr: t => pyStr(t), _modal: h => modal(h), _floats: () => FLOATS.map(f => f.t + ' | ' + (f.s || ''))
   };
