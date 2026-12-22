@@ -322,8 +322,8 @@ textarea{display:block;width:100%;font:16px/1.45 "Be Vietnam Pro","Noto Serif SC
 .lp-sum div+div b{color:var(--jade)}
 /* effects */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
-#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 30px));max-width:92vw;text-align:center;line-height:1.25;z-index:80;background:var(--gold);color:#3b2600;font:800 18px "Baloo 2",sans-serif;border-radius:99px;padding:8px 18px;box-shadow:0 4px 0 var(--goldd);transition:transform .25s;pointer-events:none}
-#toast.on{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 30px));max-width:92vw;text-align:center;line-height:1.25;z-index:80;background:var(--gold);color:#3b2600;font:800 18px "Baloo 2",sans-serif;border-radius:99px;padding:8px 18px;box-shadow:0 4px 0 var(--goldd);transition:transform .25s,visibility 0s .25s;visibility:hidden;pointer-events:none}
+#toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .25s}
 body.gameonly #toast{top:auto;left:calc(10px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));transform:translate(0,calc(100% + 80px));font-size:14px;padding:5px 12px}body.gameonly #toast.on{transform:none}
 .job-steps li{opacity:1!important}.job-steps li:not(.now):not(.done) b{color:#6b5c50}.job-steps span{color:#625248!important}.jw.lock{opacity:1!important}.jw.lock b{color:#8b7d72}.jw.lock i{color:#9a6a5e}.jw.lock span{color:#5e4f45}
 .unitband span{opacity:1!important;font-weight:700}.unitband.g{background:#0b7a4d}
@@ -872,18 +872,31 @@ $('saveNote').addEventListener('click',()=>{setNote({t:$('note').value.trim().sl
 
 /* ---------- AI ---------- */
 const STANDALONE=!window.claude&&/^https?:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
-const API=(()=>{if(!STANDALONE)return Promise.resolve(null);
- if(/^\/hoc\/[^/]+\/?/.test(location.pathname))return Promise.resolve('api/');
+// 23/12: nối với máy nhà. Trước đây chỉ thử MỘT lần lúc mở trang: hụt lần đó, hoặc địa chỉ đổi giữa chừng, là AI và lưu tiến độ tắt tới khi tải lại.
+const netTry=(u,o,ms)=>fetch(u,Object.assign({cache:'no-store'},o||{},{signal:AbortSignal.timeout(ms)}));
+const findApi=async()=>{if(!STANDALONE)return null;
+ if(/^\/hoc\/[^/]+\/?/.test(location.pathname)){window.HOC_AI_OFF='';return 'api/'}
  try{const m=location.hash.match(/[#&]t=([\w-]{16,})/);if(m){localStorage.setItem('hoc_tok',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
- let tok=null;try{tok=localStorage.getItem('hoc_tok')}catch(e){}if(!tok){window.HOC_AI_OFF='notoken';return Promise.resolve(null)}
- return fetch('api.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{const b=String(j.base||'').replace(/\/$/,'')+'/hoc/'+tok+'/api/';
-  return fetch(b+'state',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>{if(r.ok)return b;window.HOC_AI_OFF=r.status===404?'badtoken':'offline';return null})}).catch(()=>{window.HOC_AI_OFF='offline';return null})})();
+ let tok=null;try{tok=localStorage.getItem('hoc_tok')}catch(e){}if(!tok){window.HOC_AI_OFF='notoken';return null}
+ try{const j=await(await netTry('api.json?x='+Date.now(),null,10000)).json(),b=String(j.base||'').replace(/\/$/,'')+'/hoc/'+tok+'/api/',r=await netTry(b+'state',null,12000);
+  if(r.ok){window.HOC_AI_OFF='';return b}window.HOC_AI_OFF=r.status===404?'badtoken':'offline'}catch(e){window.HOC_AI_OFF='offline'}
+ return null};
+let API=findApi(),RECON=null;
+// nối lại: nhiều chỗ gọi cùng lúc thì chung một lượt; nối được thì bật luôn phần lưu tiến độ
+window.HOC_RECON=()=>RECON||(RECON=findApi().then(B=>{if(B){window.HOC_API=B;API=Promise.resolve(B);if(window.HOC_SYNCGO)window.HOC_SYNCGO()}else if(/token/.test(window.HOC_AI_OFF||''))window.HOC_API=null;return B}).finally(()=>{RECON=null}));
+// gọi máy nhà: đứt mạng hoặc địa chỉ cũ đã chết (502/503/504/530) thì tìm lại địa chỉ rồi gọi thêm một lần
+window.HOC_FETCH=async(p,o,ms)=>{ms=ms||30000;const dead=r=>!r||[502,503,504,530].includes(r.status);let r=null;
+ if(window.HOC_API)try{r=await netTry(window.HOC_API+p,o,ms)}catch(e){if(e&&/Timeout|Abort/.test(e.name))throw e}
+ if(dead(r)){if(!await window.HOC_RECON())throw Error('offline');r=await netTry(window.HOC_API+p,o,ms)}return r};
+if(STANDALONE){let n=0;const again=()=>{if(document.hidden)return;if(window.HOC_AI_OFF==='offline')window.HOC_RECON();else if(window.HOC_API&&window.HOC_SYNCGO)window.HOC_SYNCGO()};
+ window.addEventListener('online',again);document.addEventListener('visibilitychange',again);
+ (function tick(){setTimeout(()=>{again();n++;tick()},n<6?20000:60000)})()}
 const SHIM={
- sample:B=>{const call=async(p,json)=>{const r=await fetch(B+'ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:p,json:!!json})});if(!r.ok)throw{message:r.status===500?'AI đang trục trặc, thử lại sau':'AI lỗi '+r.status};return String((await r.json()).text||'')};
+ sample:B=>{const call=async(p,json)=>{const r=await window.HOC_FETCH('ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:p,json:!!json})},90000);if(!r.ok)throw{message:r.status===500?'AI đang trục trặc, thử lại sau':'AI lỗi '+r.status};return String((await r.json()).text||'')};
   const f=async(p,o)=>{const t=await call(p);if(o&&o.onText)o.onText({text:t});return t};
   f.json=async p=>JSON.parse(await call(p,true));return f},
  user:()=>({id:async()=>'me'}),
- db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await fetch(B+'state',{cache:'no-store'});const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{const b=JSON.stringify(v);await fetch(B+'state',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:new Blob([b]).size<6e4})}})})})
+ db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await window.HOC_FETCH('state',null,12000);const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{const b=JSON.stringify(v);const r=await window.HOC_FETCH('state',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:new Blob([b]).size<6e4},30000);if(!r.ok)throw Error('lưu '+r.status)}})})})
 };
 window.HOC_STANDALONE=STANDALONE;
 if(STANDALONE)window.addEventListener('hashchange',()=>{if(/[#&]t=/.test(location.hash))location.reload()});
@@ -968,13 +981,15 @@ $('ask').addEventListener('click',async()=>{
 /* ---------- sync between devices ---------- */
 // 22/12: đồng bộ cả tiến độ game (S.farm, gửi dạng chuỗi). Bản đi xa hơn (chương, bài, ngày, giờ lưu) thắng; bản thua cất ở hoc_farm_bak.
 const fRank=f=>[((f.sc||{}).i)||0,((f.st||{}).ch)||0,f.day||0,f.at||0],fNewer=(a,b)=>{if(!a||a.v!==6)return false;if(!b||b.v!==6)return true;const x=fRank(a),y=fRank(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
-window.HOC_SYNC=(async()=>{
+let syncOn=0,syncRun=0;
+const syncStart=async()=>{if(syncOn||syncRun)return;syncRun=1;try{await sync1()}finally{syncRun=0}};
+const sync1=async()=>{
  const db=await use('db'),user=await use('user');if(!db||!user)return;
  let id=null;try{id=await user.id()}catch(e){}if(!id)return;
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
  const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null,game:S.game||null,me:S.me||null,eng:S.eng?Object.assign({},S.eng,{cur:S.eng.cur?Object.assign({},S.eng.cur,{log:(S.eng.cur.log||[]).slice(-30)}):null}):null,farm:(()=>{if(!S.farm||S.farm.v!==6)return R0f;const t=JSON.stringify(S.farm);return t.length<7e5?t:R0f})()}};let R0f=null;
- const push=async()=>{if(!ready)return;if(window.FARM_HOLD){clearTimeout(tm);tm=setTimeout(push,1500);return}if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){try{const o=slim();o.farm=null;await ref.set(o)}catch(x){}}busy=false;if(again){again=false;push()}};
+ const push=async()=>{if(!ready)return;if(window.FARM_HOLD){clearTimeout(tm);tm=setTimeout(push,1500);return}if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){if(STANDALONE){clearTimeout(tm);tm=setTimeout(push,20000)}else try{const o=slim();o.farm=null;await ref.set(o)}catch(x){}}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
  if(!snap||(!snap.exists&&snap.metadata&&snap.metadata.fromCache))return;
@@ -998,7 +1013,7 @@ window.HOC_SYNC=(async()=>{
   if(R.exam&&(!S.exam||(R.exam.at||0)>(S.exam.at||0)))S.exam=Object.assign({},R.exam);if(R.game&&(!S.game||(R.game.day||0)>(S.game.day||0)||((R.game.day||0)===(S.game.day||0)&&(R.game.rep||0)>(S.game.rep||0))))S.game=JSON.parse(JSON.stringify(R.game));if(R.me&&(!S.me||(R.me.at||0)>(S.me.at||0)))S.me=Object.assign({},R.me);if(R.eng&&(!S.eng||(R.eng.sess||0)>(S.eng.sess||0)||((R.eng.sess||0)===(S.eng.sess||0)&&JSON.stringify(R.eng.days||{}).length>JSON.stringify(S.eng.days||{}).length)))S.eng=JSON.parse(JSON.stringify(R.eng));
   {const np=t=>Object.keys((t&&t.passed)||{}).length;if(R.tutor&&(!S.tutor||np(R.tutor)>np(S.tutor)||(np(R.tutor)===np(S.tutor)&&(R.tutor.last||'')>(S.tutor.last||'')&&(R.tutor.chat||[]).length>=(S.tutor.chat||[]).length)))S.tutor=JSON.parse(JSON.stringify(R.tutor));}
   if(R.slow!=null&&S.slow==null)S.slow=R.slow;if(R.mute!=null&&S.mute==null)S.mute=R.mute;}
- ready=true;save();P=render();try{renderPath()}catch(e){}
+ ready=true;syncOn=1;save();P=render();try{renderPath()}catch(e){}
  // 22/12: chơi luân phiên điện thoại <-> máy tính. Rời máy thì gửi ngay; quay lại máy thì hỏi xem máy kia đã chơi xa hơn chưa, có thì tải lại.
  let lastPull=Date.now(),pulling=false;
  const pull=async()=>{if(pulling||!window.FARM_ON||Date.now()-lastPull<15000)return;pulling=true;lastPull=Date.now();window.FARM_HOLD=1;let nw=false;
@@ -1007,7 +1022,8 @@ window.HOC_SYNC=(async()=>{
   window.FARM_HOLD=0;pulling=false};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(window.FARM_HOLD)return;save();clearTimeout(tm);push()}else pull()});
  window.addEventListener('focus',pull);window.addEventListener('pageshow',e=>{if(e.persisted)pull()});window.HOC_PULL=pull;
-})();
+};
+window.HOC_SYNCGO=syncStart;window.HOC_SYNC=syncStart();
 // play.js (league + Xem & Hát) runs after this block and reaches the page through this bridge
 window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,ai:()=>use('sample'),rerender:()=>{P=render()}};
 }
@@ -1018,7 +1034,7 @@ window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,es
 <script src="en.js?v=f19820f7"></script>
 <script src="story.js?v=15217dbc"></script>
 <script src="fast.js?v=675bc3ca"></script>
-<script src="farm.js?v=388cfefb"></script>
+<script src="farm.js?v=2663c93a"></script>
 <script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}try{Farm.start()}catch(e){}try{MeCard.card()}catch(e){}order()};
 // 14/12 rà UI: thứ tự trang Hôm nay theo lịch học: Tôi là người… → Lớp 1-1 (buổi chính) → Emma → Game → Câu đi làm → Mục tiêu → Thêm bài luyện
 function order(){const h=document.querySelector('.pg[data-pg=home] .wrap'),tg=h&&h.querySelector('.moreTg');if(!tg)return;['meCard','tutCard','enCard','gameCard','farmCard','jobWords','jobCard'].forEach(id=>{const x=document.getElementById(id);if(x)h.insertBefore(x,tg)})}cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
