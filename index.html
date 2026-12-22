@@ -589,7 +589,7 @@ const GAP=[1,2,4,7,15,30,60];
 const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const now=new Date();if(now.getHours()<5)now.setDate(now.getDate()-1);const today=key(now);const dow=now.getDay();
 const $=id=>document.getElementById(id);
-const save=()=>{if(window.FARM_ON&&S.farm)S.farm.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};
+const save=()=>{if(window.FARM_ON&&S.farm&&!window.FARM_HOLD)S.farm.at=window.FARM_ACT||Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};
 
 /* ---------- Bao, the steamed-bun mascot, and the steamer ---------- */
 function steamer(inner,lid){return '<svg class="stm" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="88" rx="50" ry="9" fill="#00000018"/><rect x="10" y="52" width="100" height="34" rx="10" fill="var(--bam)"/>'+
@@ -883,7 +883,7 @@ const SHIM={
   const f=async(p,o)=>{const t=await call(p);if(o&&o.onText)o.onText({text:t});return t};
   f.json=async p=>JSON.parse(await call(p,true));return f},
  user:()=>({id:async()=>'me'}),
- db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await fetch(B+'state',{cache:'no-store'});const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{await fetch(B+'state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)})}})})})
+ db:B=>({collection:()=>({doc:()=>({get:async()=>{const r=await fetch(B+'state',{cache:'no-store'});const j=await r.json();return{exists:!!j.exists,data:()=>j.data,metadata:{}}},set:async v=>{const b=JSON.stringify(v);await fetch(B+'state',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:new Blob([b]).size<6e4})}})})})
 };
 window.HOC_STANDALONE=STANDALONE;
 if(STANDALONE)window.addEventListener('hashchange',()=>{if(/[#&]t=/.test(location.hash))location.reload()});
@@ -974,7 +974,7 @@ window.HOC_SYNC=(async()=>{
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
  const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null,game:S.game||null,me:S.me||null,eng:S.eng?Object.assign({},S.eng,{cur:S.eng.cur?Object.assign({},S.eng.cur,{log:(S.eng.cur.log||[]).slice(-30)}):null}):null,farm:(()=>{if(!S.farm||S.farm.v!==6)return R0f;const t=JSON.stringify(S.farm);return t.length<7e5?t:R0f})()}};let R0f=null;
- const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){try{const o=slim();o.farm=null;await ref.set(o)}catch(x){}}busy=false;if(again){again=false;push()}};
+ const push=async()=>{if(!ready)return;if(window.FARM_HOLD){clearTimeout(tm);tm=setTimeout(push,1500);return}if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){try{const o=slim();o.farm=null;await ref.set(o)}catch(x){}}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
  if(!snap||(!snap.exists&&snap.metadata&&snap.metadata.fromCache))return;
@@ -999,6 +999,14 @@ window.HOC_SYNC=(async()=>{
   {const np=t=>Object.keys((t&&t.passed)||{}).length;if(R.tutor&&(!S.tutor||np(R.tutor)>np(S.tutor)||(np(R.tutor)===np(S.tutor)&&(R.tutor.last||'')>(S.tutor.last||'')&&(R.tutor.chat||[]).length>=(S.tutor.chat||[]).length)))S.tutor=JSON.parse(JSON.stringify(R.tutor));}
   if(R.slow!=null&&S.slow==null)S.slow=R.slow;if(R.mute!=null&&S.mute==null)S.mute=R.mute;}
  ready=true;save();P=render();try{renderPath()}catch(e){}
+ // 22/12: chơi luân phiên điện thoại <-> máy tính. Rời máy thì gửi ngay; quay lại máy thì hỏi xem máy kia đã chơi xa hơn chưa, có thì tải lại.
+ let lastPull=Date.now(),pulling=false;
+ const pull=async()=>{if(pulling||!window.FARM_ON||Date.now()-lastPull<15000)return;pulling=true;lastPull=Date.now();window.FARM_HOLD=1;let nw=false;
+  try{const s=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),5000))]);const R=s&&s.exists&&s.data();if(R&&(R.resetAt||0)>=(S.resetAt||0)&&R.farm){const g=typeof R.farm==='string'?JSON.parse(R.farm):R.farm;nw=fNewer(g,S.farm)}}catch(e){}
+  if(nw){window.FARM_ON=0;clearTimeout(tm);toast('Máy khác có tiến độ mới hơn, đang tải lại…');setTimeout(()=>location.reload(),900);return}
+  window.FARM_HOLD=0;pulling=false};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(window.FARM_HOLD)return;save();clearTimeout(tm);push()}else pull()});
+ window.addEventListener('focus',pull);window.addEventListener('pageshow',e=>{if(e.persisted)pull()});window.HOC_PULL=pull;
 })();
 // play.js (league + Xem & Hát) runs after this block and reaches the page through this bridge
 window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,esc,addDays,key,goTab,markItem,learnedPool,bao,today,ai:()=>use('sample'),rerender:()=>{P=render()}};
@@ -1010,7 +1018,7 @@ window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,es
 <script src="en.js?v=f19820f7"></script>
 <script src="story.js?v=15217dbc"></script>
 <script src="fast.js?v=675bc3ca"></script>
-<script src="farm.js?v=33308170"></script>
+<script src="farm.js?v=388cfefb"></script>
 <script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}try{Farm.start()}catch(e){}try{MeCard.card()}catch(e){}order()};
 // 14/12 rà UI: thứ tự trang Hôm nay theo lịch học: Tôi là người… → Lớp 1-1 (buổi chính) → Emma → Game → Câu đi làm → Mục tiêu → Thêm bài luyện
 function order(){const h=document.querySelector('.pg[data-pg=home] .wrap'),tg=h&&h.querySelector('.moreTg');if(!tg)return;['meCard','tutCard','enCard','gameCard','farmCard','jobWords','jobCard'].forEach(id=>{const x=document.getElementById(id);if(x)h.insertBefore(x,tg)})}cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
