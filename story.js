@@ -5,12 +5,13 @@
    Giọng đọc thu sẵn: gocollect-tele-bot/tools/hoc_voice.js -> g/v/*.bin (mỗi nhân vật một giọng). */
 window.STORY = {
   /* giọng: [voice, tốc độ, cao độ] */
+  // 22/12: chỉ dùng giọng nghe rõ thanh (Xiaoxiao, Xiaoyi, Yunxi, Yunxia). KHÔNG dùng Yunyang/Yunjian (khàn, chữ đơn mất thanh), Xiaobei (giọng Đông Bắc)
   voice: {
-    d: ['zh-CN-YunyangNeural', '-10%', '+0Hz'], w: ['zh-CN-XiaoxiaoNeural', '-20%', '+0Hz'], me: ['zh-CN-YunxiNeural', '-8%', '+0Hz'],
-    wang: ['zh-CN-YunyangNeural', '-15%', '-14Hz'], liu: ['zh-CN-XiaoxiaoNeural', '-15%', '-16Hz'], pang: ['zh-CN-liaoning-XiaobeiNeural', '-8%', '+0Hz'],
-    zhou: ['zh-CN-YunjianNeural', '-15%', '-12Hz'], li: ['zh-CN-XiaoxiaoNeural', '-10%', '+2Hz'], zhang: ['zh-CN-YunjianNeural', '-8%', '-4Hz'],
-    he: ['zh-CN-YunxiNeural', '-12%', '-12Hz'], chen: ['zh-CN-YunyangNeural', '-10%', '-4Hz'], mei: ['zh-CN-XiaoyiNeural', '-8%', '+0Hz'],
-    hu: ['zh-CN-YunxiaNeural', '-5%', '+0Hz'], you: ['zh-CN-YunxiNeural', '-5%', '+8Hz'], tel: ['zh-CN-XiaoyiNeural', '-5%', '-6Hz']
+    d: ['zh-CN-XiaoxiaoNeural', '-20%', '+0Hz'], w: ['zh-CN-XiaoxiaoNeural', '-30%', '+0Hz'], me: ['zh-CN-YunxiNeural', '-15%', '+0Hz'],
+    wang: ['zh-CN-YunxiNeural', '-22%', '-8Hz'], liu: ['zh-CN-XiaoxiaoNeural', '-20%', '-10Hz'], pang: ['zh-CN-XiaoyiNeural', '-15%', '-10Hz'],
+    zhou: ['zh-CN-YunxiNeural', '-18%', '-4Hz'], li: ['zh-CN-XiaoxiaoNeural', '-20%', '+2Hz'], zhang: ['zh-CN-YunxiNeural', '-14%', '-10Hz'],
+    he: ['zh-CN-YunxiNeural', '-18%', '-6Hz'], chen: ['zh-CN-YunxiNeural', '-18%', '-2Hz'], mei: ['zh-CN-XiaoyiNeural', '-15%', '+0Hz'],
+    hu: ['zh-CN-YunxiaNeural', '-15%', '+0Hz'], you: ['zh-CN-YunxiNeural', '-12%', '+6Hz'], tel: ['zh-CN-XiaoyiNeural', '-12%', '-5Hz']
   },
   ch: [
     /* ---------- Tuần "tai làng": 6 bài phát âm ---------- */
