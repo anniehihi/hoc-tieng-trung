@@ -589,7 +589,7 @@ const GAP=[1,2,4,7,15,30,60];
 const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const now=new Date();if(now.getHours()<5)now.setDate(now.getDate()-1);const today=key(now);const dow=now.getDay();
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};
+const save=()=>{if(window.FARM_ON&&S.farm)S.farm.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()};
 
 /* ---------- Bao, the steamed-bun mascot, and the steamer ---------- */
 function steamer(inner,lid){return '<svg class="stm" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="88" rx="50" ry="9" fill="#00000018"/><rect x="10" y="52" width="100" height="34" rx="10" fill="var(--bam)"/>'+
@@ -966,13 +966,15 @@ $('ask').addEventListener('click',async()=>{
 })();
 
 /* ---------- sync between devices ---------- */
-(async()=>{
+// 22/12: đồng bộ cả tiến độ game (S.farm, gửi dạng chuỗi). Bản đi xa hơn (chương, bài, ngày, giờ lưu) thắng; bản thua cất ở hoc_farm_bak.
+const fRank=f=>[((f.sc||{}).i)||0,((f.st||{}).ch)||0,f.day||0,f.at||0],fNewer=(a,b)=>{if(!a||a.v!==6)return false;if(!b||b.v!==6)return true;const x=fRank(a),y=fRank(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]>y[i];return false};
+window.HOC_SYNC=(async()=>{
  const db=await use('db'),user=await use('user');if(!db||!user)return;
  let id=null;try{id=await user.id()}catch(e){}if(!id)return;
  const ref=db.collection('data/users/'+id).doc('state');
  let ready=false,busy=false,again=false,tm=null;
- const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null,game:S.game||null,me:S.me||null,eng:S.eng?Object.assign({},S.eng,{cur:S.eng.cur?Object.assign({},S.eng.cur,{log:(S.eng.cur.log||[]).slice(-30)}):null}):null}};
- const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){}busy=false;if(again){again=false;push()}};
+ const slim=()=>{const keep=(o,c)=>Object.fromEntries(Object.entries(o||{}).sort().slice(-c));return{done:S.done,notes:keep(S.notes,90),ai:keep(S.ai,3),checks:keep(S.checks,7),aiOk:!!S.aiOk,vocab:S.vocab,course:S.course,units:S.units,xp:keep(S.xp,400),finished:keep(S.finished,30),qa:S.qa||{},slow:!!S.slow,mute:!!S.mute,lg:S.lg||null,media:S.media||{},nopy:!!S.nopy,hidevi:!!S.hidevi,wslow:!!S.wslow,tests:S.tests||{},exam:S.exam||null,resetAt:S.resetAt||0,book:S.book||null,tutor:S.tutor?Object.assign({},S.tutor,{chat:(S.tutor.chat||[]).slice(-20)}):null,game:S.game||null,me:S.me||null,eng:S.eng?Object.assign({},S.eng,{cur:S.eng.cur?Object.assign({},S.eng.cur,{log:(S.eng.cur.log||[]).slice(-30)}):null}):null,farm:(()=>{if(!S.farm||S.farm.v!==6)return R0f;const t=JSON.stringify(S.farm);return t.length<7e5?t:R0f})()}};let R0f=null;
+ const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;try{await ref.set(slim())}catch(e){try{const o=slim();o.farm=null;await ref.set(o)}catch(x){}}busy=false;if(again){again=false;push()}};
  cloudPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  let snap=null;try{snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
  if(!snap||(!snap.exists&&snap.metadata&&snap.metadata.fromCache))return;
@@ -985,7 +987,8 @@ $('ask').addEventListener('click',async()=>{
   if(R.aiOk)S.aiOk=true;
   for(const[k,v]of Object.entries(R.course||{}))if(!S.course[k]||(v.stars||0)>(S.course[k].stars||0))S.course[k]=Object.assign({},v);
   for(const u of R.units||[])if(!S.units.find(x=>x.id===u.id))S.units.push(JSON.parse(JSON.stringify(u)));
-  for(const[k,v]of Object.entries(R.vocab||{}))if(!S.vocab[k]||(v.b||0)>(S.vocab[k].b||0))S.vocab[k]=Object.assign({},v);
+  for(const[k,v]of Object.entries(R.vocab||{})){const L=S.vocab[k];if(!L||(v.r||'')>(L.r||'')||((v.r||'')===(L.r||'')&&(v.b||0)>(L.b||0)))S.vocab[k]=Object.assign({},v)}
+  if(R.farm){R0f=R.farm;let g=null;try{g=typeof R.farm==='string'?JSON.parse(R.farm):R.farm}catch(e){}if(fNewer(g,S.farm)){const old=S.farm;try{if(old)localStorage.setItem('hoc_farm_bak',JSON.stringify(old))}catch(e){}S.farm=g;if(old&&old.fs){const n=g.fs=g.fs||{};n.r=Object.assign({},old.fs.r,n.r);n.d=Object.assign({},old.fs.d,n.d)}if(window.FARM_ON){window.FARM_ON=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}toast('Máy khác có tiến độ mới hơn, đang tải lại…');setTimeout(()=>location.reload(),900)}}}
   for(const[k,v]of Object.entries(R.xp||{}))S.xp[k]=Math.max(+S.xp[k]||0,+v||0);
   S.finished=Object.assign({},R.finished||{},S.finished||{});S.qa=Object.assign({},R.qa||{},S.qa||{});
   if(R.lg&&(!S.lg||R.lg.wk>S.lg.wk||(R.lg.wk===S.lg.wk&&R.lg.tier!==S.lg.tier&&R.lg.last&&!S.lg.last)))S.lg=JSON.parse(JSON.stringify(R.lg));
@@ -1006,7 +1009,8 @@ window.HOCX={get S(){return S},hsh,save,addXP,hud,say,sayThen,sfx,cheer,toast,es
 <script src="game.js?v=73fb1042"></script>
 <script src="en.js?v=f19820f7"></script>
 <script src="story.js?v=15217dbc"></script>
-<script src="farm.js?v=2968c67c"></script>
+<script src="fast.js?v=675bc3ca"></script>
+<script src="farm.js?v=c62be38d"></script>
 <script>const cards=()=>{Tutor.card();try{Game.card()}catch(e){}try{EnCall.card()}catch(e){}try{Farm.start()}catch(e){}try{MeCard.card()}catch(e){}order()};
 // 14/12 rà UI: thứ tự trang Hôm nay theo lịch học: Tôi là người… → Lớp 1-1 (buổi chính) → Emma → Game → Câu đi làm → Mục tiêu → Thêm bài luyện
 function order(){const h=document.querySelector('.pg[data-pg=home] .wrap'),tg=h&&h.querySelector('.moreTg');if(!tg)return;['meCard','tutCard','enCard','gameCard','farmCard','jobWords','jobCard'].forEach(id=>{const x=document.getElementById(id);if(x)h.insertBefore(x,tg)})}cards();setTimeout(cards,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cards()});</script>
