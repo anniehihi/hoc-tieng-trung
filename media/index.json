@@ -142,9 +142,9 @@
  {
   "id": "OqCdPHybKN0",
   "kind": "clip",
-  "title": "谈谈工作和职场生活",
+  "title": "Trò chuyện về công việc và đời sống công sở",
   "level": 3,
-  "note": "",
+  "note": "Podcast nói về chuyện đi làm",
   "dur": 666.7,
   "n": 239,
   "added": "2026-12-25"
@@ -152,11 +152,31 @@
  {
   "id": "S5zjIZNJjjw",
   "kind": "phim",
-  "title": "装腔启示录",
+  "title": "Hứa Tử Thuyên cầu hôn Đường Ảnh trên sân thượng",
   "level": 4,
-  "note": "",
+  "note": "Cảnh phim Trung Quốc, chàng trai cầu hôn cô gái trên sân thượng",
   "dur": 179.7,
   "n": 65,
   "added": "2026-12-26"
+ },
+ {
+  "id": "_J2EkW4bkz0",
+  "kind": "clip",
+  "title": "Đi phỏng vấn, tự giới thiệu đúng 20 giây",
+  "level": 3,
+  "note": "Một người đàn ông bị yêu cầu tự giới thiệu trong 100 chữ khi đi phỏng vấn xin việc",
+  "dur": 117.8,
+  "n": 47,
+  "added": "2027-01-02"
+ },
+ {
+  "id": "9A3sS0pCS9w",
+  "kind": "phim",
+  "title": "Hay là làm bạn thôi, đừng trêu em nữa",
+  "level": 4,
+  "note": "Trích tập 9 một phim Trung Quốc: hai người nói thẳng với nhau về chuyện mập mờ",
+  "dur": 174.9,
+  "n": 68,
+  "added": "2027-01-02"
  }
 ]
